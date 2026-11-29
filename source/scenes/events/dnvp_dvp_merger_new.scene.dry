@@ -218,7 +218,7 @@ After a protracted, multi‑round ballot at the <span style="color: #00C0FF;">**
 Many in our party have signaled their resigned acceptance of Treviranus. While they remain deeply suspicious of his nationalist rhetoric and austere economic agenda, they acknowledge he is less hostile to the <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> order than the outright monarchists within his party. Hopefully, he will act as a bulwark against the rising [? if dnvp_ideology == "Radical": <span style="color: #3E88B3;">far</span>?][? if dnvp_ideology == "Moderate": <span style="color: #003755;">far</span>?]-<span style="color: #3E88B3;">right</span> in the country.
 
 @hergt
-subtitle: A member of the Old Guard of the [? if dnvp_ideology == "Radical": <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Moderate": <span style="color: #003755;">**DNF**</span>?], backed by rural and conservative elements.
+subtitle: A member of the Old Guard of the [? if not kvp_formed: <span style="color: #3E88B3;">**DNVP**</span>?][? if kvp_formed: <span style="color: #0087DC;">**KVP**</span>?], backed by rural and conservative elements.
 choose-if: winner_fkp = "Hergt"
 on-arrival: fkp_leader = "Hergt"; fkp_ideology = "National Conservatism"; 
 call: dnvp_dvp_formed
@@ -229,7 +229,7 @@ After several rounds of elimination voting at the <span style="color: #00C0FF;">
 Hergt’s victory has seen our relations with the <span style="color: #00C0FF;">**FKP**</span> sour. His entrenched monarchism and hostility toward democratic processes have already led him to explore increased cooperation with the far right, including informal contacts with the Stahlhelm. Genuine legislative collaboration now seems all but impossible, making building coalitions in the future increasingly difficult.
 
 @westarp
-subtitle: A radical right-wing member of the [? if dnvp_ideology == "Radical": <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Moderate": <span style="color: #003755;">**DNF**</span>?], seeking to transform the party in a hardline direction.
+subtitle: A radical right-wing member of the [? if not kvp_formed: <span style="color: #3E88B3;">**DNVP**</span>?][? if kvp_formed: <span style="color: #0087DC;">**KVP**</span>?], seeking to transform the party in a hardline direction.
 choose-if: winner_fkp = "Westarp"
 on-arrival: fkp_leader = "Westarp"; fkp_ideology = "National Conservatism";
 call: dnvp_dvp_formed
