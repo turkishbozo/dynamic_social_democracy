@@ -26,8 +26,8 @@ go-to: wtb_proposed
 title: Carry out the economic plan.
 subtitle: If we are in government, we can carry out a public works program such as the WTB-Plan.
 unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?][? if wtb_adopted == 0 : We have not yet adopted an economic plan. ?][? if works_program >= 2 : We have already started implementing the plan. ?][? if economic_minister_party != "SPD" and finance_minister_party != "SPD" or not spd_in_government : The <span style="color: #c00000;">**SPD**</span> doesn't occupy the Finance or Economic ministry. ?]
-choose-if: advisor_action_timer <= 0 and wtb_adopted and wtb_implemented <= 1 and economic_minister_party == "SPD" or finance_minister_party == "SPD" and spd_in_government
-on-arrival: advisor_action_timer = 6; economic_policy_timer -= 12
+choose-if: advisor_action_timer <= 0 and wtb_adopted and wtb_implemented <= 1 and (economic_minister_party == "SPD" or finance_minister_party == "SPD") and spd_in_government
+on-arrival: advisor_action_timer = 6; economic_policy_timer = 0
 go-to: economic_policy
 
 
