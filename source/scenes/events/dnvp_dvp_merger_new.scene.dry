@@ -20,16 +20,16 @@ new-page: true
 
 = The <span style="color: #C0A054;">**DVP**</span> merges with the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?]
 
-Glatzel has long been a strong advocate for deepening ties between the two right-wing parties, ultimately aiming for a merger. Even before ascending to the leadership of the <span style="color: #C0A054;">**DVP**</span>, he had been cultivating relations with Treviranus’s Young Conservatives[? if dnvp_leader == "Lambach":&nbsp;and Lambach's <span style="color: #6D5298;">Christian Socials</span>?]. With a friendly leadership now in control of the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?], the path to unification appears clear.
+[? if dvp_leader == "Glatzel": Glatzel has long been a strong advocate for deepening ties between the two right-wing parties, ultimately aiming for a merger. Even before ascending to the leadership of the <span style="color: #C0A054;">**DVP**</span>, he had been cultivating relations with Treviranus’s Young Conservatives[? if dnvp_leader == "Lambach":&nbsp;and Lambach's <span style="color: #6D5298;">Christian Socials</span>?]. With a friendly leadership now in control of the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?], the path to unification appears clear. ?][? if dvp_leader != "Glatzel": [+ dvp_leader +] never set out to dissolve the <span style="color: #C0A054;">**DVP**</span>, but the heavy-industry financiers who bankroll both parties have grown tired of funding two rival conservative machines while the far right surges and the left grows bolder. Under their steady pressure, [+ dvp_leader +] has come to see a single party of the bourgeois right as the only way to hold its voters together. With a friendly leadership now in control of the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?], the path to unification appears clear. ?]
 
-Most of the <span style="color: #C0A054;">**DVP**</span> backs Glatzel’s merger ambitions, opposed only by a small but vocal left wing around Curtius and Luther, who insist on preserving the <span style="color: #C0A054;">**DVP**</span> as a liberal force. Within the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?], resistance stems primarily from its <span style="color: #385A38;">agrarian</span> wing, reluctant to unite with the capitalist, and middle-class oriented <span style="color: #C0A054;">**DVP**</span>. The party’s old guard, led by Westarp, also remains skeptical—citing differences over the national questions.
+Most of the <span style="color: #C0A054;">**DVP**</span> backs [+ dvp_leader +]’s merger ambitions, opposed only by a small but vocal left wing around Curtius and Luther, who insist on preserving the <span style="color: #C0A054;">**DVP**</span> as a liberal force. Within the [? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?], resistance stems primarily from its <span style="color: #385A38;">agrarian</span> wing, reluctant to unite with the capitalist, and middle-class oriented <span style="color: #C0A054;">**DVP**</span>. The party’s old guard, led by Westarp, also remains skeptical—citing differences over the national questions.
 
 - @dnvp_dvp: Regardless, an agreement has been reached.
 
 @dnvp_dvp
 face-image: img/dvpposter.jpg
 
-With the merger all but finalized, the new party has agreed to call itself the <span style="color: #00C0FF;">**FKP**</span>, or the <span style="color: #00C0FF;">Free Conservative Party</span>, styling itself as the spirital successor to the Empire-era party of the same name.
+With the merger all but finalized, the new party has agreed to call itself the <span style="color: #00C0FF;">**FKP**</span>, or the <span style="color: #00C0FF;">Free Conservative Party</span>, styling itself as the spiritual successor to the Empire-era party of the same name.
 
 Many on the <span style="color: #C0A054;">**DVP**</span>'s left have defected to the flourishing <span style="color: #D3C24D;">[+ ddp_name +]</span>, seeing it as the last bastion of liberalism. 
 
@@ -83,11 +83,7 @@ on-arrival: {!
     }
     if (Q.dnvp_leader == "Hergt") {
         Q.natcons_fkp = Q.natcons_fkp*1.5;
-        Q.pp_conservatives_fkp = Q.natcons_fkp*1.5;
-    }
-    if (Q.dnvp_leader == "Treviranus") {
-        Q.natcons_fkp = Q.natcons_fkp*0.7;
-        Q.pp_conservatives_fkp = Q.natcons_fkp*2;
+        Q.pp_conservatives_fkp = Q.pp_conservatives_fkp*1.5;
     }
     if (Q.dnvp_leader == "Treviranus") {
         Q.natcons_fkp = Q.natcons_fkp*0.7;
@@ -125,19 +121,19 @@ on-arrival: {!
         Q.raumer_points_fkp = 0;
     } else {
          Q.treviranus_points_fkp += Q.glatzel_points_fkp;
-         Q.glatzel_points_fkp == 0;
+         Q.glatzel_points_fkp = 0;
     }
     if (Q.glatzel_points_fkp + Q.treviranus_points_fkp + Q.raumer_points_fkp > (Q.hergt_points_fkp + Q.westarp_points_fkp)/2) {
         if (Q.pro_republic > 55) {
             Q.hergt_points_fkp += Q.westarp_points_fkp;
-            Q.westarp_points_fkp == 0;
+            Q.westarp_points_fkp = 0;
         } else {
             Q.westarp_points_fkp += Q.hergt_points_fkp;
-            Q.hergt_points_fkp == 0;
+            Q.hergt_points_fkp = 0;
         }
     }
-    if (Q.raumer_points + Q.treviranus_points_fkp + Q.glatzel_points_fkp > Q.hergt_points_fkp + Q.westarp_points_fkp) {
-        if (Q.dvp_leader == "Glatzel" && Q.raumer_points + Q.glatzel_points_fkp + (Q.treviranus_points_fkp*0.4) > Q.hergt_points_fkp + Q.westarp_points_fkp) {
+    if (Q.raumer_points_fkp + Q.treviranus_points_fkp + Q.glatzel_points_fkp > Q.hergt_points_fkp + Q.westarp_points_fkp) {
+        if (Q.dvp_leader == "Glatzel" && Q.raumer_points_fkp + Q.glatzel_points_fkp + (Q.treviranus_points_fkp*0.4) > Q.hergt_points_fkp + Q.westarp_points_fkp) {
             Q.winner_fkp = "Glatzel";
         } else {
             if (Q.raumer_points_fkp + Q.glatzel_points_fkp > Q.treviranus_points_fkp) {
@@ -147,11 +143,14 @@ on-arrival: {!
             }
         }
     } else {
-        if ((Q.raumer_points + Q.treviranus_points_fkp + Q.glatzel_points_fkp)*1.1 >= Q.hergt_points_fkp + Q.westarp_points_fkp || Q.hergt_points_fkp > Q.westarp_points_fkp) {
+        if ((Q.raumer_points_fkp + Q.treviranus_points_fkp + Q.glatzel_points_fkp)*1.1 >= Q.hergt_points_fkp + Q.westarp_points_fkp || Q.hergt_points_fkp > Q.westarp_points_fkp) {
             Q.winner_fkp = "Hergt";
         } else {
             Q.winner_fkp = "Westarp";
         }
+    }
+    for (const k of ['natcons_fkp', 'agrarians_fkp', 'industrialists_fkp', 'dhv_fkp', 'stressmanites_fkp', 'pp_conservatives_fkp']) {
+        Q[k] = Math.round(Q[k] || 0);
     }
 !}
 go-to: calculations
@@ -177,7 +176,7 @@ Major Factions:
 
 <span style="color: #D8B868;">Stresemannites</span> (<span style="color: #C0A054;">**DVP**</span>) [+ stressmanites_fkp +]
 
-<span style="color: #0087DC;">People's Conservatives</span> ([? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?]) [+ ppconservatives_fkp +]
+<span style="color: #0087DC;">People's Conservatives</span> ([? if dnvp_ideology == "Moderate":<span style="color: #3E88B3;">**DNVP**</span> ?][? if kvp_formed:<span style="color: #0087DC;">**KVP**</span>?]) [+ pp_conservatives_fkp +]
 
 - @glatzel: Frank Glatzel.
 - @treviranus: Gottfried Treviranus.
@@ -197,9 +196,9 @@ Against expectations, Frank Glatzel prevailed in a drawn‑out, multi‑round 
 This outcome represents the best potential scenario for us, as Glatzel remains open to some negotiation with the <span style="color: #c00000;">**SPD**</span>. However, the new <span style="color: #00C0FF;">**FKP**</span> will still be a far more obstinate partner than Stresemann’s <span style="color: #C0A054;">**DVP**</span>, given the enduring influence of agrarian and industrialist factions. Any cooperation will likely be more constrained than in the past. Still, compared to the uncompromising hardliners who nearly won the contest, Glatzel’s victory is a relief. 
 
 @raumer
-subtitle: Backed by manu prominent industrialists from the <span style="color: #C0A054;">**DVP**</span>, von Raumer aims to strengthen the bourgiois.
+subtitle: Backed by many prominent industrialists from the <span style="color: #C0A054;">**DVP**</span>, von Raumer aims to strengthen the bourgeois.
 choose-if: winner_fkp = "Raumer"
-on-arrival: fkp_leader = "von-Raumer"; fkp_ideology = "Liberal Conservatism";
+on-arrival: fkp_leader = "von Raumer"; fkp_ideology = "Liberal Conservatism";
 call: dnvp_dvp_formed
 face-image: img/portraits/von_raumer.jpg
 
@@ -236,6 +235,6 @@ on-arrival: fkp_leader = "Westarp"; fkp_ideology = "National Conservatism";
 call: dnvp_dvp_formed
 face-image: img/portraits/Kuno_von_Westarp.jpg
 
-After several rounds of elimination voting at the <span style="color: #00C0FF;">**FKP**</span>’s inaugural congress, Kuno von Westarp prevailed to win the chairmanship by rallying the party’s rural and ethno‑nationalist wings. The moderate Frank Glatzel was the first to be eliminated. In subsequent ballots, moderate conservatives around Hans von Raumer and ex‑<span style="color: #C0A054;">**DVP**</span> figures split their votes between Treviranus and Hergt, while Westarp consolidated support from his agrarian‐traditionalist bloc. In the penultimate round, Oskar Hergt withdrew and threw his delegates behind Westarp rather than the centerists led by Gottfried Treviranus.
+After several rounds of elimination voting at the <span style="color: #00C0FF;">**FKP**</span>’s inaugural congress, Kuno von Westarp prevailed to win the chairmanship by rallying the party’s rural and ethno‑nationalist wings. The moderate Frank Glatzel was the first to be eliminated. In subsequent ballots, moderate conservatives around Hans von Raumer and ex‑<span style="color: #C0A054;">**DVP**</span> figures split their votes between Treviranus and Hergt, while Westarp consolidated support from his agrarian‐traditionalist bloc. In the penultimate round, Oskar Hergt withdrew and threw his delegates behind Westarp rather than the centrists led by Gottfried Treviranus.
 
-Westarp’s ascension means that the right is now effectively devoid of democratic parties. His explicit antisemitism and paramilitary sympathies signal a dangerous shift toward radical exclusion and street‑tier violence. This will make stabilizing the republic increasingly difficult, as the right increasingly rejects the republic.
+Westarp’s ascension means that the right is now effectively devoid of democratic parties. His explicit antisemitism and paramilitary sympathies signal a dangerous shift toward radical exclusion and street violence. This will make stabilizing the republic increasingly difficult, as the right increasingly rejects the republic.

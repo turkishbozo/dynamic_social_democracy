@@ -3,6 +3,14 @@ on-arrival: {!
 Q.dnvp_dvp_formed = 1;
 Q.dvp_exist = 0;
 
+// Record the FKP's make-up at the moment of merger, used for regional vote strength (e.g. Saxony).
+Q.fkp_from_kvp = Q.kvp_formed ? 1 : 0;
+{
+    let partner_votes = Q.kvp_formed ? (Q.kvp_votes || 0) : (Q.dnvp_votes || 0);
+    let dvp_votes_now = Q.dvp_votes || 0;
+    Q.fkp_dvp_share = (dvp_votes_now + partner_votes > 0) ? dvp_votes_now / (dvp_votes_now + partner_votes) : 0.4;
+}
+
 Q.parties_graph.push('fkp');
 
 if (Q.kvp_formed) {
@@ -44,7 +52,7 @@ Q.dvp_normalized = 0;
 Q.liberal_parliament = 0;
 Q.parties = Q.parties.filter(party => party !== 'dvp');
 
-if (Q.winner_fkp = "Glatzel") {
+if (Q.winner_fkp == "Glatzel") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.old_middle_dnf += Q.old_middle_kvp * 0.2;
         Q.old_middle_kvp = Q.old_middle_kvp * 0.8;
@@ -57,7 +65,7 @@ if (Q.winner_fkp = "Glatzel") {
     Q.new_middle_kvp = Q.new_middle_kvp * 0.9;
 }
 
-if (Q.winner_fkp = "Raumer") {
+if (Q.winner_fkp == "Raumer") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_dnf += Q.rural_kvp * 0.2;
         Q.rural_kvp = Q.rural_kvp * 0.8;
@@ -76,7 +84,7 @@ if (Q.winner_fkp = "Raumer") {
     Q.workers_kvp = Q.workers_kvp * 0.5;
 }
 
-if (Q.winner_fkp = "Treviranus") {
+if (Q.winner_fkp == "Treviranus") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_dnf += Q.rural_kvp * 0.1;
         Q.rural_kvp = Q.rural_kvp * 0.9;
@@ -95,7 +103,7 @@ if (Q.winner_fkp = "Treviranus") {
     Q.workers_kvp = Q.workers_kvp * 0.6;
 }
 
-if (Q.winner_fkp = "Hergt") {
+if (Q.winner_fkp == "Hergt") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_kvp += Q.rural_dnf * 0.2;
         Q.rural_dnf = Q.rural_dnf * 0.8;
@@ -112,7 +120,7 @@ if (Q.winner_fkp = "Hergt") {
     Q.new_middle_kvp = Q.new_middle_kvp * 0.7;
 }
 
-if (Q.winner_fkp = "Westarp") {
+if (Q.winner_fkp == "Westarp") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_kvp += Q.rural_dnf * 0.4;
         Q.rural_dnf = Q.rural_dnf * 0.6;
@@ -250,12 +258,6 @@ if (Q.lvp_formed) {
 }
 
 if (Q.lvp_formed) {
-    Q.srpd_weimar_coalition_prussia = parseFloat((Q.srpd_r_prussia + Q.lvp_r_prussia + Q.z_r_prussia ).toFixed(1));
-} else {
-    Q.srpd_weimar_coalition_prussia = parseFloat((Q.srpd_r_prussia + Q.ddp_r_prussia + Q.z_r_prussia).toFixed(1));
-}
-
-if (Q.lvp_formed) {
     Q.social_liberal_coalition_prussia = parseFloat((Q.spd_r_prussia + Q.lvp_r_prussia).toFixed(1));
 } else {
     Q.social_liberal_coalition_prussia = parseFloat((Q.spd_r_prussia + Q.ddp_r_prussia).toFixed(1));
@@ -267,12 +269,6 @@ if (Q.lvp_formed) {
     Q.grand_coalition_prussia = parseFloat((Q.spd_r_prussia + Q.lvp_r_prussia + Q.z_r_prussia).toFixed(1));
 } else {
     Q.grand_coalition_prussia = parseFloat((Q.spd_r_prussia + Q.ddp_r_prussia + Q.z_r_prussia + Q.dvp_r_prussia).toFixed(1));
-}
-
-if (Q.lvp_formed) {
-    Q.srpd_grand_coalition_prussia = parseFloat((Q.srpd_r_prussia + Q.lvp_r_prussia + Q.z_r_prussia).toFixed(1));
-} else {
-    Q.srpd_grand_coalition_prussia = parseFloat((Q.srpd_r_prussia + Q.ddp_r_prussia + Q.z_r_prussia + Q.dvp_r_prussia).toFixed(1));
 }
 
 if (Q.lvp_formed) {
@@ -324,7 +320,7 @@ Q.tolerated_minority_prussia = parseFloat((Q.spd_r_prussia + Q.sapd_r_prussia).t
 Q.socialist_front_prussia = parseFloat((Q.spd_r_prussia).toFixed(1));
 
 if (Q.kpd_relation >= 50) {
-    Q.socialist_front_prussia + parseFloat((Q.socialist_front_prussia + Q.sapd_r_prussia).toFixed(1));;
+    Q.socialist_front_prussia = parseFloat((Q.socialist_front_prussia + Q.sapd_r_prussia).toFixed(1));
 }
 
 if (Q.lvp_formed) {
@@ -360,7 +356,7 @@ if (Q.kvp_formed && Q.lvp_formed) {
 } else if (Q.lvp_formed && !Q.kvp_formed) {
     Q.cordon_sanitaire_prussia = parseFloat((Q.spd_r_prussia + Q.z_r_prussia + Q.lvp_r_prussia + Q.other_r_prussia + Q.dnvp_r_prussia).toFixed(1));
 } else {
-    Q.cordon_sanitaire_prussia = parseFloat((Q.spd_r_prussia + Q.z_r_prussia + Q.ddp_r_prussia + Q.dvp_r_prussia + Q.other_r_prussia + Q.kvp_r_prussia + Q.dnvp_r).toFixed(1));
+    Q.cordon_sanitaire_prussia = parseFloat((Q.spd_r_prussia + Q.z_r_prussia + Q.ddp_r_prussia + Q.dvp_r_prussia + Q.other_r_prussia + Q.kvp_r_prussia + Q.dnvp_r_prussia).toFixed(1));
 }
 
 // Q.hitler_right_coalition_prussia = parseFloat((Q.z_r_prussia + Q.dnvp_r_prussia + Q.nsdap_r_prussia).toFixed(1));
