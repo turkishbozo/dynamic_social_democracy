@@ -487,6 +487,19 @@ if (Q.srpd_r) {
     Q.socialist_front = parseFloat((Q.socialist_front + Q.srpd_r).toFixed(1));
 }
 
+// FKP (DVP + DNVP/KVP): always part of the right-wing bloc, like the DVP was. It joins coalitions with the SPD
+// only under a former DVP leader (Glatzel, von Raumer) and with very high relations.
+Q.fkp_groko_national = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader) && Q.kvp_relation >= 80) ? 1 : 0;
+if (Q.dnvp_dvp_formed) {
+    Q.right_coalition = parseFloat((Q.right_coalition + Q.kvp_r).toFixed(1));
+    if (Q.fkp_groko_national) {
+        Q.grand_coalition = parseFloat((Q.grand_coalition + Q.kvp_r).toFixed(1));
+        Q.srpd_grand_coalition = parseFloat((Q.srpd_grand_coalition + Q.kvp_r).toFixed(1));
+        Q.neo_weimar_coalition = parseFloat((Q.neo_weimar_coalition + Q.kvp_r).toFixed(1));
+        Q.srpd_neo_weimar_coalition = parseFloat((Q.srpd_neo_weimar_coalition + Q.kvp_r).toFixed(1));
+    }
+}
+
 if (Q.lvp_formed) {
     Q.weimar_coalition_prussia = parseFloat((Q.spd_r_prussia + Q.lvp_r_prussia + Q.z_r_prussia ).toFixed(1));
 } else {
@@ -629,6 +642,18 @@ if (Q.srpd_r_prussia) {
     Q.social_catholic_coalition_prussia = parseFloat((Q.social_catholic_coalition_prussia + Q.srpd_r_prussia).toFixed(1)); 
     Q.social_liberal_coalition_prussia = parseFloat((Q.social_liberal_coalition_prussia + Q.srpd_r_prussia).toFixed(1)); 
     Q.socialist_front_prussia = parseFloat((Q.socialist_front_prussia + Q.srpd_r_prussia).toFixed(1));
+}
+
+// FKP in Prussia: same rules as in the Reichstag.
+Q.fkp_groko_prussia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader) && Q.kvp_relation >= 80) ? 1 : 0;
+if (Q.dnvp_dvp_formed) {
+    Q.right_coalition_prussia = parseFloat((Q.right_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
+    if (Q.fkp_groko_prussia) {
+        Q.grand_coalition_prussia = parseFloat((Q.grand_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
+        Q.srpd_grand_coalition_prussia = parseFloat((Q.srpd_grand_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
+        Q.neo_weimar_coalition_prussia = parseFloat((Q.neo_weimar_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
+        Q.srpd_neo_weimar_coalition_prussia = parseFloat((Q.srpd_neo_weimar_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
+    }
 }
 
 if (Q.kpd_relation >= 30 && Q.sapd_formed == 1 && Q.weimar_coalition_prussia < 50) {

@@ -91,6 +91,12 @@ Q.nsdap_thuringia_elections_vote = Q.nsdap_votes*thuringia_adjustment_factors.ns
 if (Q.dvp_leader != "Scholz") thuringia_adjustment_factors.other -= 0.1;
 if (Q.stolper_program_adopted) thuringia_adjustment_factors.other -= 0.1;
 Q.other_thuringia_elections_vote = Q.other_votes*thuringia_adjustment_factors.other;
+if (Q.dnvp_dvp_formed) {
+    // FKP: blend this state's DVP multiplier with its conservative partner's (KVP, or a Moderate DNVP).
+    let dvp_share = (Q.fkp_dvp_share != undefined) ? Q.fkp_dvp_share : 0.4;
+    let partner_factor = Q.fkp_from_kvp ? thuringia_adjustment_factors.kvp : thuringia_adjustment_factors.dnvp;
+    thuringia_adjustment_factors.kvp = dvp_share*thuringia_adjustment_factors.dvp + (1 - dvp_share)*partner_factor;
+}
 Q.kvp_thuringia_elections_vote = Q.kvp_votes*thuringia_adjustment_factors.kvp;
 Q.dnf_thuringia_elections_vote = Q.dnf_votes*thuringia_adjustment_factors.dnf;
 
@@ -307,6 +313,9 @@ Q.left_coalition_thuringia = parseFloat((Q.spd_r_thuringia + Q.kpd_r_thuringia +
 Q.bourgeois_coalition_thuringia = parseFloat((Q.z_r_thuringia + Q.ddp_r_thuringia + Q.dvp_r_thuringia + Q.lvp_r_thuringia + Q.kvp_r_thuringia + Q.other_r_thuringia + Q.dnvp_r_thuringia).toFixed(1));
 Q.far_right_coalition_thuringia = parseFloat((Q.z_r_thuringia + Q.dvp_r_thuringia + Q.lvp_r_thuringia + Q.kvp_r_thuringia + Q.other_r_thuringia + Q.dnvp_r_thuringia + Q.nsdap_r_thuringia + Q.dnf_r_thuringia).toFixed(1));
 Q.spd_coalition_thuringia = parseFloat((Q.spd_r_thuringia + Q.srpd_r_thuringia + Q.ddp_r_thuringia + Q.lvp_r_thuringia + Q.z_r_thuringia + Q.dvp_r_thuringia).toFixed(1));
+// The FKP joins a Grand Coalition only under a former DVP leader.
+Q.fkp_groko_thuringia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+if (Q.fkp_groko_thuringia) Q.spd_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia + Q.kvp_r_thuringia).toFixed(1));
 Q.srpd_coalition_thuringia = parseFloat((Q.srpd_r_thuringia + Q.ddp_r_thuringia + Q.lvp_r_thuringia + Q.z_r_thuringia + Q.dvp_r_thuringia + Q.other_r_thuringia).toFixed(1));
 !}
 on-display: {!
@@ -394,9 +403,9 @@ if (Q.other_r_thuringia) {
 }
 if (Q.kvp_formed && Q.kvp_r_thuringia) {
     data.push({
-        "id": "kvp",
-        "legend": "KVP",
-        "name": "KVP",
+        "id": Q.dnvp_dvp_formed ? "fkp" : "kvp",
+        "legend": Q.dnvp_dvp_formed ? "FKP" : "KVP",
+        "name": Q.dnvp_dvp_formed ? "FKP" : "KVP",
         "seats": Math.round(Q.kvp_r_thuringia * 0.53),
     });
 }
@@ -463,7 +472,7 @@ go-to: thuringia_coalition_menu
 
 {!<tr><td><div class="box" style='background-color:#000000'> </div> !} Z: {!</td><td>!} [+ z_thuringia_elections_vote +]% {!</td><td>!} [+ z_r_thuringia +]%  {!</td></tr>!}
 
-[? if not lvp_formed: {!<tr><td><div class="box" style='background-color:#D5AC27'> </div> !} DVP: {!</td><td>!} [+ dvp_thuringia_elections_vote +]% {!</td><td>!} [+ dvp_r_thuringia +]%  {!</td></tr>!} ?]
+[? if not lvp_formed and dvp_exist: {!<tr><td><div class="box" style='background-color:#D5AC27'> </div> !} DVP: {!</td><td>!} [+ dvp_thuringia_elections_vote +]% {!</td><td>!} [+ dvp_r_thuringia +]%  {!</td></tr>!} ?]
  
 {!<tr><td><div class="box" style='background-color:#7FCEB1'> </div> !} CNBLP: {!</td><td>!} [+ farm_thuringia_elections_vote +]% {!</td><td>!} [+ farm_r_thuringia +]%  {!</td></tr>!}
 
@@ -471,9 +480,11 @@ go-to: thuringia_coalition_menu
 
 {!<tr><td><div class="box" style='background-color:#a0a0a0'> </div> !} Others: {!</td><td>!} [+ true_other_thuringia_elections_vote +]% {!</td><td>!} 0%  {!</td></tr>!}
 
-[? if kvp_formed : {!<tr><td><div class="box" style='background-color:#0087DC'> </div> !}KVP: {!</td><td>!} [+ kvp_thuringia_elections_vote +]% {!</td><td>!} [+ kvp_r_thuringia +]%  {!</td></tr>!} ?]
+[? if kvp_formed and not dnvp_dvp_formed : {!<tr><td><div class="box" style='background-color:#0087DC'> </div> !}KVP: {!</td><td>!} [+ kvp_thuringia_elections_vote +]% {!</td><td>!} [+ kvp_r_thuringia +]%  {!</td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#3E88B3'> </div> !} DNVP: {!</td><td>!} [+ dnvp_thuringia_elections_vote +]% {!</td><td>!} [+ dnvp_r_thuringia +]%  {!</td></tr>!}
+[? if dnvp_dvp_formed : {!<tr><td><div class="box" style='background-color:#00C0FF'> </div> !}FKP: {!</td><td>!} [+ kvp_thuringia_elections_vote +]% {!</td><td>!} [+ kvp_r_thuringia +]%  {!</td></tr>!} ?]
+
+[? if not dnvp_defunct: {!<tr><td><div class="box" style='background-color:#3E88B3'> </div> !} DNVP: {!</td><td>!} [+ dnvp_thuringia_elections_vote +]% {!</td><td>!} [+ dnvp_r_thuringia +]%  {!</td></tr>!} ?]
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_thuringia_elections_vote +]% {!</td><td>!} [+ dnf_r_thuringia +]%  {!</td></tr>!} ?]
 
@@ -484,13 +495,13 @@ Thuringia is currently governed by a broad center-right coalition, which holds e
 <hr id="read-marker">
 United Left Coalition (<span style="color: #c00000;">**SPD**</span> + <span style="color: #C43988;">**KPO**</span> + <span style="color: #700000;">**KPD**</span>[? if sapd_formed:&nbsp;+ <span style="color: #9B0000;">**SAPD**</span>?]): [+ left_coalition_thuringia +]% 
 
-Grand Coalition (<span style="color: #c00000;">**SPD**</span> + [? if srpd_formed: <span style="color: #F4A460;">**SRPD**</span> + ?] [? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?][? if z_r_thuringia:&nbsp;+&nbsp;<span style="color: #000000;">**[+ z_party_name +]**</span> ?][? if not lvp_formed:&nbsp;+&nbsp;<span style="color: #C0A054;">**DVP**</span>?]): [+ spd_coalition_thuringia +]% 
+Grand Coalition (<span style="color: #c00000;">**SPD**</span> + [? if srpd_formed: <span style="color: #F4A460;">**SRPD**</span> + ?] [? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?][? if z_r_thuringia:&nbsp;+&nbsp;<span style="color: #000000;">**[+ z_party_name +]**</span> ?][? if not lvp_formed and dvp_exist:&nbsp;+&nbsp;<span style="color: #C0A054;">**DVP**</span>?][? if fkp_groko_thuringia:&nbsp;+&nbsp;<span style="color: #00C0FF;">**FKP**</span>?]): [+ spd_coalition_thuringia +]% 
 
-[? if srpd_formed: Republican Coalition (<span style="color: #F4A460;">**SRPD**</span> + [? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span> + <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>): [+ srpd_coalition_thuringia +]% ?]
+[? if srpd_formed: Republican Coalition (<span style="color: #F4A460;">**SRPD**</span> + [? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>): [+ srpd_coalition_thuringia +]% ?]
 
-Bourgeois Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span> + <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ <span style="color: #0087DC;">**KVP**</span> ?] + <span style="color: #3E88B3;">**DNVP**</span>): [+ bourgeois_coalition_thuringia +]%
+Bourgeois Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?]): [+ bourgeois_coalition_thuringia +]%
 
-Right-wing Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ <span style="color: #0087DC;">**KVP**</span> ?] + <span style="color: #3E88B3;">**DNVP**</span>[? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #003755;">**DNF**</span> ?] + <span style="color: #7A3C00;">**NSDAP**</span>): [+ far_right_coalition_thuringia +]%
+Right-wing Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed and dvp_exist: <span style="color: #C0A054;">**DVP**</span> + ?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span> + ?]<span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #003755;">**DNF**</span> ?] + <span style="color: #7A3C00;">**NSDAP**</span>): [+ far_right_coalition_thuringia +]%
 
 [? if nsdap_thuringia_elections_vote >= 8: The rapid rise of the <span style="color: #7A3C00;">**NSDAP**</span> in state and local elections is certainly worth keeping an eye on. ?]
 

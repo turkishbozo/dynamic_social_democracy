@@ -95,6 +95,12 @@ Q.nsdap_lippe_elections_vote = Q.nsdap_votes*lippe_adjustment_factors.nsdap;
 if (Q.dnvp_ideology == "Moderate") lippe_adjustment_factors.other -= 1.0;
 if (Q.kvp_formed) lippe_adjustment_factors.other -= 0.6;
 Q.other_lippe_elections_vote = Q.other_votes*lippe_adjustment_factors.other;
+if (Q.dnvp_dvp_formed) {
+    // FKP: blend this state's DVP multiplier with its conservative partner's (KVP, or a Moderate DNVP).
+    let dvp_share = (Q.fkp_dvp_share != undefined) ? Q.fkp_dvp_share : 0.4;
+    let partner_factor = Q.fkp_from_kvp ? lippe_adjustment_factors.kvp : lippe_adjustment_factors.dnvp;
+    lippe_adjustment_factors.kvp = dvp_share*lippe_adjustment_factors.dvp + (1 - dvp_share)*partner_factor;
+}
 Q.kvp_lippe_elections_vote = Q.kvp_votes*lippe_adjustment_factors.kvp;
 Q.dnf_lippe_elections_vote = Q.dnf_votes*lippe_adjustment_factors.dnf;
 
@@ -466,9 +472,9 @@ if (Q.other_r_lippe) {
 }
 if (Q.kvp_formed && Q.kvp_r_lippe) {
     data.push({
-        "id": "kvp",
-        "legend": "KVP",
-        "name": "KVP",
+        "id": Q.dnvp_dvp_formed ? "fkp" : "kvp",
+        "legend": Q.dnvp_dvp_formed ? "FKP" : "KVP",
+        "name": Q.dnvp_dvp_formed ? "FKP" : "KVP",
         "seats": Math.round(Q.kvp_r_lippe * 0.21),
     });
 }
@@ -533,7 +539,7 @@ Vote % changes are compared to the last *Reichstag* election. <br> Seat % change
 
 {!<tr><td><div class="box" style='background-color:#000000'> </div> !} Z: {!</td><td>!} [+ z_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_z_lippe +] {!</td><td>!} [+ z_r_lippe +]% {!</td><td>!} [+ str_change_z_lippe +] {! </td></tr>!}
 
-[? if not lvp_formed: {!<tr><td><div class="box" style='background-color:#D5AC27'> </div> !} DVP: {!</td><td>!} [+ dvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_dvp_lippe +] {!</td><td>!} [+ dvp_r_lippe +]% {!</td><td>!} [+ str_change_dvp_lippe +] {! </td></tr>!} ?]
+[? if not lvp_formed and dvp_exist: {!<tr><td><div class="box" style='background-color:#D5AC27'> </div> !} DVP: {!</td><td>!} [+ dvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_dvp_lippe +] {!</td><td>!} [+ dvp_r_lippe +]% {!</td><td>!} [+ str_change_dvp_lippe +] {! </td></tr>!} ?]
 
 [? if wp_lippe_elections_vote: {!<tr><td><div class="box" style='background-color:#b8996f'> </div> !} WP: {!</td><td>!} [+ wp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_wp_lippe +] {!</td><td>!} [+ wp_r_lippe +]% {!</td><td>!} [+ str_change_wp_lippe +] {! </td></tr>!} ?]
 
@@ -541,9 +547,11 @@ Vote % changes are compared to the last *Reichstag* election. <br> Seat % change
 
 [? if csvd_formed: {!<tr><td><div class="box" style='background-color:#8ED8E4'> </div> !} CSVD: {!</td><td>!} [+ csvd_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_csvd_lippe +] {!</td><td>!} [+ csvd_r_lippe +]% {!</td><td>!} [+ str_change_csvd_lippe +] {! </td></tr>!}?]
 
-[? if kvp_formed : {!<tr><td><div class="box" style='background-color:#0087DC'> </div> !}KVP: {!</td><td>!} [+ kvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_kvp_lippe +] {!</td><td>!} [+ kvp_r_lippe +]% {!</td><td>!} [+ str_change_kvp_lippe +] {! </td></tr>!} ?]
+[? if kvp_formed and not dnvp_dvp_formed : {!<tr><td><div class="box" style='background-color:#0087DC'> </div> !}KVP: {!</td><td>!} [+ kvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_kvp_lippe +] {!</td><td>!} [+ kvp_r_lippe +]% {!</td><td>!} [+ str_change_kvp_lippe +] {! </td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#3E88B3'> </div> !} DNVP: {!</td><td>!} [+ dnvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_dnvp_lippe +] {!</td><td>!} [+ dnvp_r_lippe +]% {!</td><td>!} [+ str_change_dnvp_lippe +] {! </td></tr>!}
+[? if dnvp_dvp_formed : {!<tr><td><div class="box" style='background-color:#00C0FF'> </div> !}FKP: {!</td><td>!} [+ kvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_kvp_lippe +] {!</td><td>!} [+ kvp_r_lippe +]% {!</td><td>!} [+ str_change_kvp_lippe +] {! </td></tr>!} ?]
+
+[? if not dnvp_defunct: {!<tr><td><div class="box" style='background-color:#3E88B3'> </div> !} DNVP: {!</td><td>!} [+ dnvp_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_dnvp_lippe +] {!</td><td>!} [+ dnvp_r_lippe +]% {!</td><td>!} [+ str_change_dnvp_lippe +] {! </td></tr>!} ?]
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_lippe_elections_vote +]% {!</td><td>!} [+ str_votes_change_dnf_lippe +] {!</td><td>!} [+ dnf_r_lippe +]% {!</td><td>!} [+ str_change_dnf_lippe +] {! </td></tr>!} ?]
 
