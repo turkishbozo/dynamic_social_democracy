@@ -223,7 +223,7 @@ if (!Q.srpd_formed) {
     Q.srpd_saxony_elections_vote = 0;
 }
 
-let aspd_share = 0.05 + (Q.nationalism-60)/1000.0;
+let aspd_share = Math.max(0, 0.05 + (Q.nationalism-60)/1000.0);
 let spd_share = 1 - aspd_share;
 
 let aspd_srpd_share = (Q.nationalism/100.0);
