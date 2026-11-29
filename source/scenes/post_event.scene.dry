@@ -3262,7 +3262,8 @@ const z_right_leadership = Q.z_ideology == "Right" && (Q.z_leader == "Stegerwald
 const cvp_leadership_aligned = z_right_leadership && (Q.dnvp_leader == "Treviranus" || Q.dnvp_leader == "Lambach");
 const z_kvp_congress_pending = Q.kvp_formed == 1 && Q.dnvp_ideology == "Radical" && (Q.z_leader == "Stegerwald" || Q.z_leader == "Adenauer") && !Q.kvp_cnblp_sister && Q.stegerwald_skibidi_time > Q.time;
 if (!cvp_leadership_aligned && !z_kvp_congress_pending && (Q.dnvp_ideology == "Moderate" || Q.kvp_formed == 1) && ["Glatzel", "Hugo", "Dingeldey"].includes(Q.dvp_leader) && Q.lvp_formed != 1 && Q.lvp_merger_2_timer != 1 && Q.dkp_merger_waiting != 1 && Q.in_grand_coalition != 1 && Q.cvp_formed != 1 && Q.year >= 1931) {
-    if (Q.nsdap_votes > 30 || Q.spd_votes + Q.kpd_votes > 45 || (Q.year == 1932 && (Q.month == 4 || Q.month == 5))){
+    // Only after the bourgeois right has closed ranks (very high cooperation) and is being squeezed by the extremes or a strong left.
+    if (Q.bourgeois_cooperation >= 15 && (Q.nsdap_votes > 30 || Q.spd_votes + Q.kpd_votes > 45)){
         Q.dkp_merger_timer = Q.time + 3;
         Q.dkp_merger_waiting = 1;
     }
