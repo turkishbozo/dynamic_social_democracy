@@ -827,6 +827,7 @@ Q.weimar_ddp_ok_saxony = (Q.ddp_relation >= lvp_toleration_threshold + 10) ? 1 :
 
 - @continue_toleration_saxony
 - @continue_groko_saxony
+- @continue_weimar_saxony
 - @continue_spd_majority
 - @continue_left_saxony
 - @continue_borko_saxony
@@ -1016,6 +1017,18 @@ on-arrival: saxony_republican = 1; saxony_leader = "Heldt"; pro_republic += 3; r
 
 The surprisingly good results for the republican parties[? if srpd_saxony_elections_vote >= 4:&nbsp;and <span style="color: #fe9e00;">**SRPD**</span>?] have allowed them and Heldt to continue governing without need of further reliance on the anti-democratic parties.
 
+@continue_weimar_saxony
+title: The <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition is maintained!
+subtitle: We remain on good terms with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and the <span style="color: #D3C24D;">**[+ ddp_name +]**</span>, and as such they're willing to govern with us again.
+unavailable-subtitle: [? if weimar_coalition_saxony < 50: The <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition has lost its majority. ?][? if not weimar_z_ok_saxony: Our relations with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] have deteriorated too far. ?][? if not weimar_ddp_ok_saxony: Our relations with the <span style="color: #D3C24D;">**[+ ddp_name +]**</span> have deteriorated too far. ?][? if left_strength >= 30: Our Saxon chapter is refusing to cooperate. Again. ?][? if left_strength >= 15 and spd_r_saxony >= 50: We neither need nor want to include the bourgeois in government any longer. ?]
+view-if: saxony_weimar
+choose-if: weimar_coalition_saxony >= 50 and weimar_z_ok_saxony and weimar_ddp_ok_saxony and left_strength < 30 and (cvp_coalition_left or (cvp_coalition_moderate and far_right_coalition_saxony < 50 and true_bourgeois_coalition_saxony < 50) or not cvp_formed) and (spd_r_saxony < 50 or left_strength < 15)
+on-arrival: saxony_spd = 1; saxony_weimar = 1; saxony_groko = 0; workers_nsdap -= 3; unemployed_nsdap -= 3; workers_spd += 3; unemployed_spd += 3; workers_nsdap -= 3; unemployed_nsdap -= 3; z_relation += 3; ddp_relation += 3; pro_republic += 3; reformist_dissent -= 15; reformist_strength += 10; aspd_dead = 1; saxony_toleration = 0; red_saxony = 0; saxony_joever = 0; saxony_right_2 = 0; saxony_nsdap = 0; saxony_spd_splinter = 0; saxony_soclib = 0; saxony_nsdap_maj = 0; saxony_kpd = 0; saxony_spd_maj = 0
+
+Once again, the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and the <span style="color: #D3C24D;">**[+ ddp_name +]**</span> are willing to form a <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition with us.
+
+This development has weakened the[? if nsdap_r_saxony < 10: already-struggling ?]<span style="color: #7A3C00;">**NSDAP**</span>, [? if nsdap_r_saxony > nsdap_r_saxony_old: who were hoping to use their increased popularity to force their way into government this time around?]. 
+
 @continue_groko_saxony
 title: The [? if lvp_formed and stegerwald_path: <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span>?][? if not lvp_formed or not stegerwald_path: Grand?] Coalition is maintained!
 subtitle: We remain on good terms with the bourgeois parties, and as such they're willing to govern with us again.
@@ -1032,7 +1045,7 @@ This development has weakened the[? if nsdap_r_saxony < 10: already-struggling ?
 title: A <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition is formed!
 subtitle: With Stegerwald's [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] now competing for Saxon voters, we could govern with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and the <span style="color: #D3C24D;">**[+ ddp_name +]**</span> alone.
 unavailable-subtitle: [? if not weimar_z_ok_saxony: We need higher relations with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]. ?][? if not weimar_ddp_ok_saxony: We need higher relations with the <span style="color: #D3C24D;">**[+ ddp_name +]**</span>. ?][? if left_strength >= 25: Our Saxon organization is too left-wing to consider this. ?][? if red_saxony: The bourgeois are not ready to forgive us for coalitioning with the **Communists**. ?]
-view-if: stegerwald_path and not lvp_formed and weimar_coalition_saxony >= 50 and (dvp_exist or fkp_groko_saxony)
+view-if: stegerwald_path and not lvp_formed and weimar_coalition_saxony >= 50 and (dvp_exist or fkp_groko_saxony) and not saxony_weimar
 choose-if: weimar_z_ok_saxony and weimar_ddp_ok_saxony and left_strength < 25 and (cvp_coalition_left or not cvp_formed) and not red_saxony
 on-arrival: saxony_spd = 1; saxony_weimar = 1; saxony_groko = 0; saxony_toleration = 0; workers_nsdap -= 3; unemployed_nsdap -= 3; workers_spd += 3; unemployed_spd += 3; z_relation += 3; ddp_relation += 3; pro_republic += 3; reformist_dissent -= 15; reformist_strength += 10; red_saxony = 0; saxony_joever = 0; saxony_right_2 = 0; saxony_nsdap = 0; saxony_spd_splinter = 0; saxony_soclib = 0; saxony_nsdap_maj = 0; saxony_kpd = 0; saxony_spd_maj = 0
 
