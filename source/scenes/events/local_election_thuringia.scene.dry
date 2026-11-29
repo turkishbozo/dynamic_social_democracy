@@ -316,6 +316,8 @@ Q.spd_coalition_thuringia = parseFloat((Q.spd_r_thuringia + Q.srpd_r_thuringia +
 // The FKP joins a Grand Coalition only under a former DVP leader.
 Q.fkp_groko_thuringia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
 if (Q.fkp_groko_thuringia) Q.spd_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia + Q.kvp_r_thuringia).toFixed(1));
+// Weimar Coalition: SPD (+ ASPD/SRPD) + Zentrum + DDP, without the DVP/FKP.
+Q.weimar_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia - (Q.dvp_r_thuringia || 0) - (Q.fkp_groko_thuringia ? Q.kvp_r_thuringia : 0)).toFixed(1));
 Q.srpd_coalition_thuringia = parseFloat((Q.srpd_r_thuringia + Q.ddp_r_thuringia + Q.lvp_r_thuringia + Q.z_r_thuringia + Q.dvp_r_thuringia + Q.other_r_thuringia).toFixed(1));
 !}
 on-display: {!
@@ -497,6 +499,8 @@ United Left Coalition (<span style="color: #c00000;">**SPD**</span> + <span styl
 
 Grand Coalition (<span style="color: #c00000;">**SPD**</span> + [? if srpd_formed: <span style="color: #F4A460;">**SRPD**</span> + ?] [? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?][? if z_r_thuringia:&nbsp;+&nbsp;<span style="color: #000000;">**[+ z_party_name +]**</span> ?][? if not lvp_formed and dvp_exist:&nbsp;+&nbsp;<span style="color: #C0A054;">**DVP**</span>?][? if fkp_groko_thuringia:&nbsp;+&nbsp;<span style="color: #00C0FF;">**FKP**</span>?]): [+ spd_coalition_thuringia +]% 
 
+[? if stegerwald_path and not lvp_formed and (dvp_exist or fkp_groko_thuringia): <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition (<span style="color: #c00000;">**SPD**</span>[? if aspd_r_thuringia:&nbsp;+ <span style="color: #fe9e00;">**ASPD**</span>?][? if srpd_r_thuringia:&nbsp;+ <span style="color: #F4A460;">**SRPD**</span>?] + [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] + <span style="color: #D3C24D;">**[+ ddp_name +]**</span>): [+ weimar_coalition_thuringia +]% ?]
+
 [? if srpd_formed: Republican Coalition (<span style="color: #F4A460;">**SRPD**</span> + [? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>): [+ srpd_coalition_thuringia +]% ?]
 
 Bourgeois Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?]): [+ bourgeois_coalition_thuringia +]%
@@ -531,6 +535,9 @@ if (Q.united_left_thuringia >= 50) {
 if ((Q.dvp_relation >= dvp_toleration_threshold && !Q.lvp_formed) || (Q.lvp_relation >= lvp_toleration_threshold && Q.lvp_formed)) Q.toleration_possible = 1;
 if (((Q.z_relation >= 60 || !Q.stegerwald_path) && ((Q.dvp_relation >= (dvp_toleration_threshold + 5) && !Q.lvp_formed) || (Q.lvp_relation >= (lvp_toleration_threshold + 5) && Q.lvp_formed)))) Q.spd_coalition_possible = 1;
 if ((Q.dvp_relation < (dvp_toleration_threshold + 5) && !Q.lvp_formed) || (Q.lvp_relation < (lvp_toleration_threshold + 5) && Q.lvp_formed)) Q.dvp_toleration_threshold_fail = 1;
+// Weimar Coalition: the Zentrum on the same terms as for a Grand Coalition, the DDP at the threshold used for a DDP-only partner.
+Q.weimar_z_ok_thuringia = (Q.z_relation >= 60) ? 1 : 0;
+Q.weimar_ddp_ok_thuringia = (Q.ddp_relation >= lvp_toleration_threshold + 10) ? 1 : 0;
 !}
 
 <hr id="read-marker">
@@ -543,6 +550,7 @@ Meanwhile, the surging <span style="color: #7A3C00;">**NSDAP**</span>, now contr
 - @bourgeois_coalition_thuringia
 - @republican_coalition_thuringia
 - @grand_coalition_thuringia
+- @weimar_coalition_thuringia
 - @united_left_thuringia
 - @no_majority
 - @spd_majority
@@ -586,6 +594,19 @@ view-if: srpd_coalition_thuringia >= 50 and srpd_formed
 on-arrival: thuringia_republican = 1; pro_republic += 1; new_middle_dvp += 2; old_middle_dvp += 2; new_middle_other += 2; old_middle_other += 2; rural_other += 2; workers_srpd += 2; rural_nsdap -= 2; new_middle_nsdap -= 2; old_middle_nsdap -= 2;
 
 Thanks to the rise of the <span style="color: #fe9e00;">**SRPD**</span> in local politics, the bourgeois parties are no longer reliant on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
+
+@weimar_coalition_thuringia
+title: A <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition is formed!
+subtitle: With Stegerwald's [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] now competing for Thuringian voters, we could govern with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and the <span style="color: #D3C24D;">**[+ ddp_name +]**</span> alone.
+unavailable-subtitle: [? if not weimar_z_ok_thuringia: We need higher relations with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]. ?][? if not weimar_ddp_ok_thuringia: We need higher relations with the <span style="color: #D3C24D;">**[+ ddp_name +]**</span>. ?]
+view-if: stegerwald_path and not lvp_formed and weimar_coalition_thuringia >= 50 and (dvp_exist or fkp_groko_thuringia)
+choose-if: weimar_z_ok_thuringia and weimar_ddp_ok_thuringia
+on-arrival: thuringia_spd = 1; thuringia_weimar = 1; rural_nsdap -= 2; new_middle_nsdap -= 2; old_middle_nsdap -= 2; new_middle_spd += 2; old_middle_spd += 2; rural_spd += 2; z_relation += 3; ddp_relation += 3; pro_republic += 3; prussian_police_loyalty += 0.03; sa_strength -= 25
+
+The [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and the <span style="color: #D3C24D;">**[+ ddp_name +]**</span> have agreed to form a <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition with us, leaving [? if dvp_exist: the <span style="color: #C0A054;">**DVP**</span>?][? if dnvp_dvp_formed: the <span style="color: #00C0FF;">**FKP**</span>?] in opposition with the rest of the right.
+
+We will use our positions in government to root out right-wing and nationalist sympathies within the civil service and to strengthen republican sentiment.
+
 
 @grand_coalition_thuringia
 title: A [? if lvp_formed: <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span>?][? if not lvp_formed: Grand?] Coalition is formed!
