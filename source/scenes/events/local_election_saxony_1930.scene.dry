@@ -760,6 +760,7 @@ With Schieck elected as Minister-President, he remains in power as a caretaker g
 - @united_left_saxony
 - @no_majority
 - @spd_majority
+- @far_right_coalition_saxony
 
 
 @toleration_saxony
@@ -773,7 +774,8 @@ Together with the bourgeois parties, we've successfully blocked the <span style=
 The Schieck Cabinet will remain unchanged, composed only of the [? if not lvp_formed: <span style="color: #C0A054;">**DVP**</span> and <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?].
 
 @far_right_coalition_saxony
-title: We will enter a toleration agreement with the incumbent government.
+title: The NSDAP enters the governing coalition.
+subtitle: Unfortunately, there is no other viable option.
 view-if: saxony_no_majority_2
 choose-if: mega_bourgeois_coalition_saxony < 50 and far_right_coalition_saxony >= 50
 unavailable-subtitle: Even when including the <span style="color: #7A3C00;">NSDAP</span>, the bourgeois government can't find a majority.
@@ -862,6 +864,7 @@ With the bourgeois parties unable to secure a majority, and the <span style="col
 
 - @toleration_saxony
 - @no_majority_2
+- @far_right_coalition_saxony
 
 @no_majority_2
 title: A majority still can't be found!
