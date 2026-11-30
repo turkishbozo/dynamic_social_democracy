@@ -3255,13 +3255,11 @@ if (Q.year == 1929 && Q.stolper_program_adopted && Q.dvp_reform && Q.dvp_ideolog
     Q.lvp_merger_1_timer = 4;
 }
 
-// The FKP waits while a Christian (Zentrum-led) merger of the right is still on the table:
+// The FKP (DVP + a Moderate DNVP; never the KVP) waits while a Christian (Zentrum-led) merger of the right is on the table:
 // - CVP: a right-wing Zentrum under Stegerwald/Adenauer and a DNVP led by Treviranus or Lambach
-// - a scheduled Zentrum congress on absorbing the KVP that hasn't happened yet (if it rejects the KVP, the FKP becomes possible)
 const z_right_leadership = Q.z_ideology == "Right" && (Q.z_leader == "Stegerwald" || Q.z_leader == "Adenauer");
 const cvp_leadership_aligned = z_right_leadership && (Q.dnvp_leader == "Treviranus" || Q.dnvp_leader == "Lambach");
-const z_kvp_congress_pending = Q.kvp_formed == 1 && Q.dnvp_ideology == "Radical" && (Q.z_leader == "Stegerwald" || Q.z_leader == "Adenauer") && !Q.kvp_cnblp_sister && Q.stegerwald_skibidi_time > Q.time;
-if (!cvp_leadership_aligned && !z_kvp_congress_pending && (Q.dnvp_ideology == "Moderate" || Q.kvp_formed == 1) && ["Glatzel", "Hugo", "Dingeldey"].includes(Q.dvp_leader) && Q.lvp_formed != 1 && Q.lvp_merger_2_timer != 1 && Q.dkp_merger_waiting != 1 && Q.in_grand_coalition != 1 && Q.cvp_formed != 1 && Q.year >= 1931) {
+if (!cvp_leadership_aligned && Q.dnvp_ideology == "Moderate" && !Q.kvp_formed && ["Glatzel", "Hugo", "Dingeldey"].includes(Q.dvp_leader) && Q.lvp_formed != 1 && Q.lvp_merger_2_timer != 1 && Q.dkp_merger_waiting != 1 && Q.in_grand_coalition != 1 && Q.cvp_formed != 1 && Q.year >= 1931) {
     // Only after the bourgeois right has closed ranks (very high cooperation) and is being squeezed by the extremes or a strong left.
     if (Q.bourgeois_cooperation >= 15 && (Q.nsdap_votes > 30 || Q.spd_votes + Q.kpd_votes > 45)){
         Q.dkp_merger_timer = Q.time + 3;
