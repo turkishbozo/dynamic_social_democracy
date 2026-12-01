@@ -2,7 +2,7 @@ title: Extraordinary <span style="color: #7A3C00;">**NSDAP**</span> Party Congre
 subtitle: The National Socialists must choose a successor to the deported Hitler...
 view-if: hitler_deported and not nazi_congress_done and nazi_congress_time and time >= nazi_congress_time and not nazi_congress_hold and not rubicon
 frequency: 1000
-priority: 3
+priority: 1
 max-visits: 1
 tags: event
 new-page: true
