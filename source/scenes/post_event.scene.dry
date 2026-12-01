@@ -3290,6 +3290,9 @@ if (Q.prussia_leader == "Severing" && Q.interior_minister == "Severing") Q.inter
 const pres_1932_decided = Q.presidential_election_seen && (!Q.presidential_election_r2_trigger || Q.time >= 53);
 Q.braun_can_return = (Q.spd_prussia_leader == "Severing" && pres_1932_decided && Q.president != "Braun") ? 1 : 0;
 
+// Remember that the KPD has once been part of a Popular or Left Front (used by the Conciliators' purge).
+if (Q.in_popular_front || Q.in_left_front || Q.in_popular_front_prussia || Q.in_left_front_prussia) Q.kpd_front_ever = 1;
+
 if (Q.year == 1929 && Q.month == 5 && Q.lvp_formed) {
     Q.new_middle_lvp += 3;
     Q.old_middle_lvp += 3;
