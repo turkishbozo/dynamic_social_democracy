@@ -562,6 +562,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition_prussia = parseFloat((Q.dnvp_r_prussia + Q.nsdap_r_prussia).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia - (Q.nvf_r_prussia || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia + Q.dvp_r_prussia).toFixed(1));
@@ -803,8 +805,8 @@ if (Q.dnf_formed && Q.dnf_r_prussia) {
 if (Q.dsu_exist && Q.dsu_r_prussia) {
     data.push({
         "id": "dsu",
-        "legend": "DSU",
-        "name": "DSU",
+        "legend": (Q.dsu_name || "DSU"),
+        "name": (Q.dsu_name || "DSU"),
         "seats": Math.round(Q.dsu_r_prussia * Q.landtag_size),
     });
 }
@@ -812,8 +814,8 @@ if (Q.dsu_exist && Q.dsu_r_prussia) {
 if (Q.nsdap_split && Q.nsdap_hitler_r_prussia) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_hitler_r_prussia * Q.landtag_size),
     });
 }
@@ -821,8 +823,8 @@ if (Q.nsdap_split && Q.nsdap_hitler_r_prussia) {
 if (!Q.nsdap_split && Q.nsdap_r_prussia) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_r_prussia * Q.landtag_size),
     });
 }
@@ -830,8 +832,8 @@ if (!Q.nsdap_split && Q.nsdap_r_prussia) {
 if (Q.nvf_exist && Q.nvf_r_prussia) {
     data.push({
         "id": "nvf",
-        "legend": "NVF",
-        "name": "NVF",
+        "legend": (Q.nvf_name || "NVF"),
+        "name": (Q.nvf_name || "NVF"),
         "seats": Math.round(Q.nvf_r_prussia * Q.landtag_size),
     });
 }
@@ -881,7 +883,7 @@ go-to: coalition_menu
 
 [? if not cvp_formed and not dnvp_defunct and dnvp_dnef: {!<tr><td><div class="box2" style='background-color:#316B8F'> </div> !} DNVP: {!</td><td>!} [+ dnvp_votes_prussia +]% {!</td><td>!} [+ str_votes_change_dnvp_prussia +] {!</td><td>!} [+ dnvp_r_prussia +]% {!</td><td>!} [+ str_change_dnvp_prussia +] {!</td></tr>!}?]
 
-[? if nvf_exist and nvf_dnef: {!<tr><td><div class="box2" style='background-color:#0F2116'> </div> !} NVF: {!</td><td>!} [+ nvf_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nvf_prussia +] {!</td><td>!} [+ nvf_r_prussia +]% {!</td><td>!} [+ str_change_nvf_prussia +] {!</td></tr>!} ?]
+[? if nvf_exist and nvf_dnef: {!<tr><td><div class="box2" style='background-color:#0F2116'> </div> !} [+ nvf_name +]: {!</td><td>!} [+ nvf_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nvf_prussia +] {!</td><td>!} [+ nvf_r_prussia +]% {!</td><td>!} [+ str_change_nvf_prussia +] {!</td></tr>!} ?]
 
 [? if dnef_formed: <tr><td colspan="5" style="text-align: center;"><hr id="read-marker"></td></tr> ?]
 
@@ -909,13 +911,13 @@ go-to: coalition_menu
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_votes_prussia +]% {!</td><td>!} [+ str_votes_change_dnf_prussia +] {!</td><td>!} [+ dnf_r_prussia +]% {!</td><td>!} [+ str_change_dnf_prussia +] {!</td></tr>!} ?]
 
-[? if dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} DSU: {!</td><td>!} [+ dsu_votes_prussia +]% {!</td><td>!} [+ str_votes_change_dsu_prussia +] {!</td><td>!} [+ dsu_r_prussia +]% {!</td><td>!} [+ str_change_dsu_prussia +] {!</td></tr>!} ?]
+[? if dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ dsu_name +]: {!</td><td>!} [+ dsu_votes_prussia +]% {!</td><td>!} [+ str_votes_change_dsu_prussia +] {!</td><td>!} [+ dsu_r_prussia +]% {!</td><td>!} [+ str_change_dsu_prussia +] {!</td></tr>!} ?]
 
-[? if not nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nsdap_prussia +] {!</td><td>!} [+ nsdap_r_prussia +]% {!</td><td>!} [+ str_change_nsdap_prussia +] {!</td></tr>!} ?]
+[? if not nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nsdap_prussia +] {!</td><td>!} [+ nsdap_r_prussia +]% {!</td><td>!} [+ str_change_nsdap_prussia +] {!</td></tr>!} ?]
 
-[? if nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_hitler_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nsdap_hitler_prussia +] {!</td><td>!} [+ nsdap_hitler_r_prussia +]% {!</td><td>!} [+ str_change_nsdap_hitler_prussia +] {!</td></tr>!} ?]
+[? if nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_hitler_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nsdap_hitler_prussia +] {!</td><td>!} [+ nsdap_hitler_r_prussia +]% {!</td><td>!} [+ str_change_nsdap_hitler_prussia +] {!</td></tr>!} ?]
 
-[? if nvf_exist and not nvf_dnef: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} NVF: {!</td><td>!} [+ nvf_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nvf_prussia +] {!</td><td>!} [+ nvf_r_prussia +]% {!</td><td>!} [+ str_change_nvf_prussia +] {!</td></tr>!} ?]
+[? if nvf_exist and not nvf_dnef: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nvf_name +]: {!</td><td>!} [+ nvf_votes_prussia +]% {!</td><td>!} [+ str_votes_change_nvf_prussia +] {!</td><td>!} [+ nvf_r_prussia +]% {!</td><td>!} [+ str_change_nvf_prussia +] {!</td></tr>!} ?]
 {!</table>!}
 
 [? if nazi_urgency <= 1 and nsdap_r_prussia >= 15 : The rapid rise in <span style="color: #7A3C00;">**NSDAP**</span> votes is extremely worrying. Many had believed that the party was <span style="color: #ff0000;">moribund</span>; now, some of us consider it to be the greatest threat to democracy in Germany. ?]
@@ -980,13 +982,13 @@ Placeholder
 
 @schleicher_right_coalition_prussia
 title: Schleicher forms a majority with the right.
-subtitle: <span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**DSU**</span>?] ([+ schleicher_right_coalition_prussia +]%)
+subtitle: <span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**[+ dsu_name +]**</span>?] ([+ schleicher_right_coalition_prussia +]%)
 view-if: schleicher_right_coalition_prussia >= 50 and chancellor == "Schleicher" and schleicher_time and dnef_formed
 choose-if: dsu_leader != "Otto Strasser"
 unavailable-subtitle: <span style="color: #BFC8CC;">DNEF</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">[+ z_party_name +]</span> + <span style="color: #A2D8E0;">BVP</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">[+ ddp_name +]</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">DVP</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">LVP</span>?][? if not other_dnef:&nbsp;+ Others?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">KVP</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">DNVP</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">DSU</span>?] ([+ schleicher_right_coalition_prussia +]%) [? if dsu_leader == "Otto Strasser": -The <span style="color: #6A1E1E;">DSU</span> have gone completely off the deep end. ?]
 on-arrival: in_schleicher_right_coalition_prussia = 1; prussia_leader = "Goerdeler" if prussia_leader != "Strasser"; prussia_leader = "Strasser" if prussia_leader != "Goerdeler"; workers_kpd -= 2; workers_spd -= 2; rfb_banned = 1; rfb_strength -= 40; rb_strength -= 150; prussian_police_loyalty = 0; pro_republic -= 8
 
-Schleicher's preferred coalition is one with the right, cooperating with the hard line <span style="color: #6A1E1E;">**DSU**</span> to enact sweeping reforms to the education and policing system reformed under our years of rule. 
+Schleicher's preferred coalition is one with the right, cooperating with the hard line <span style="color: #6A1E1E;">**[+ dsu_name +]**</span> to enact sweeping reforms to the education and policing system reformed under our years of rule. 
 
 [+ prussia_leader +] has been selected as Minister-President of Prussia.
 

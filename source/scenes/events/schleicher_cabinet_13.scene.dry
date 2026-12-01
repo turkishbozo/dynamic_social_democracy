@@ -189,8 +189,8 @@ if (Q.dnf_formed && Q.dnf_r_alt) {
 if (Q.dsu_exist && Q.dsu_r_alt) {
     data.push({
         "id": "dsu",
-        "legend": "DSU",
-        "name": "DSU",
+        "legend": (Q.dsu_name || "DSU"),
+        "name": (Q.dsu_name || "DSU"),
         "seats": Math.round(Q.dsu_r_alt * 2),
     });
 }
@@ -198,8 +198,8 @@ if (Q.dsu_exist && Q.dsu_r_alt) {
 if (Q.nsdap_split && Q.nsdap_hitler_r_alt) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_hitler_r_alt * 2),
     });
 }
@@ -207,8 +207,8 @@ if (Q.nsdap_split && Q.nsdap_hitler_r_alt) {
 if (!Q.nsdap_split && Q.nsdap_r_alt) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_r_alt * 2),
     });
 }
@@ -216,8 +216,8 @@ if (!Q.nsdap_split && Q.nsdap_r_alt) {
 if (Q.nvf_exist && Q.nvf_r_alt) {
     data.push({
         "id": "nvf",
-        "legend": "NVF",
-        "name": "NVF",
+        "legend": (Q.nvf_name || "NVF"),
+        "name": (Q.nvf_name || "NVF"),
         "seats": Math.round(Q.nvf_r_alt * 2),
     });
 }

@@ -169,7 +169,7 @@ view-if: boycott_count < 5
 max-visits: 1
 go-to: boycott_elections_menu
 
-It appears that the <span style="color: #7A3C00;">**NSDAP**</span> and <span style="color: #6A1E1E;">**DSU**</span> haven’t abandoned their ballot-box tactics and have chosen to participate in the elections regardless. [? if nvf_exist and not nvf_dnef: The <span style="color: #142e20;">**NVF**</span>, however, have boycotted, preferring to pool their limited resources into the <span style="color: #7A3C00;">**SA**</span> rather than waste them on a costly electoral campaign. ?]
+It appears that the <span style="color: #7A3C00;">**NSDAP**</span> and <span style="color: #6A1E1E;">**[+ dsu_name +]**</span> haven’t abandoned their ballot-box tactics and have chosen to participate in the elections regardless. [? if nvf_exist and not nvf_dnef: The <span style="color: #142e20;">**[+ nvf_name +]**</span>, however, have boycotted, preferring to pool their limited resources into the <span style="color: #7A3C00;">**SA**</span> rather than waste them on a costly electoral campaign. ?]
 
 @boycott_elections_3
 title: We have finished negotiations.
@@ -1065,16 +1065,18 @@ if (Q.election_boycott && Q.boycott_effect) {
 }
 
 // The largest party can only be the NSDAP or the SPD.
+// After the deportation split, each Nazi party counts on its own.
+var nazi_big_r = Q.nazi_dep_split ? Math.max(Q.nsdap_hitler_r || 0, Q.dsu_exist ? (Q.dsu_r || 0) : 0, Q.nvf_exist ? (Q.nvf_r || 0) : 0) : Q.nsdap_r;
 Q.largest_party = 'SPD';
-if (Q.nsdap_r >= Q.spd_r && Q.nsdap_r >= Q.kpd_r && Q.nsdap_r >= Q.z_r) {
+if (nazi_big_r >= Q.spd_r && nazi_big_r >= Q.kpd_r && nazi_big_r >= Q.z_r) {
     Q.largest_party = 'NSDAP';
 }
 
-if (Q.kpd_r >= Q.spd_r && Q.kpd_r >= Q.nsdap_r && Q.kpd_r >= Q.z_r) {
+if (Q.kpd_r >= Q.spd_r && Q.kpd_r >= nazi_big_r && Q.kpd_r >= Q.z_r) {
     Q.largest_party = 'KPD';
 }
 
-if (Q.z_r >= Q.spd_r && Q.z_r >= Q.nsdap_r && Q.z_r >= Q.kpd_r) {
+if (Q.z_r >= Q.spd_r && Q.z_r >= nazi_big_r && Q.z_r >= Q.kpd_r) {
     Q.largest_party = 'Z';
 }
 
@@ -1142,6 +1144,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition = parseFloat((Q.dnvp_r + Q.nsdap_r).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition = parseFloat((Q.far_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition = parseFloat((Q.far_right_coalition + Q.dvp_r).toFixed(1));
@@ -1194,6 +1198,7 @@ if (Q.kvp_formed && Q.lvp_formed) {
 }
 
 Q.hitler_right_coalition = parseFloat((Q.z_r + Q.nsdap_r).toFixed(1));
+if (Q.nazi_dep_split && Q.nvf_exist) Q.hitler_right_coalition = parseFloat((Q.hitler_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 Q.goerdeler_right_coalition = parseFloat((Q.z_r + Q.dvp_r + Q.lvp_r + Q.other_r + Q.kvp_r + Q.dnvp_r + Q.dnf_r).toFixed(1));
 
@@ -1685,8 +1690,8 @@ if (Q.dnf_formed && Q.dnf_r) {
 if (Q.dsu_exist && Q.dsu_r) {
     data.push({
         "id": "dsu",
-        "legend": "DSU",
-        "name": "DSU",
+        "legend": (Q.dsu_name || "DSU"),
+        "name": (Q.dsu_name || "DSU"),
         "seats": Math.round(Q.dsu_r * Q.reichstag_size),
     });
 }
@@ -1694,8 +1699,8 @@ if (Q.dsu_exist && Q.dsu_r) {
 if (Q.nsdap_split && Q.nsdap_hitler_r) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_hitler_r * Q.reichstag_size),
     });
 }
@@ -1703,8 +1708,8 @@ if (Q.nsdap_split && Q.nsdap_hitler_r) {
 if (!Q.nsdap_split && Q.nsdap_r) {
     data.push({
         "id": "nsdap",
-        "legend": "NSDAP",
-        "name": "NSDAP",
+        "legend": (Q.nsdap_name || "NSDAP"),
+        "name": (Q.nsdap_name || "NSDAP"),
         "seats": Math.round(Q.nsdap_r * Q.reichstag_size),
     });
 }
@@ -1712,8 +1717,8 @@ if (!Q.nsdap_split && Q.nsdap_r) {
 if (Q.nvf_exist && Q.nvf_r) {
     data.push({
         "id": "nvf",
-        "legend": "NVF",
-        "name": "NVF",
+        "legend": (Q.nvf_name || "NVF"),
+        "name": (Q.nvf_name || "NVF"),
         "seats": Math.round(Q.nvf_r * Q.reichstag_size),
     });
 }
@@ -1789,7 +1794,7 @@ go-to: achievement_check_e
 
 [? if not cvp_formed and dnvp_dnef: {!<tr><td><div class="box2" style='background-color:#316B8F'> </div> !} DNVP: {!</td><td>!} [+ dnvp_votes +]% {!</td><td>!} [+ str_votes_change_dnvp +] {!</td><td>!} [+ dnvp_r +]% {!</td><td>!} [+ str_change_dnvp +] {!</td></tr>!}?]
 
-[? if nvf_exist and nvf_dnef: {!<tr><td><div class="box2" style='background-color:#0F2116'> </div> !} NVF: {!</td><td>!} [+ nvf_votes +]% {!</td><td>!} [+ str_votes_change_nvf +] {!</td><td>!} [+ nvf_r +]% {!</td><td>!} [+ str_change_nvf +] {!</td></tr>!} ?]
+[? if nvf_exist and nvf_dnef: {!<tr><td><div class="box2" style='background-color:#0F2116'> </div> !} [+ nvf_name +]: {!</td><td>!} [+ nvf_votes +]% {!</td><td>!} [+ str_votes_change_nvf +] {!</td><td>!} [+ nvf_r +]% {!</td><td>!} [+ str_change_nvf +] {!</td></tr>!} ?]
 
 [? if dnef_formed: <tr><td colspan="5" style="text-align: center;"><hr id="read-marker"></td></tr> ?]
 
@@ -1829,13 +1834,13 @@ go-to: achievement_check_e
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_votes +]% {!</td><td>!} [+ str_votes_change_dnf +] {!</td><td>!} [+ dnf_r +]% {!</td><td>!} [+ str_change_dnf +] {!</td></tr>!} ?]
 
-[? if dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} DSU: {!</td><td>!} [+ dsu_votes +]% {!</td><td>!} [+ str_votes_change_dsu +] {!</td><td>!} [+ dsu_r +]% {!</td><td>!} [+ str_change_dsu +] {!</td></tr>!} ?]
+[? if dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ dsu_name +]: {!</td><td>!} [+ dsu_votes +]% {!</td><td>!} [+ str_votes_change_dsu +] {!</td><td>!} [+ dsu_r +]% {!</td><td>!} [+ str_change_dsu +] {!</td></tr>!} ?]
 
-[? if not nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_votes +]% {!</td><td>!} [+ str_votes_change_nsdap +] {!</td><td>!} [+ nsdap_r +]% {!</td><td>!} [+ str_change_nsdap +] {!</td></tr>!} ?]
+[? if not nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_votes +]% {!</td><td>!} [+ str_votes_change_nsdap +] {!</td><td>!} [+ nsdap_r +]% {!</td><td>!} [+ str_change_nsdap +] {!</td></tr>!} ?]
 
-[? if nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_hitler_votes +]% {!</td><td>!} [+ str_votes_change_nsdap_hitler +] {!</td><td>!} [+ nsdap_hitler_r +]% {!</td><td>!} [+ str_change_nsdap_hitler +] {!</td></tr>!} ?]
+[? if nsdap_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_hitler_votes +]% {!</td><td>!} [+ str_votes_change_nsdap_hitler +] {!</td><td>!} [+ nsdap_hitler_r +]% {!</td><td>!} [+ str_change_nsdap_hitler +] {!</td></tr>!} ?]
 
-[? if nvf_exist and not nvf_dnef: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} NVF: {!</td><td>!} [+ nvf_votes +]% {!</td><td>!} [+ str_votes_change_nvf +] {!</td><td>!} [+ nvf_r +]% {!</td><td>!} [+ str_change_nvf +] {!</td></tr>!} ?]
+[? if nvf_exist and not nvf_dnef: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nvf_name +]: {!</td><td>!} [+ nvf_votes +]% {!</td><td>!} [+ str_votes_change_nvf +] {!</td><td>!} [+ nvf_r +]% {!</td><td>!} [+ str_change_nvf +] {!</td></tr>!} ?]
 {!</table>!}
 
 {!<button class="tab_button" id="demographics_tab" onclick="window.toggleDem();">Demographic Results</button>!}
@@ -1972,7 +1977,7 @@ go-to: achievement_check_e
             {!<td style="background-color: rgba(0, 31, 48, 0.2); font-size: 0.85em;">!}[+ catholics_dnf_display +]%[? if n_elections != 1 and demo_change_catholics_dnf_display != 0 : ([+ demo_change_catholics_dnf_display +])?]{!</td>!}
         {!</tr>!} ?]
         [? if not nsdap_split: {!<tr>!}
-            {!<td><span style="color: #7A3C00;">!}**NSDAP**{!</span></td>!}
+            {!<td><span style="color: #7A3C00;">!}**[+ nsdap_name +]**{!</span></td>!}
             {!<td style="background-color: rgba(122, 60, 0, 0.2); font-size: 0.85em; padding: 10px">!}[+ workers_nsdap_display +]%[? if n_elections != 1 and demo_change_workers_nsdap_display != 0 : ([+ demo_change_workers_nsdap_display +])?]{!</td>!}
             {!<td style="background-color: rgba(122, 60, 0, 0.2); font-size: 0.85em;">!}[+ new_middle_nsdap_display +]%[? if n_elections != 1 and demo_change_new_middle_nsdap_display != 0 : ([+ demo_change_new_middle_nsdap_display +])?]{!</td>!}
             {!<td style="background-color: rgba(122, 60, 0, 0.2); font-size: 0.85em;">!}[+ old_middle_nsdap_display +]%[? if n_elections != 1 and demo_change_old_middle_nsdap_display != 0 : ([+ demo_change_old_middle_nsdap_display +])?]{!</td>!}
@@ -1981,7 +1986,7 @@ go-to: achievement_check_e
             {!<td style="background-color: rgba(122, 60, 0, 0.2); font-size: 0.85em;">!}[+ catholics_nsdap_display +]%[? if n_elections != 1 and demo_change_catholics_nsdap_display != 0 : ([+ demo_change_catholics_nsdap_display +])?]{!</td>!}
         {!</tr>!} ?]
         [? if nsdap_split: {!<tr>!}
-            {!<td><span style="color: #7A3C00;">!}**NSDAP**{!</span></td>!}
+            {!<td><span style="color: #7A3C00;">!}**[? if nazi_dep_split: Nazi parties?][? if not nazi_dep_split: NSDAP?]**{!</span></td>!}
             {!<td style="background-color: rgba(106, 30, 30, 0.2); font-size: 0.85em; padding: 10px">!}[+ workers_nsdap_display +]%[? if n_elections != 1 and demo_change_workers_nsdap_display != 0 : ([+ demo_change_workers_nsdap_display +])?]{!</td>!}
             {!<td style="background-color: rgba(106, 30, 30, 0.2); font-size: 0.85em;">!}[+ new_middle_nsdap_display +]%[? if n_elections != 1 and demo_change_new_middle_nsdap_display != 0 : ([+ demo_change_new_middle_nsdap_display +])?]{!</td>!}
             {!<td style="background-color: rgba(122, 60, 0, 0.2); font-size: 0.85em;">!}[+ old_middle_nsdap_display +]%[? if n_elections != 1 and demo_change_old_middle_nsdap_display != 0 : ([+ demo_change_old_middle_nsdap_display +])?]{!</td>!}
@@ -2030,7 +2035,7 @@ go-to: achievement_check_e
 
 [? if (cvp_formed and far_right_coalition >= 25) or (hitler_right_coalition >= 50 and rubicon): Black-Brown Coalition (<span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span> + <span style="color: #7A3C00;">**NSDAP**</span>): [+ hitler_right_coalition +]% ?]
 
-[? if dnef_formed: Schleicher Right Coalition (<span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate" and not dnvp_dnef:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**DSU**</span>?]): [+ schleicher_right_coalition +]% ?]
+[? if dnef_formed: Schleicher Right Coalition (<span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate" and not dnvp_dnef:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**[+ dsu_name +]**</span>?]): [+ schleicher_right_coalition +]% ?]
 
 [? if dnef_formed: Schleicher Left Coalition (<span style="color: #BFC8CC;">**DNEF**</span> + <span style="color: #c00000;">**SPD**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if srpd_formed:&nbsp;+ <span style="color: #F4A460;">**SRPD**</span>?]): [+ schleicher_left_coalition +]% ?]
 
@@ -2146,7 +2151,7 @@ Placeholder
 
 @schleicher_right_coalition
 title: Schleicher forms a parliamentary cabinet with the right.
-subtitle: <span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**DSU**</span>?] ([+ schleicher_right_coalition +]%)
+subtitle: <span style="color: #BFC8CC;">**DNEF**</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">**[+ z_party_name +]**</span> + <span style="color: #A2D8E0;">**BVP**</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">**LVP**</span>?][? if not other_dnef:&nbsp;+ **Others**?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**[+ dsu_name +]**</span>?] ([+ schleicher_right_coalition +]%)
 view-if: schleicher_right_coalition >= 50 and chancellor == "Schleicher" and schleicher_time and dnef_formed
 unavailable-subtitle: <span style="color: #BFC8CC;">DNEF</span>[? if not z_dnef:&nbsp;+ <span style="color: #000000;">[+ z_party_name +]</span> + <span style="color: #A2D8E0;">BVP</span>?][? if not lvp_formed and not dstp_dnef:&nbsp;+ <span style="color: #D3C24D;">[+ ddp_name +]</span>?][? if not lvp_formed and dvp_exist and not dvp_dnef:&nbsp;+ <span style="color: #C0A054;">DVP</span>?][? if lvp_formed and not lvp_dnef:&nbsp;+ <span style="color: #FFCC00;">LVP</span>?][? if not other_dnef:&nbsp;+ Others?][? if kvp_formed and not kvp_dnef:&nbsp;+ <span style="color: #0087DC;">KVP</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #3E88B3;">DNVP</span>?][? if dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">DSU</span>?] ([+ schleicher_right_coalition +]%) [? if not schleicher_parliament_trigger: - Schleicher has no interest in leading a coalition backed by parliament, rather than decree. ?]
 choose-if: schleicher_parliament_trigger
@@ -2787,7 +2792,7 @@ The prospect of negotiations with the <span style="color: #7A3C00;">Nazi</span> 
 - @schleicher_dsu
 
 @schleicher_dsu
-title: Schleicher invites the <span style="color: #6A1E1E;">**DSU**</span> into cabinet?
+title: Schleicher invites the <span style="color: #6A1E1E;">**[+ dsu_name +]**</span> into cabinet?
 
 Despite their addition barely doing much to grant Schleicher a majority, it signals a major step toward Schleicher's goal of integrating "favorable" <span style="color: #7A3C00;">Nazis</span> into the state—as he acknowledges that this is how much he's going to get. Their poor electoral performance will grant them few cabinet posts, but there remains substantial risks in letting the <span style="color: #7A3C00;">Nazis</span> govern.
 
@@ -2895,7 +2900,7 @@ The <span style="color: #c00000;">**SPD**</span> is demoralized, as many Reichsb
 - @schleicher_dsu_nay_2
 
 @schleicher_dsu_nay_2
-title: The <span style="color: #6A1E1E;">**DSU**</span> is kept away from government!
+title: The <span style="color: #6A1E1E;">**[+ dsu_name +]**</span> is kept away from government!
 subtitle: The <span style="color: #000000;">Center Party</span> has been flirting with a return to governance.
 on-arrival: {!
 Q.kpd_nazi_urgency -= 1;
@@ -2935,7 +2940,7 @@ if (Q.next_reichstag_month > 12) {
 }
 !}
 
-Schleicher has suspended talks with the <span style="color: #6A1E1E;">**DSU**</span> by deliberately creating an impasse over control of the Interior Ministry. In the meantime, the absence of <span style="color: #7A3C00;">Nazis</span> in the cabinet has made it tolerable for the <span style="color: #000000;">Center Party</span> to return to government, with Adam Stegerwald securing the Labor Ministry and the nominal Vice Chancellorship, alongside other members claiming the Transport and Justice portfolios. The <span style="color: #A2D8E0;">**BVP**</span> is also granted the Postal Ministry. [? if z_leader == "Kaas": Schleicher has also secured Ludwig Kaas's backing by promising the immediate negotiation of a <i>Reichskonkordat</i> with the Vatican. ?]
+Schleicher has suspended talks with the <span style="color: #6A1E1E;">**[+ dsu_name +]**</span> by deliberately creating an impasse over control of the Interior Ministry. In the meantime, the absence of <span style="color: #7A3C00;">Nazis</span> in the cabinet has made it tolerable for the <span style="color: #000000;">Center Party</span> to return to government, with Adam Stegerwald securing the Labor Ministry and the nominal Vice Chancellorship, alongside other members claiming the Transport and Justice portfolios. The <span style="color: #A2D8E0;">**BVP**</span> is also granted the Postal Ministry. [? if z_leader == "Kaas": Schleicher has also secured Ludwig Kaas's backing by promising the immediate negotiation of a <i>Reichskonkordat</i> with the Vatican. ?]
 
 [? if old_prussia_leader == "Schleicher": The Prussian <i>Reichskommissar</i> post is also handed from Schleicher to Goerdeler—a signal that Schleicher has genuinely abandoned Papen's scheme for state centralization, and gestures toward an eventual return to democratic governance once stability is restored. Braun is overjoyed at this, and argues that only a break with Schleicher would change his mind. ?]
 
@@ -3008,9 +3013,9 @@ Once again, the question stands before us: do we choose to tolerate this cabinet
 The new Reichstag will convene on [+ next_reichstag_month : month +] [+ next_reichstag_year +], Week [+ next_reichstag_week +].
 
 @hitler_chancellor
-on-arrival: chancellor = "Hitler"; chancellor_party = "NSDAP"; kpd_nazi_urgency += 1;
+on-arrival: chancellor = "Hitler" if not hitler_deported; chancellor = nsdap_chancellor if hitler_deported; chancellor_party = "NSDAP"; kpd_nazi_urgency += 1;
 
-There is no path to a majority government for now. The scheming around President Hindenburg is leading to only one path - that of Chancellor Adolf Hitler. [? if largest_party == "NSDAP" : Since they are the largest party, it is not exactly contrary to parliamentary procedure, so it is difficult to raise objections solely on procedural grounds. ?] [? if hitler_deported: Despite his earlier deportation, the <span style="color: #7A3C00;">Nazi</span> leaders and their <span style="color: #3E88B3;">reactionary</span> allies have connived for the president to give him German citizenship after all. ?]
+There is no path to a majority government for now. The scheming around President Hindenburg is leading to only one path - that of Chancellor [? if not hitler_deported: Adolf Hitler?][? if hitler_deported: [+ nsdap_chancellor +]?]. [? if largest_party == "NSDAP" : Since they are the largest party, it is not exactly contrary to parliamentary procedure, so it is difficult to raise objections solely on procedural grounds. ?] [? if hitler_deported: With Hitler deported, the <span style="color: #7A3C00;">Nazi</span> leaders and their <span style="color: #3E88B3;">reactionary</span> allies have connived for the president to appoint [+ nsdap_chancellor +] instead, who has promised to bring Hitler back from Austria. ?]
 
 - @hitler_takes_power: What now?
 

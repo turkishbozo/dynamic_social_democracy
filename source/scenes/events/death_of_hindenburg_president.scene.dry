@@ -145,7 +145,9 @@ go-to: candidate_menu
 
 [? if not hitler_deported and hitler_citizen and not hitler_dead : Of course, Adolf Hitler will be running for the <span style="color: #7A3C00;">Nazis</span>, in his third run. We have kept him out of power so far, but nothing is certain. ?]
 
-[? if hitler_deported or hitler_dead or (not hitler_citizen and not hitler_deported and not hitler_dead) : With Hitler out of the picture, the <span style="color: #7A3C00;">Nazis</span> will be running Hermann Göring as their candidate. ?]
+[? if not nazi_dep_split and (hitler_deported or hitler_dead or (not hitler_citizen and not hitler_deported and not hitler_dead)) : With Hitler out of the picture, the <span style="color: #7A3C00;">Nazis</span> will be running Hermann Göring as their candidate. ?]
+
+[? if nazi_dep_split : With Hitler out of the picture, the Nazi movement remains divided. The <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> will be running Hermann Göring, while the [? if dsu_exist: <span style="color: #6A1E1E;">**[+ nazi_main_name +]**</span>?][? if nvf_exist: <span style="color: #142e20;">**[+ nazi_main_name +]**</span>?] will be running Gregor Strasser. ?]
 This might be the <span style="color: #7A3C00;">Nazis</span>' last hurrah; the party's internal contradictions are heightening, and it is in desperate shortage of funds.
 
 [? if seldte_run_1934: The <span style="color: #3E88B3;">**DNVP**</span> will nominate Franz Seldte, leader of the <span style="color: #3E88B3;">**Stahlhelm**</span> paramilitary group. He will be endorsed by many of Hindenburg's most right-wing supporters. They are working more closely with the <span style="color: #7A3C00;">Nazis</span> than before, and in the second round, the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> parties are expected to consolidate into a single anti-<span style="color: #000000;">rep</span><span style="color: #DD0000;">ubl</span><span style="color: #FFCC00;">ican</span> front. [? if kvp_formed and kvp_candidate == center_candidate_1934: However, the <span style="color: #0087DC;">**KVP**</span>, feeling alienated by this arrangement, has decided to support whomever the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] puts forth. ?] ?][? if hergt_run_1934: The <span style="color: #3E88B3;">**DNVP**</span> will nominate Oskar Hergt,[? if dnvp_leader != "Hergt":&nbsp;former?] leader of the <span style="color: #3E88B3;">**DNVP**</span> and former vice chancellor. He will be endorsed by many of Hindenburg's most right-wing supporters. They are working more closely with the <span style="color: #7A3C00;">Nazis</span> than before, and in the second round, the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> parties are expected to consolidate into a single anti-<span style="color: #000000;">rep</span><span style="color: #DD0000;">ubl</span><span style="color: #FFCC00;">ican</span> front. ?][? if cvp_formed: The <span style="color: #000000;">**[+ z_party_name +]**</span> has come together in full support of nominating General Lettow-Vorbeck, a war hero who was once a member of the <span style="color: #3E88B3;">**DNVP**</span>. Despite his initial reluctance, the popular general has agreed to their nomination, signaling his intent to uphold the legacy of Hindenburg. ?]
@@ -542,7 +544,11 @@ Schumacher: "Kurt Schumacher of the <span style='color: #c00000; font-weight: bo
 Juchacz: "Marie Juchacz of the <span style='color: #c00000; font-weight: bold;'>SPD</span>",
 Einstein: "Albert Einstein, scientist",
 Mann: "Heinrich Mann, writer",
-Ossietzky: "Carl von Ossietzky, journalist"
+Ossietzky: "Carl von Ossietzky, journalist",
+Strasser: "Gregor Strasser of the <span style='color: " + (Q.nvf_exist ? "#142e20" : "#6A1E1E") + "; font-weight: bold;'>" + (Q.nazi_main_name || "DAP") + "</span>"
+}
+if (Q.nazi_dep_split) {
+    candidate_descs.Goring = "Hermann Göring of the <span style='color: #7A3C00; font-weight: bold;'>" + (Q.nsdap_name || "NSVP") + "</span>";
 }
 if (Q.z_party_name == "CVP") {
     candidate_descs.Adenauer = "Konrad Adenauer of the <span style='color: #000000; font-weight: bold;'>CVP</span>";
@@ -572,10 +578,19 @@ for (var i = 0; i < Q.parties.length; i++) {
     if (!current_round_candidates.includes(supported_candidate)) {
         current_round_candidates.push(supported_candidate);
     }
+    var party_vote = Q[party+'_normalized'];
+    // After the deportation split, the DAP or DNRK share of the Nazi vote always goes to Strasser.
+    if (party == 'nsdap' && Q.nazi_dep_split) {
+        var strasser_share = party_vote * (Q.nazi_main_frac || 0);
+        party_vote -= strasser_share;
+        Q.Strasser_running = 1;
+        if (!current_round_candidates.includes("Strasser")) current_round_candidates.push("Strasser");
+        candidate_votes["Strasser"] = (candidate_votes["Strasser"] || 0) + strasser_share;
+    }
     if (supported_candidate in candidate_votes) {
-        candidate_votes[supported_candidate] += Q[party+'_normalized'];
+        candidate_votes[supported_candidate] += party_vote;
     } else {
-        candidate_votes[supported_candidate] = Q[party+'_normalized'];
+        candidate_votes[supported_candidate] = party_vote;
     }
 }
 var total_votes = 0;
@@ -697,6 +712,8 @@ Election results:
 
 [? if Hitler_running : <span style="color: #7A3C00;">**Hitler**</span> - [+ Hitler_votes_disp +]% ?]
 [? if Goring_running : <span style="color: #7A3C00;">**Göring**</span> - [+ Goring_votes_disp +]% ?]
+[? if Strasser_running and dsu_exist : <span style="color: #6A1E1E;">**Strasser**</span> - [+ Strasser_votes_disp +]% ?]
+[? if Strasser_running and nvf_exist : <span style="color: #142e20;">**Strasser**</span> - [+ Strasser_votes_disp +]% ?]
 
 [? if hamster_running : <span style="color: #003755;">**Hugenberg**</span> - [+ Hugenberg_votes_disp +]% ?]
 
@@ -914,9 +931,11 @@ go-to: election_end
 
 
 @hitler_victory
-on-arrival: chancellor = "Hitler"; chancellor_party = "NSDAP"
+on-arrival: chancellor = "Hitler" if not hitler_deported; chancellor = nsvp_leader if hitler_deported and nazi_dep_split and president = "Göring"; chancellor = nsdap_chancellor if hitler_deported and not (nazi_dep_split and president = "Göring"); chancellor_party = "NSDAP"
 
-With [+ nsdap_candidate +]'s victory, the <span style="color: #7A3C00;">Nazis</span> waste no time in consolidating power. [? if president = "Göring": His first act is to depose the current chancellor and appoint Hitler as chancellor, first undoing his deportation. ?][? if president = "Hitler": His first act is to depose the current chancellor and appoint himself chancellor, using his stormtroopers to attack any opposition. ?]
+[? if hitler_deported: How strange, this outcome is very, very unexpected. ?]
+
+[? if not hitler_deported: With [+ nsdap_candidate +]'s victory, the <span style="color: #7A3C00;">Nazis</span> waste no time in consolidating power. [? if president = "Göring": His first act is to depose the current chancellor and appoint Hitler as chancellor, first undoing his deportation. ?][? if president = "Hitler": His first act is to depose the current chancellor and appoint himself chancellor, using his stormtroopers to attack any opposition. ?] ?]
 
 - @hitler_takes_power: What next?
 - @hitler_constitutional: This is unconstitutional!
@@ -993,7 +1012,7 @@ Despite the <span style="color: #7A3C00;">Nazi</span> threats, supporters of the
 
 
 @election_end
-go-to: eckener_win if winner = "Eckener"; juchacz_win if winner = "Juchacz"; bundesrepublik_win if winner = "Schumacher" or winner = "Adenauer"; hitler_victory if winner = "Hitler" or winner = "Göring" or winner = "Goring"; seldte_victory if winner = "Seldte"; hergt_victory_nazi if winner = "Hergt" and nsdap_candidate == "Hergt"; hergt_victory_lite if winner = "Hergt" and nsdap_candidate != "Hergt"; lettow_vorbeck_victory if winner = "Lettow-Vorbeck"; munzenberg_victory if winner = "Munzenberg" or winner = "Münzenberg"; thalmann_victory if winner = "Thalmann" or winner = "Thälmann"; nazis_lose if winner = "Braun" or winner = "Gessler" or winner = "Heuss" or winner = "Bruning"; cultural_victory if winner = "Ossietzky" or winner = "Mann"; einstein_victory if winner = "Einstein"
+go-to: eckener_win if winner = "Eckener"; juchacz_win if winner = "Juchacz"; bundesrepublik_win if winner = "Schumacher" or winner = "Adenauer"; hitler_victory if winner = "Hitler" or winner = "Göring" or winner = "Goring" or winner = "Strasser"; seldte_victory if winner = "Seldte"; hergt_victory_nazi if winner = "Hergt" and nsdap_candidate == "Hergt"; hergt_victory_lite if winner = "Hergt" and nsdap_candidate != "Hergt"; lettow_vorbeck_victory if winner = "Lettow-Vorbeck"; munzenberg_victory if winner = "Munzenberg" or winner = "Münzenberg"; thalmann_victory if winner = "Thalmann" or winner = "Thälmann"; nazis_lose if winner = "Braun" or winner = "Gessler" or winner = "Heuss" or winner = "Bruning"; cultural_victory if winner = "Ossietzky" or winner = "Mann"; einstein_victory if winner = "Einstein"
 on-arrival: {!
 Q.president = Q.winner;
 if (Q.president == "Bruning") Q.president = "Brüning";

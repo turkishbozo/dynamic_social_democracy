@@ -1,0 +1,182 @@
+title: Extraordinary <span style="color: #7A3C00;">**NSDAP**</span> Party Congress
+subtitle: The National Socialists must choose a successor to the deported Hitler...
+view-if: hitler_deported and not nazi_congress_done and nazi_congress_time and time >= nazi_congress_time and not nazi_congress_hold and not rubicon
+frequency: 1000
+priority: 3
+max-visits: 1
+tags: event
+new-page: true
+face-image: img/nazi_contradiction.jpg
+
+= Extraordinary <span style="color: #7A3C00;">**NSDAP**</span> Party Congress
+
+After the deportation of Adolf Hitler, the office of Führer is open for the taking, and the extraordinary <span style="color: #7A3C00;">**NSDAP**</span> congress has grown increasingly divisive. Despite Hitler's endorsement of Wilhelm Frick as party leader, a host of other leading Nazis have thrown their hats into the ring.
+
+On the left stand Gregor Strasser, now the most popular organiser of the National Socialists, and Ernst Röhm, leader of the **SA**. Their ideological position is fiercely attacked by the party's right as "pseudo-Bolshevik," and the election of either man would severely damage the movement's relations with the establishment conservatives.
+
+A further candidate has entered the race in none other than Rudolf Hess, Hitler's personal secretary and arguably the most slavishly loyal Nazi of all. His unusually close relationship with Hitler and his tireless efforts to popularise the Hitler salute make him attractive to the hardline Hitlerite wing, at the expense of Frick's support. Yet he remains a low-profile figure in public, and some of his colleagues openly question whether he is capable of becoming Führer.
+
+- @results: The delegates cast their votes.
+
+@results
+on-arrival: nazi_congress_done = 1
+go-to: frick if nazi_gradualism >= 6; hess if nazi_gradualism >= 4 and nazi_gradualism < 6; strasser if nazi_gradualism >= 2 and nazi_gradualism < 4; rohm if nazi_gradualism < 2
+
+@frick
+on-arrival: {!
+Q.nazi_outcome = "Frick";
+Q.nsdap_name = "NSVP";
+Q.nsdap_leader = "Frick";
+Q.nsdap_chancellor = "Frick";
+Q.workers_nsdap = Math.max(0, (Q.workers_nsdap || 0) - 4);
+Q.old_middle_nsdap = (Q.old_middle_nsdap || 0) + 1;
+Q.new_middle_nsdap = (Q.new_middle_nsdap || 0) + 1;
+Q.rural_nsdap = (Q.rural_nsdap || 0) + 1;
+!}
+face-image: img/portraits/frick.jpg
+
+= Frick Leads the <span style="color: #7A3C00;">**NSVP**</span>
+
+Wilhelm Frick, with Adolf Hitler's blessing, has secured the chairmanship of the <span style="color: #7A3C00;">**NSDAP**</span>. His record in the Thuringian government, as deputy minister-president and Minister of the Interior and of National Education, has persuaded the party that he is a capable administrator and leader. His success outrages the party left and the **SA**, but Hitler's endorsement begrudgingly keeps them in the fold.
+
+Frick is expected to be little more than a puppet of the exiled Hitler. With his lack of personal charisma, the Führerprinzip and the National Socialist movement are weaker than ever. In an effort to reverse their electoral decline, Frick has renamed the party the <span style="color: #7A3C00;">**NSVP**</span> to broaden its appeal across a wider range of voters.
+
+@hess
+on-arrival: {!
+Q.nazi_outcome = "Hess";
+Q.nsdap_name = "NSDAP";
+Q.nsdap_leader = "Hess";
+Q.nsdap_chancellor = "Göring";
+Q.workers_nsdap = Math.max(0, (Q.workers_nsdap || 0) - 3);
+Q.sa_militancy = Math.max(0, (Q.sa_militancy || 0) - 0.05);
+!}
+face-image: img/portraits/hess.jpg
+
+= Hess Wins by a Slim Margin
+
+As expected, Frick is heavily disadvantaged at the congress despite Hitler's blessing. The majority of the Southern wing see him as a lost cause and switch their support to Rudolf Hess, who wins by a slim margin. The **SA** and the Northern Gauleiters are in an uproar, forcing Hess to placate them by granting the party left more autonomy.
+
+Hess is a divisive Führer at best, spending most of his time trying to hold the fracturing party together. Hitler has congratulated him on winning the chairmanship, which lends him some legitimacy in the eyes of the Bavarian wing. He has also elevated Martin Bormann as his deputy, who has taken an active hand in managing the deteriorating party apparatus.
+
+@strasser
+on-arrival: {!
+Q.nazi_outcome = "Strasser";
+Q.nazi_dep_split = 1;
+Q.nsdap_split = 1;
+Q.dsu_exist = 1;
+Q.nvf_exist = 0;
+Q.dsu_leader = "Strasser";
+Q.nazi_main_name = "DAP";
+Q.dsu_name = "DAP";
+Q.nsdap_name = "NSVP";
+Q.nsvp_leader = "Frick";
+Q.nsdap_leader = "Strasser";
+Q.nsdap_chancellor = "Strasser";
+Q.sa_strength = (Q.sa_strength || 0) * 0.75;
+// Starting seats and votes for the split, using the same class shares as the monthly calculation.
+{
+    const share = {workers: 0.95, unemployed: 0.85, old_middle: 0, new_middle: 0.55, rural: 0.5, catholics: 0.4};
+    let main = 0, tot = 0;
+    for (const c of (Q.classes || [])) {
+        const v = (Q[c] || 0) * (Q[c + '_nsdap_normalized'] || 0);
+        tot += v; main += (share[c] || 0) * v;
+    }
+    const frac = tot > 0 ? main / tot : 0.5;
+    const r1 = x => Math.round(x * 10) / 10;
+    Q.nazi_main_frac = frac;
+    for (const k of ['dsu', 'nvf']) {
+        for (const s of ['_r', '_votes', '_r_prussia', '_votes_prussia']) Q[k + s] = 0;
+        Q['old_' + k + '_r'] = 0; Q['old_' + k + '_r_prussia'] = 0;
+        Q['previous_' + k + '_last_election_votes'] = 0; Q['previous_' + k + '_last_election_votes_prussia'] = 0;
+    }
+    const m = 'dsu';
+    Q[m + '_r'] = r1((Q.nsdap_r || 0) * frac);
+    Q[m + '_votes'] = r1((Q.nsdap_votes || 0) * frac);
+    Q[m + '_r_prussia'] = r1((Q.nsdap_r_prussia || 0) * frac);
+    Q[m + '_votes_prussia'] = r1((Q.nsdap_votes_prussia || 0) * frac);
+    Q.nsdap_hitler_r = r1((Q.nsdap_r || 0) - Q[m + '_r']);
+    Q.nsdap_hitler_votes = r1((Q.nsdap_votes || 0) - Q[m + '_votes']);
+    Q.nsdap_hitler_r_prussia = r1((Q.nsdap_r_prussia || 0) - Q[m + '_r_prussia']);
+    Q.nsdap_hitler_votes_prussia = r1((Q.nsdap_votes_prussia || 0) - Q[m + '_votes_prussia']);
+    Q['old_' + m + '_r'] = Q[m + '_r']; Q['old_' + m + '_r_prussia'] = Q[m + '_r_prussia'];
+    Q['previous_' + m + '_last_election_votes'] = Q[m + '_votes'];
+    Q['previous_' + m + '_last_election_votes_prussia'] = Q[m + '_votes_prussia'];
+    Q.old_nsdap_hitler_r = Q.nsdap_hitler_r; Q.old_nsdap_hitler_r_prussia = Q.nsdap_hitler_r_prussia;
+    Q.previous_nsdap_hitler_last_election_votes = Q.nsdap_hitler_votes;
+    Q.previous_nsdap_hitler_last_election_votes_prussia = Q.nsdap_hitler_votes_prussia;
+}
+// The party right walks out. Under Hugenberg, 20% of those who would have joined the NSVP go to the DNVP instead.
+Q.nazi_dnvp_transfer = 0;
+if (Q.dnvp_leader == "Hugenberg" && (Q.parties || []).includes('dnvp')) {
+    Q.nazi_dnvp_transfer = 1;
+    const dap_share = {workers: 0.95, unemployed: 0.85, old_middle: 0, new_middle: 0.55, rural: 0.5, catholics: 0.4};
+    for (const c of (Q.classes || [])) {
+        const nazi = Q[c + '_nsdap'] || 0;
+        const move = nazi * (1 - (dap_share[c] || 0)) * 0.2;
+        Q[c + '_nsdap'] = nazi - move;
+        Q[c + '_dnvp'] = (Q[c + '_dnvp'] || 0) + move;
+    }
+}
+!}
+face-image: img/portraits/strasser.jpg
+
+= The Party Left Takes Over
+
+The party left has taken over: Gregor Strasser is the new Führer of the <span style="color: #7A3C00;">**NSDAP**</span>, and with his ascension a revision of the 1920 party programme is brought before the congress and passed. The Schwarze Front, led by his brother Otto Strasser, rejoins the party.
+
+The party is now far more anti-capitalist and anti-elitist, much to the horror of the Völkisch members. The party right and their middle-class backers are disassociating themselves from it: [? if nazi_dnvp_transfer: most are forming the National Socialist People's Party (<span style="color: #7A3C00;">**NSVP**</span>), while a minority are defecting to Hugenberg's <span style="color: #3E88B3;">**DNVP**</span>.?][? if not nazi_dnvp_transfer: they are forming the National Socialist People's Party, the <span style="color: #7A3C00;">**NSVP**</span>.?] The **SA** is satisfied by the change in leadership, though Röhm still agitates for more direct action against the "Judeo-capitalists," and Hitler in Austria is rumoured to be furious. The <span style="color: #7A3C00;">**NSDAP**</span> has renamed itself the <span style="color: #6A1E1E;">**DAP**</span> to widen its appeal to the German working class.
+
+@rohm
+on-arrival: {!
+Q.nazi_outcome = "Röhm";
+Q.nazi_dep_split = 1;
+Q.nsdap_split = 1;
+Q.dsu_exist = 0;
+Q.nvf_exist = 1;
+Q.nazi_main_name = "DNRK";
+Q.nvf_name = "DNRK";
+Q.nsdap_name = "NSVP";
+Q.nsvp_leader = "Frick";
+Q.nsdap_leader = "Röhm";
+Q.nsdap_chancellor = "Röhm";
+Q.sa_militancy = (Q.sa_militancy || 0) + 0.1;
+// Starting seats and votes for the split, using the same class shares as the monthly calculation.
+{
+    const share = {workers: 1, unemployed: 1, old_middle: 0, new_middle: 0.45, rural: 0.45, catholics: 0.45};
+    let main = 0, tot = 0;
+    for (const c of (Q.classes || [])) {
+        const v = (Q[c] || 0) * (Q[c + '_nsdap_normalized'] || 0);
+        tot += v; main += (share[c] || 0) * v;
+    }
+    const frac = tot > 0 ? main / tot : 0.5;
+    const r1 = x => Math.round(x * 10) / 10;
+    Q.nazi_main_frac = frac;
+    for (const k of ['dsu', 'nvf']) {
+        for (const s of ['_r', '_votes', '_r_prussia', '_votes_prussia']) Q[k + s] = 0;
+        Q['old_' + k + '_r'] = 0; Q['old_' + k + '_r_prussia'] = 0;
+        Q['previous_' + k + '_last_election_votes'] = 0; Q['previous_' + k + '_last_election_votes_prussia'] = 0;
+    }
+    const m = 'nvf';
+    Q[m + '_r'] = r1((Q.nsdap_r || 0) * frac);
+    Q[m + '_votes'] = r1((Q.nsdap_votes || 0) * frac);
+    Q[m + '_r_prussia'] = r1((Q.nsdap_r_prussia || 0) * frac);
+    Q[m + '_votes_prussia'] = r1((Q.nsdap_votes_prussia || 0) * frac);
+    Q.nsdap_hitler_r = r1((Q.nsdap_r || 0) - Q[m + '_r']);
+    Q.nsdap_hitler_votes = r1((Q.nsdap_votes || 0) - Q[m + '_votes']);
+    Q.nsdap_hitler_r_prussia = r1((Q.nsdap_r_prussia || 0) - Q[m + '_r_prussia']);
+    Q.nsdap_hitler_votes_prussia = r1((Q.nsdap_votes_prussia || 0) - Q[m + '_votes_prussia']);
+    Q['old_' + m + '_r'] = Q[m + '_r']; Q['old_' + m + '_r_prussia'] = Q[m + '_r_prussia'];
+    Q['previous_' + m + '_last_election_votes'] = Q[m + '_votes'];
+    Q['previous_' + m + '_last_election_votes_prussia'] = Q[m + '_votes_prussia'];
+    Q.old_nsdap_hitler_r = Q.nsdap_hitler_r; Q.old_nsdap_hitler_r_prussia = Q.nsdap_hitler_r_prussia;
+    Q.previous_nsdap_hitler_last_election_votes = Q.nsdap_hitler_votes;
+    Q.previous_nsdap_hitler_last_election_votes_prussia = Q.nsdap_hitler_votes_prussia;
+}
+!}
+face-image: img/portraits/rohm.jpg
+
+= The Triumph of Ernst Röhm
+
+Surprisingly, **SA** leader Ernst Röhm has won the leadership contest with strong backing from the **SA** and the radicalised Northern Gauleiters. One of the first members of the <span style="color: #7A3C00;">**NSDAP**</span>, one of its earliest organisers, and the leader of the **SA**, Röhm is radically anti-capitalist and revolutionary. For him there is no compromise with the powers he considers corrupt, whether the great industries or the Reichswehr.
+
+Röhm will now transform the <span style="color: #7A3C00;">**NSDAP**</span> into a revolutionary National Socialist movement, overseeing above all the rapid growth of the **SA**[? if year >= 1931:&nbsp;that has swelled since his return from Bolivia in 1931?]. The party has renamed itself the <span style="color: #142e20;">**DNRK**</span> to signal its revolutionary nature, and the National Socialist right has begun to defect en masse to form their own party, the National Socialist People's Party (the <span style="color: #7A3C00;">**NSVP**</span>), with Hitler openly shifting his support to it.

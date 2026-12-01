@@ -43,7 +43,15 @@ for (var party of Q.parties) {
         if (Q.right_dnef) Q.right_dnef_normalized = ((Q.new_middle_dnef_normalized / 2)*Q.new_middle) + (Q.old_middle_dnef_normalized*Q.old_middle) + (Q.rural_dnef_normalized*Q.rural) + ((Q.catholics_dnef_normalized / 2)*Q.catholics);
         if (Q.left_dnef) Q.left_dnef_normalized = ((Q.new_middle_dnef_normalized / 2)*Q.new_middle) + (Q.workers_dnef_normalized*Q.workers) + (Q.unemployed_dnef_normalized*Q.unemployed) + ((Q.catholics_dnef_normalized / 2)*Q.catholics);
     }
-    if (party == "nsdap" && Q.nsdap_split) {
+    if (party == "nsdap" && Q.nsdap_split && Q.nazi_dep_split) {
+        // Split after Hitler's deportation: the main party (DAP or DNRK) takes these shares of each class's Nazi voters, the NSVP the rest.
+        const nazi_main_share = Q.nvf_exist ? {workers: 1, unemployed: 1, old_middle: 0, new_middle: 0.45, rural: 0.45, catholics: 0.45} : {workers: 0.95, unemployed: 0.85, old_middle: 0, new_middle: 0.55, rural: 0.5, catholics: 0.4};
+        let nazi_main_support = 0;
+        for (var nc of Q.classes) nazi_main_support += (nazi_main_share[nc] || 0) * Q[nc] * (Q.old_demographics ? Q[nc + '_nsdap'] : Q[nc + '_nsdap_normalized']);
+        Q.nsdap_hitler_support = Q.nsdap_support - nazi_main_support;
+        if (Q.nvf_exist) { Q.nvf_support = nazi_main_support; Q.dsu_support = 0; } else { Q.dsu_support = nazi_main_support; Q.nvf_support = 0; }
+        Q.nazi_main_frac = Q.nsdap_support > 0 ? nazi_main_support / Q.nsdap_support : 0;
+    } else if (party == "nsdap" && Q.nsdap_split) {
         Q.nsdap_hitler_support = Q.rural_nsdap_normalized*Q.rural;
         Q.nsdap_hitler_support += Q.old_middle_nsdap_normalized*Q.old_middle;
         Q.nsdap_hitler_support += Q.catholics_nsdap_normalized*Q.catholics;

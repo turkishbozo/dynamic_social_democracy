@@ -199,7 +199,15 @@ for (var party of Q.parties) {
     }
     Q[party + '_support'] = party_support;
     total_support += party_support; 
-    if (party == "nsdap" && Q.nsdap_split) {
+    if (party == "nsdap" && Q.nsdap_split && Q.nazi_dep_split) {
+        // Split after Hitler's deportation: the main party (DAP or DNRK) takes these shares of each class's Nazi voters, the NSVP the rest.
+        const nazi_main_share = Q.nvf_exist ? {workers: 1, unemployed: 1, old_middle: 0, new_middle: 0.45, rural: 0.45, catholics: 0.45} : {workers: 0.95, unemployed: 0.85, old_middle: 0, new_middle: 0.55, rural: 0.5, catholics: 0.4};
+        let nazi_main_support = 0;
+        for (var nc of Q.classes) nazi_main_support += (nazi_main_share[nc] || 0) * Q[nc] * (Q.old_demographics ? Q[nc + '_nsdap'] : Q[nc + '_nsdap_normalized']);
+        Q.nsdap_hitler_support = Q.nsdap_support - nazi_main_support;
+        if (Q.nvf_exist) { Q.nvf_support = nazi_main_support; Q.dsu_support = 0; } else { Q.dsu_support = nazi_main_support; Q.nvf_support = 0; }
+        Q.nazi_main_frac = Q.nsdap_support > 0 ? nazi_main_support / Q.nsdap_support : 0;
+    } else if (party == "nsdap" && Q.nsdap_split) {
         Q.nsdap_hitler_support = Q.rural_nsdap_normalized*Q.rural;
         Q.nsdap_hitler_support += Q.old_middle_nsdap_normalized*Q.old_middle;
         Q.nsdap_hitler_support += Q.catholics_nsdap_normalized*Q.catholics;
@@ -3263,7 +3271,7 @@ if (Q.year == 1929 && Q.stolper_program_adopted && Q.dvp_reform && Q.dvp_ideolog
 // - Never under a Nazi president, and never once Rubicon has begun.
 const z_right_leadership = Q.z_ideology == "Right" && (Q.z_leader == "Stegerwald" || Q.z_leader == "Adenauer");
 const cvp_leadership_aligned = z_right_leadership && (Q.dnvp_leader == "Treviranus" || Q.dnvp_leader == "Lambach");
-const nazi_president = ["Hitler", "Göring", "Goring", "Frick"].includes(Q.president);
+const nazi_president = ["Hitler", "Göring", "Goring", "Frick", "Strasser"].includes(Q.president);
 const any_grand_coalition = Q.in_grand_coalition || Q.in_srpd_grand_coalition || Q.in_grand_coalition_prussia || Q.in_minority_grand_coalition_prussia || Q.in_srpd_grand_coalition_prussia || Q.in_minority_srpd_grand_coalition_prussia;
 const fkp_blocked = Q.dvp_leader != "Dingeldey" || !Q.dvp_exist || Q.dnvp_ideology != "Moderate" || Q.dnvp_leader == "Lambach" || cvp_leadership_aligned || Q.kvp_formed || Q.lvp_formed || Q.lvp_merger_2_timer == 1 || Q.cvp_formed || any_grand_coalition || Q.rubicon || nazi_president || Q.dnvp_dvp_formed;
 // A countdown whose merger month passed without a merger (conditions failed, or the event was crowded out) can start again later.
@@ -3289,6 +3297,9 @@ if (Q.prussia_leader == "Severing" && Q.interior_minister == "Severing") Q.inter
 // Braun may return to Prussia once the presidential election is over and he has lost it.
 const pres_1932_decided = Q.presidential_election_seen && (!Q.presidential_election_r2_trigger || Q.time >= 53);
 Q.braun_can_return = (Q.spd_prussia_leader == "Severing" && pres_1932_decided && Q.president != "Braun") ? 1 : 0;
+Q.pres_1932_decided = pres_1932_decided ? 1 : 0;
+// The extraordinary NSDAP congress after Hitler's deportation waits until the 1932 presidential election is decided.
+Q.nazi_congress_hold = (Q.year == 1932 && Q.month >= 2 && !Q.hindenburg_term_extended && !pres_1932_decided) ? 1 : 0;
 
 // Remember that the KPD has once been part of a Popular or Left Front (used by the Conciliators' purge).
 if (Q.in_popular_front || Q.in_left_front || Q.in_popular_front_prussia || Q.in_left_front_prussia) Q.kpd_front_ever = 1;
@@ -5225,6 +5236,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition = parseFloat((Q.dnvp_r + Q.nsdap_r).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition = parseFloat((Q.far_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition += Q.dvp_r;
@@ -5277,6 +5290,7 @@ if (Q.kvp_formed && Q.lvp_formed) {
 }
 
 Q.hitler_right_coalition = parseFloat((Q.z_r + Q.nsdap_r).toFixed(1));
+if (Q.nazi_dep_split && Q.nvf_exist) Q.hitler_right_coalition = parseFloat((Q.hitler_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 Q.goerdeler_right_coalition = parseFloat((Q.z_r + Q.dvp_r + Q.lvp_r + Q.other_r + Q.kvp_r + Q.dnvp_r + Q.dnf_r).toFixed(1));
 
@@ -5384,6 +5398,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition_prussia = parseFloat((Q.dnvp_r_prussia + Q.nsdap_r_prussia).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia - (Q.nvf_r_prussia || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia + Q.dvp_r_prussia).toFixed(1));

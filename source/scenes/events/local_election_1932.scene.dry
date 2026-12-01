@@ -212,6 +212,13 @@ if (!Q.republican_local_win && Q.z_local_elections_vote + Q.ddp_local_elections_
     Q.bourgeois_local_cvp_win = 1;
 }
 
+// Nazi split after Hitler's deportation: divide the state result by the national class shares.
+{
+    const r1 = x => Math.round(x * 10) / 10;
+    const f = Q.nazi_dep_split ? (Q.nazi_main_frac || 0) : 0;
+    Q.nsdap_local_elections_vote_main = r1((Q.nsdap_local_elections_vote || 0) * f);
+    Q.nsdap_local_elections_vote_nsvp = r1((Q.nsdap_local_elections_vote || 0) - Q.nsdap_local_elections_vote_main);
+}
 !}
 
 **Overall results:**
@@ -244,7 +251,13 @@ if (!Q.republican_local_win && Q.z_local_elections_vote + Q.ddp_local_elections_
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_local_elections_vote +]% {!</td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_local_elections_vote +]% {!</td></tr>!}
+[? if not nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_local_elections_vote +]% {!</td></tr>!} ?]
+
+[? if nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_local_elections_vote_nsvp +]% {!</td></tr>!} ?]
+
+[? if nazi_dep_split and dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_local_elections_vote_main +]% {!</td></tr>!} ?]
+
+[? if nazi_dep_split and nvf_exist: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_local_elections_vote_main +]% {!</td></tr>!} ?]
 {!</table>!}
 
 [? if nsdap_local_elections_vote >= 20: The strong performance of the <span style="color: #7A3C00;">**NSDAP**</span> leaves little room for a democratic coalition in many Landtags, and may force the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] to negotiate with them as a last resort. ?]
@@ -495,6 +508,17 @@ Q.srpd_coalition_bavaria = parseFloat((Q.srpd_r_bavaria + Q.z_r_bavaria + Q.dvp_
 Q.farm_bavaria_elections_vote = (Q.farm_bavaria_elections_vote != undefined ? parseFloat(Q.farm_bavaria_elections_vote.toFixed(1)) : 0);
 Q.non_farm_bavaria_elections_vote = (Q.non_farm_bavaria_elections_vote != undefined ? parseFloat(Q.non_farm_bavaria_elections_vote.toFixed(1)) : 0);
 
+// Nazi split after Hitler's deportation: divide the state result by the national class shares.
+{
+    const r1 = x => Math.round(x * 10) / 10;
+    const f = Q.nazi_dep_split ? (Q.nazi_main_frac || 0) : 0;
+    Q.nsdap_bavaria_elections_vote_main = r1((Q.nsdap_bavaria_elections_vote || 0) * f);
+    Q.nsdap_bavaria_elections_vote_nsvp = r1((Q.nsdap_bavaria_elections_vote || 0) - Q.nsdap_bavaria_elections_vote_main);
+    Q.nsdap_r_bavaria_main = r1((Q.nsdap_r_bavaria || 0) * f);
+    Q.nsdap_r_bavaria_nsvp = r1((Q.nsdap_r_bavaria || 0) - Q.nsdap_r_bavaria_main);
+    Q.nsdap_gov_nsdap_r_bavaria = (Q.nazi_dep_split && Q.nvf_exist) ? Q.nsdap_r_bavaria_nsvp : (Q.nsdap_r_bavaria || 0);
+    Q.nazi_big_nsdap_r_bavaria = Q.nazi_dep_split ? Math.max(Q.nsdap_r_bavaria_nsvp, Q.nsdap_r_bavaria_main) : (Q.nsdap_r_bavaria || 0);
+}
 !}
 on-display: {!
 data = [{
@@ -607,12 +631,17 @@ if (Q.dnf_formed && Q.dnf_r_bavaria) {
         "seats": Math.round(Q.dnf_r_bavaria * 1.28),
     });
 }
+if (Q.nazi_dep_split) {
+    data = data.concat([{"id": "nsdap", "legend": Q.nsdap_name, "name": Q.nsdap_name, "seats": Math.round(Q.nsdap_r_bavaria_nsvp * 1.28)},
+        {"id": Q.nvf_exist ? "nvf" : "dsu", "legend": Q.nazi_main_name, "name": Q.nazi_main_name, "seats": Math.round(Q.nsdap_r_bavaria_main * 1.28)}]);
+} else {
 data = data.concat([{
     "id": "nsdap",
-    "legend": "NSDAP",
-    "name": "NSDAP",
+    "legend": (Q.nsdap_name || "NSDAP"),
+    "name": (Q.nsdap_name || "NSDAP"),
     "seats": Math.round(Q.nsdap_r_bavaria * 1.28),
 }, ]);
+}
 
 if (window && d3) {
     var width = 500;
@@ -667,7 +696,13 @@ go-to: bavaria_coalition_menu
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_bavaria_elections_vote +]% {!</td><td>!} [+ dnf_r_bavaria +]%  {!</td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_bavaria_elections_vote +]% {!</td><td>!} [+ nsdap_r_bavaria +]%  {!</td></tr>!}
+[? if not nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_bavaria_elections_vote +]% {!</td><td>!} [+ nsdap_r_bavaria +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_bavaria_elections_vote_nsvp +]% {!</td><td>!} [+ nsdap_r_bavaria_nsvp +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_bavaria_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_bavaria_main +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and nvf_exist: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_bavaria_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_bavaria_main +]%  {!</td></tr>!} ?]
 {!</table>!}
 <hr id="read-marker">
 The <span style="color: #38C538;">Bavarian Peasants’ League</span> serves as the nucleus of the federal <span style="color: #007A00;">German Peasants' Party</span> and is surprisingly liberal and <span style="color: #000000;">rep</span><span style="color: #DD0000;">ubl</span><span style="color: #FFCC00;">ican</span> compared to other agricultural parties and organizations, such as the <span style="color: #7FCEB1;">**CNBLP**</span>. Recently, they even exited the <span style="color: #A2D8E0;">**BVP**</span>'s cabinet over a dispute about taxes. [? if cvp_formed: <br><br> With the formation of the <span style="color: #000000;">**[+ z_party_name +]**</span>, the <span style="color: #3E88B3;">**DNVP**</span>'s Bavarian branch has largely merged into the <span style="color: #A2D8E0;">**BVP**</span>, although some elements have instead chosen to align with the <span style="color: #003755;">**DNF**</span>. ?]
@@ -718,9 +753,9 @@ The <span style="color: #A2D8E0;">**BVP**</span> has surprisingly won an outrigh
 Heinrich Held, the incumbent Minister-President and a pro-democratic member of the <span style="color: #A2D8E0;">**BVP**</span> remains in power.
 
 @nsdap_majority
-title: The <span style="color: #7A3C00;">**NSDAP**</span> wins a majority?
+title: The <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> wins a majority?
 subtitle: How did it come to this...?
-view-if: (nsdap_r_bavaria + dnf_r_bavaria >= 50 and dnvp_ideology == "Moderate") or (nsdap_r_bavaria + dnvp_r_bavaria >= 50 and dnvp_ideology == "Radical")
+view-if: (nsdap_gov_r_bavaria + dnf_r_bavaria >= 50 and dnvp_ideology == "Moderate") or (nsdap_gov_r_bavaria + dnvp_r_bavaria >= 50 and dnvp_ideology == "Radical")
 on-arrival: bavaria_nsdap = 1; new_middle_nsdap += 6; old_middle_nsdap += 6; rural_nsdap += 6; new_middle_z -= 4; old_middle_z -= 4; rural_z -= 4; pro_republic -= 10
 go-to: election_menu
 
@@ -1013,6 +1048,17 @@ Q.srpd_coalition_wurttemberg = parseFloat((Q.srpd_r_wurttemberg + Q.z_r_wurttemb
 Q.farm_wurttemberg_elections_vote = (Q.farm_wurttemberg_elections_vote != undefined ? parseFloat(Q.farm_wurttemberg_elections_vote.toFixed(1)) : 0);
 Q.non_farm_wurttemberg_elections_vote = (Q.non_farm_wurttemberg_elections_vote != undefined ? parseFloat(Q.non_farm_wurttemberg_elections_vote.toFixed(1)) : 0);
 
+// Nazi split after Hitler's deportation: divide the state result by the national class shares.
+{
+    const r1 = x => Math.round(x * 10) / 10;
+    const f = Q.nazi_dep_split ? (Q.nazi_main_frac || 0) : 0;
+    Q.nsdap_wurttemberg_elections_vote_main = r1((Q.nsdap_wurttemberg_elections_vote || 0) * f);
+    Q.nsdap_wurttemberg_elections_vote_nsvp = r1((Q.nsdap_wurttemberg_elections_vote || 0) - Q.nsdap_wurttemberg_elections_vote_main);
+    Q.nsdap_r_wurttemberg_main = r1((Q.nsdap_r_wurttemberg || 0) * f);
+    Q.nsdap_r_wurttemberg_nsvp = r1((Q.nsdap_r_wurttemberg || 0) - Q.nsdap_r_wurttemberg_main);
+    Q.nsdap_gov_nsdap_r_wurttemberg = (Q.nazi_dep_split && Q.nvf_exist) ? Q.nsdap_r_wurttemberg_nsvp : (Q.nsdap_r_wurttemberg || 0);
+    Q.nazi_big_nsdap_r_wurttemberg = Q.nazi_dep_split ? Math.max(Q.nsdap_r_wurttemberg_nsvp, Q.nsdap_r_wurttemberg_main) : (Q.nsdap_r_wurttemberg || 0);
+}
 !}
 on-display: {!
 data = [{
@@ -1125,12 +1171,17 @@ if (Q.dnf_formed && Q.dnf_r_wurttemberg) {
         "seats": Math.round(Q.dnf_r_wurttemberg * 0.8),
     });
 }
+if (Q.nazi_dep_split) {
+    data = data.concat([{"id": "nsdap", "legend": Q.nsdap_name, "name": Q.nsdap_name, "seats": Math.round(Q.nsdap_r_wurttemberg_nsvp * 0.8)},
+        {"id": Q.nvf_exist ? "nvf" : "dsu", "legend": Q.nazi_main_name, "name": Q.nazi_main_name, "seats": Math.round(Q.nsdap_r_wurttemberg_main * 0.8)}]);
+} else {
 data = data.concat([{
     "id": "nsdap",
-    "legend": "NSDAP",
-    "name": "NSDAP",
+    "legend": (Q.nsdap_name || "NSDAP"),
+    "name": (Q.nsdap_name || "NSDAP"),
     "seats": Math.round(Q.nsdap_r_wurttemberg * 0.8),
 }, ]);
+}
 
 if (window && d3) {
     var width = 500;
@@ -1186,7 +1237,13 @@ go-to: wurttemberg_coalition_menu
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_wurttemberg_elections_vote +]% {!</td><td>!} [+ dnf_r_wurttemberg +]%  {!</td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_wurttemberg_elections_vote +]% {!</td><td>!} [+ nsdap_r_wurttemberg +]%  {!</td></tr>!}
+[? if not nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_wurttemberg_elections_vote +]% {!</td><td>!} [+ nsdap_r_wurttemberg +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_wurttemberg_elections_vote_nsvp +]% {!</td><td>!} [+ nsdap_r_wurttemberg_nsvp +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_wurttemberg_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_wurttemberg_main +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and nvf_exist: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_wurttemberg_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_wurttemberg_main +]%  {!</td></tr>!} ?]
 {!</table>!}
 <hr id="read-marker">
 The <span style="color: #006400;">Württemberg Farmers' and Winegrowers' Association</span> (<span style="color: #006400;">**WBWB**</span>) is a regional branch of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>), and closely cooperates with the regional party of the <span style="color: #3E88B3;">**DNVP**</span>, the <span style="color: #3E88B3;">Württemberg Citizens' Party</span>.[? if cvp_formed: However, the formation of the <span style="color: #000000;">**[+ z_party_name +]**</span> has prompted a merger between the <span style="color: #3E88B3;">Citizens' Party</span> and the <span style="color: #000000;">Center Party</span>. ?]
@@ -1230,9 +1287,9 @@ go-to: election_menu
 Despite the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] and its Protestant conservative partners falling short of a majority, they continue to rule as a caretaker government. This outcome mirrors the one of the 1928 elections, so perhaps this outcome is to be expected.
 
 @nsdap_majority_wurttemberg
-title: The <span style="color: #7A3C00;">**NSDAP**</span> wins a majority?
+title: The <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> wins a majority?
 subtitle: How did it come to this...?
-view-if: (nsdap_r_wurttemberg + dnf_r_wurttemberg >= 50 and dnvp_ideology == "Moderate") or (nsdap_r_wurttemberg + dnvp_r_wurttemberg >= 50 and dnvp_ideology == "Radical")
+view-if: (nsdap_gov_r_wurttemberg + dnf_r_wurttemberg >= 50 and dnvp_ideology == "Moderate") or (nsdap_gov_r_wurttemberg + dnvp_r_wurttemberg >= 50 and dnvp_ideology == "Radical")
 on-arrival: wurttemberg_nsdap = 1; new_middle_nsdap += 4; old_middle_nsdap += 4; rural_nsdap += 4; new_middle_z -= 2; old_middle_z -= 2; rural_z -= 2; new_middle_dnvp -= 2; old_middle_dnvp -= 2; catholics_z -= 3; catholics_spd -= 3; catholics_nsdap += 6; rural_other -= 6; pro_republic -= 6
 go-to: election_menu
 

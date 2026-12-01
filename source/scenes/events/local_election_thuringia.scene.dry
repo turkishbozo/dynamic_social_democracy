@@ -382,6 +382,18 @@ if (Q.fkp_groko_thuringia) Q.spd_coalition_thuringia = parseFloat((Q.spd_coaliti
 // Weimar Coalition: SPD (+ ASPD/SRPD) + Zentrum + DDP, without the DVP/FKP.
 Q.weimar_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia - (Q.dvp_r_thuringia || 0) - (Q.fkp_groko_thuringia ? Q.kvp_r_thuringia : 0)).toFixed(1));
 Q.srpd_coalition_thuringia = parseFloat((Q.srpd_r_thuringia + Q.ddp_r_thuringia + Q.lvp_r_thuringia + Q.z_r_thuringia + Q.dvp_r_thuringia + Q.other_r_thuringia).toFixed(1));
+// Nazi split after Hitler's deportation: divide the state result by the national class shares.
+{
+    const r1 = x => Math.round(x * 10) / 10;
+    const f = Q.nazi_dep_split ? (Q.nazi_main_frac || 0) : 0;
+    Q.nsdap_thuringia_elections_vote_main = r1((Q.nsdap_thuringia_elections_vote || 0) * f);
+    Q.nsdap_thuringia_elections_vote_nsvp = r1((Q.nsdap_thuringia_elections_vote || 0) - Q.nsdap_thuringia_elections_vote_main);
+    Q.nsdap_r_thuringia_main = r1((Q.nsdap_r_thuringia || 0) * f);
+    Q.nsdap_r_thuringia_nsvp = r1((Q.nsdap_r_thuringia || 0) - Q.nsdap_r_thuringia_main);
+    Q.nsdap_gov_nsdap_r_thuringia = (Q.nazi_dep_split && Q.nvf_exist) ? Q.nsdap_r_thuringia_nsvp : (Q.nsdap_r_thuringia || 0);
+    Q.nazi_big_nsdap_r_thuringia = Q.nazi_dep_split ? Math.max(Q.nsdap_r_thuringia_nsvp, Q.nsdap_r_thuringia_main) : (Q.nsdap_r_thuringia || 0);
+    if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition_thuringia = r1((Q.far_right_coalition_thuringia || 0) - Q.nsdap_r_thuringia_main);
+}
 !}
 on-display: {!
 data = [{
@@ -498,12 +510,17 @@ if (Q.dnf_formed && Q.dnf_r_thuringia) {
         "seats": Math.round(Q.dnf_r_thuringia * 0.53),
     });
 }
+if (Q.nazi_dep_split) {
+    data = data.concat([{"id": "nsdap", "legend": Q.nsdap_name, "name": Q.nsdap_name, "seats": Math.round(Q.nsdap_r_thuringia_nsvp * 0.53)},
+        {"id": Q.nvf_exist ? "nvf" : "dsu", "legend": Q.nazi_main_name, "name": Q.nazi_main_name, "seats": Math.round(Q.nsdap_r_thuringia_main * 0.53)}]);
+} else {
 data = data.concat([{
     "id": "nsdap",
-    "legend": "NSDAP",
-    "name": "NSDAP",
+    "legend": (Q.nsdap_name || "NSDAP"),
+    "name": (Q.nsdap_name || "NSDAP"),
     "seats": Math.round(Q.nsdap_r_thuringia * 0.53),
 }, ]);
+}
 
 if (window && d3) {
     var width = 500;
@@ -562,7 +579,13 @@ go-to: thuringia_coalition_menu
 
 [? if dnf_formed : {!<tr><td><div class="box" style='background-color:#003755'> </div> !}DNF: {!</td><td>!} [+ dnf_thuringia_elections_vote +]% {!</td><td>!} [+ dnf_r_thuringia +]%  {!</td></tr>!} ?]
 
-{!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} NSDAP: {!</td><td>!} [+ nsdap_thuringia_elections_vote +]% {!</td><td>!} [+ nsdap_r_thuringia +]%  {!</td></tr>!}
+[? if not nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_thuringia_elections_vote +]% {!</td><td>!} [+ nsdap_r_thuringia +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split: {!<tr><td><div class="box" style='background-color:#7A3C00'> </div> !} [+ nsdap_name +]: {!</td><td>!} [+ nsdap_thuringia_elections_vote_nsvp +]% {!</td><td>!} [+ nsdap_r_thuringia_nsvp +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and dsu_exist: {!<tr><td><div class="box" style='background-color:#6A1E1E'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_thuringia_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_thuringia_main +]%  {!</td></tr>!} ?]
+
+[? if nazi_dep_split and nvf_exist: {!<tr><td><div class="box" style='background-color:#142e20'> </div> !} [+ nazi_main_name +]: {!</td><td>!} [+ nsdap_thuringia_elections_vote_main +]% {!</td><td>!} [+ nsdap_r_thuringia_main +]%  {!</td></tr>!} ?]
 {!</table>!}
 <hr id="read-marker">
 Thuringia is currently governed by a broad center-right coalition, which holds exactly half of the Landtag's seats. This coalition includes all parties to the right of us, along with the special interest parties, the <span style="color: #b8996f;">**WP**</span> and <span style="color: #7FCEB1;">**CNBLP**</span>, both of which have a significant presence in state politics.
@@ -577,7 +600,7 @@ Grand Coalition (<span style="color: #c00000;">**SPD**</span> + [? if srpd_forme
 
 Bourgeois Coalition ([? if z_r_thuringia: <span style="color: #000000;">**[+ z_party_name +]**</span> + ?][? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if not lvp_formed and dvp_exist:&nbsp;+ <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?] + <span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?]): [+ bourgeois_coalition_thuringia +]%
 
-Right-wing Coalition ([? if not lvp_formed and dvp_exist: <span style="color: #C0A054;">**DVP**</span> + ?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span> + ?]<span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #003755;">**DNF**</span> ?] + <span style="color: #7A3C00;">**NSDAP**</span>): [+ far_right_coalition_thuringia +]%
+Right-wing Coalition ([? if not lvp_formed and dvp_exist: <span style="color: #C0A054;">**DVP**</span> + ?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span> + ?]<span style="color: #7FCEB1;">**CNBLP**</span> + <span style="color: #b8996f;">**WP**</span>[? if kvp_formed:&nbsp;+ [? if not dnvp_dvp_formed: <span style="color: #0087DC;">**KVP**</span>?][? if dnvp_dvp_formed: <span style="color: #00C0FF;">**FKP**</span>?] ?][? if not dnvp_defunct:&nbsp;+ <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Moderate":&nbsp;+ <span style="color: #003755;">**DNF**</span> ?] + <span style="color: #7A3C00;">**[+ nsdap_name +]**</span>[? if nazi_dep_split and dsu_exist:&nbsp;+ <span style="color: #6A1E1E;">**[+ nazi_main_name +]**</span>?]): [+ far_right_coalition_thuringia +]%
 
 [? if nsdap_thuringia_elections_vote >= 8: The rapid rise of the <span style="color: #7A3C00;">**NSDAP**</span> in state and local elections is certainly worth keeping an eye on. ?]
 

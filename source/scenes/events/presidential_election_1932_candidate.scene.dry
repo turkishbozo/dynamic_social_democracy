@@ -10,6 +10,11 @@ if (!Q.hitler_deported && Q.hitler_citizen) {
     Q.nsdap_candidate_1932 = "Göring";
     Q.nsdap_candidate_1932_disp = "Hermann Göring";
 }
+// After the deportation split, the NSVP runs Göring and the DAP or DNRK runs Strasser.
+if (Q.nazi_dep_split) {
+    Q.nsdap_candidate_1932 = "Strasser";
+    Q.nsdap_candidate_1932_disp = "Gregor Strasser";
+}
 Q.spd_candidate_1932 = "Braun";
 if (Q.hindenburg_run) {
     Q.reactionary_candidate_1932 = "Hindenburg";
@@ -490,7 +495,7 @@ The Harzburg Front has fractured, with the [? if dnvp_ideology == "Radical": <sp
 - @nsdap_selection: Who will the <span style="color: #7A3C00;">**NSDAP**</span> run?
 
 @nsdap_selection
-go-to: hitler if ((nsdap_votes >= 15 and hindenburg_run) or (nsdap_votes >= 10 and not hindenburg_run)) and hitler_citizen; goring if not hitler_citizen; frick if ((nsdap_votes < 15 and hindenburg_run) or (nsdap_votes < 10 and not hindenburg_run)) and hitler_citizen
+go-to: strasser_split if nazi_dep_split; hitler if ((nsdap_votes >= 15 and hindenburg_run) or (nsdap_votes >= 10 and not hindenburg_run)) and hitler_citizen; goring if not hitler_citizen and not nazi_dep_split; frick if ((nsdap_votes < 15 and hindenburg_run) or (nsdap_votes < 10 and not hindenburg_run)) and hitler_citizen
 
 @hitler
 on-arrival: {!
@@ -525,6 +530,17 @@ view-if: not harzburg_unity
 face-image: img/portraits/goring.jpg
 
 The <span style="color: #7A3C00;">**NSDAP**</span> has nominated Hermann Göring, who is expected to receive support solely from his own party. Normally, Hitler would have been their candidate, but for one reason or another, he is disqualified from the race. With his reputation as a decorated fighter ace from the Great War and his strong ties to the conservative establishment and industrial elites, Göring will win over some <span style="color: #3E88B3;">nationalists</span> who might have otherwise been wary of Hitler. Still, Göring is widely expected to act as little more than a proxy, taking direction from the <span style="color: #7A3C00;">Nazi</span> leader operating behind the scenes.
+
+- @communist: We await the decision the <span style="color: #700000;">Communists</span>.
+
+@strasser_split
+on-arrival: {!
+Q.nsdap_candidate_1932 = "Strasser";
+Q.nsdap_candidate_1932_disp = "Gregor Strasser";
+!}
+face-image: img/portraits/strasser.jpg
+
+The Nazi movement will go into the election divided. The <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> has nominated Hermann Göring, a decorated fighter ace of the Great War with strong ties to the conservative establishment and the industrial elites. The [? if dsu_exist: <span style="color: #6A1E1E;">**[+ nazi_main_name +]**</span>?][? if nvf_exist: <span style="color: #142e20;">**[+ nazi_main_name +]**</span>?] refuses to back him, and is running Gregor Strasser instead. Each is expected to receive support only from his own party.
 
 - @communist: We await the decision the <span style="color: #700000;">Communists</span>.
 
@@ -628,9 +644,21 @@ go-to: endorsements_braun if braun_campaign; endorsements_eckener if eckener_cam
 
 [? if (other_choice == secondary_reactionary_candidate_1932 or hindenburg_run) and secondary_reactionary_candidate_1932: - **Others** ?]
 
-[? if nsdap_candidate_1932: <span style="color: #7A3C00;">**[+ nsdap_candidate_1932_disp +]**</span> - supported by: ?]
+[? if nsdap_candidate_1932 and not nazi_dep_split: <span style="color: #7A3C00;">**[+ nsdap_candidate_1932_disp +]**</span> - supported by: ?]
 
-[? if nsdap_candidate_1932: - <span style="color: #7A3C00;">**NSDAP**</span> ?]
+[? if nsdap_candidate_1932 and not nazi_dep_split: - <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> ?]
+
+[? if nazi_dep_split: <span style="color: #7A3C00;">**Hermann Göring**</span> - supported by: ?]
+
+[? if nazi_dep_split: - <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> ?]
+
+[? if nazi_dep_split and dsu_exist: <span style="color: #6A1E1E;">**Gregor Strasser**</span> - supported by: ?]
+
+[? if nazi_dep_split and dsu_exist: - <span style="color: #6A1E1E;">**[+ nazi_main_name +]**</span> ?]
+
+[? if nazi_dep_split and nvf_exist: <span style="color: #142e20;">**Gregor Strasser**</span> - supported by: ?]
+
+[? if nazi_dep_split and nvf_exist: - <span style="color: #142e20;">**[+ nazi_main_name +]**</span> ?]
 
 [? if kpd_support_spd == 0 and communist_candidate_1932: <span style="color: #700000;">**[+ communist_candidate_1932_disp +]**</span> - supported by: ?]
 

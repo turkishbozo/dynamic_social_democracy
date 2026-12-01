@@ -107,6 +107,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition = parseFloat((Q.dnvp_r + Q.nsdap_r).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition = parseFloat((Q.far_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition = parseFloat((Q.far_right_coalition + Q.dvp_r).toFixed(1));
@@ -159,6 +161,7 @@ if (Q.kvp_formed && Q.lvp_formed) {
 }
 
 Q.hitler_right_coalition = parseFloat((Q.z_r + Q.nsdap_r).toFixed(1));
+if (Q.nazi_dep_split && Q.nvf_exist) Q.hitler_right_coalition = parseFloat((Q.hitler_right_coalition - (Q.nvf_r || 0)).toFixed(1));
 
 Q.goerdeler_right_coalition = parseFloat((Q.z_r + Q.dvp_r + Q.lvp_r + Q.other_r + Q.kvp_r + Q.dnvp_r + Q.dnf_r).toFixed(1));
 
@@ -261,6 +264,8 @@ if (Q.dnvp_ideology === "Moderate") {
 } else {
     Q.far_right_coalition_prussia = parseFloat((Q.dnvp_r_prussia + Q.nsdap_r_prussia).toFixed(1));
 }
+// The DNRK never joins a government.
+if (Q.nazi_dep_split && Q.nvf_exist) Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia - (Q.nvf_r_prussia || 0)).toFixed(1));
 
 if (Q.dvp_leader == "Dingeldey" && Q.dvp_ideology == "Right" && Q.dvp_right - Q.dvp_left >= 15 || Q.hugenberg_dvp) {
     Q.far_right_coalition_prussia = parseFloat((Q.far_right_coalition_prussia + Q.dvp_r_prussia).toFixed(1));
