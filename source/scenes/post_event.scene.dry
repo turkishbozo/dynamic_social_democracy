@@ -3281,6 +3281,15 @@ if (!fkp_blocked && Q.dvp_dnvp_talks == 1 && Q.dkp_merger_waiting != 1) {
 }
 Q.fkp_merger_ok = fkp_blocked ? 0 : 1;
 
+// Severing as Minister-President of Prussia (only through Braun's presidential campaign).
+if (!Q.spd_prussia_leader) Q.spd_prussia_leader = "Braun";
+// While Severing leads Prussia, the SPD's Reich Interior Minister is Albert Grzesinski.
+Q.spd_interior_minister = (Q.prussia_leader == "Severing") ? "Grzesinski" : "Severing";
+if (Q.prussia_leader == "Severing" && Q.interior_minister == "Severing") Q.interior_minister = "Grzesinski";
+// Braun may return to Prussia once the presidential election is over and he has lost it.
+const pres_1932_decided = Q.presidential_election_seen && (!Q.presidential_election_r2_trigger || Q.time >= 53);
+Q.braun_can_return = (Q.spd_prussia_leader == "Severing" && pres_1932_decided && Q.president != "Braun") ? 1 : 0;
+
 if (Q.year == 1929 && Q.month == 5 && Q.lvp_formed) {
     Q.new_middle_lvp += 3;
     Q.old_middle_lvp += 3;
@@ -4382,7 +4391,7 @@ if (Q.spd_in_government_time >= 6) {
     } else if (Q.chancellor == "Braun" && Q.year < 1930) {
         Q.hindenburg_angry -= 2;
     }
-    if (Q.prussia_leader != "Braun" && Q.prussia_leader != "Rosenfeld") {
+    if (Q.prussia_leader != "Braun" && Q.prussia_leader != "Rosenfeld" && Q.prussia_leader != "Severing") {
         Q.hindenburg_angry -= 1;
     }
     if (Q.prussia_leader == "Rosenfeld") {

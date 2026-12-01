@@ -152,7 +152,9 @@ Q.hindenburg_grr_amount = 0;
 // prussian activities lol
 Q.spd_prussia = 1;
 Q.right_prussia = 0;
-Q.prussia_leader = "Braun"
+Q.prussia_leader = "Braun";
+Q.spd_prussia_leader = "Braun";
+Q.spd_interior_minister = "Severing"
 
 // The array of forces - paramilitary groups
 // Number of members in 1928 (in thousands)

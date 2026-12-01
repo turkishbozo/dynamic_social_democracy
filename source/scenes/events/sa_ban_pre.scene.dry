@@ -24,7 +24,7 @@ on-display: {!
     contentDiv.appendChild(cardEl);
 !}
 
-With the presidential elections approaching[? if next_election_year_prussia == year:&nbsp;and the next Prussian elections as well?], Prussian Minister of the Interior Carl Severing has ordered an emergency search of all <span style="color: #7A3C00;">Nazi</span> and <span style="color: #7A3C00;">**SA**</span> offices throughout the state.
+With the presidential elections approaching[? if next_election_year_prussia == year:&nbsp;and the next Prussian elections as well?], [? if prussia_leader != "Severing": Prussian Minister of the Interior Carl Severing?][? if prussia_leader == "Severing": Prussian Minister-President Carl Severing?] has ordered an emergency search of all <span style="color: #7A3C00;">Nazi</span> and <span style="color: #7A3C00;">**SA**</span> offices throughout the state.
 
 During the raids, evidence was uncovered that the <span style="color: #7A3C00;">Nazi</span> Party headquarters in Munich had ordered <span style="color: #7A3C00;">**SA**</span> units to be placed on high alert on election day. In the event of an anticipated [+ nsdap_candidate_1932 +] victory, these units were to immediately launch a coup d’état, which included the planned seizure of military installations and weaponry.
 
@@ -90,7 +90,7 @@ on-display: {!
     contentDiv.appendChild(cardEl);
 !}
 
-With the victory of <span style="color: #c00000;">Social Democrat</span> [? if president == "Braun": Otto Braun?][? if president == "Rosenfeld": Kurt Rosenfeld?], an uptick in paramilitary violence has been seen, and even rumors of a <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> coup. Prussian Minister of the Interior Carl Severing has ordered an emergency search of all <span style="color: #7A3C00;">Nazi</span> and <span style="color: #7A3C00;">**SA**</span> offices throughout the state.
+With the victory of <span style="color: #c00000;">Social Democrat</span> [? if president == "Braun": Otto Braun?][? if president == "Rosenfeld": Kurt Rosenfeld?], an uptick in paramilitary violence has been seen, and even rumors of a <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> coup. [? if prussia_leader != "Severing": Prussian Minister of the Interior Carl Severing?][? if prussia_leader == "Severing": Prussian Minister-President Carl Severing?] has ordered an emergency search of all <span style="color: #7A3C00;">Nazi</span> and <span style="color: #7A3C00;">**SA**</span> offices throughout the state.
 
 During the raids, evidence was uncovered that the <span style="color: #7A3C00;">Nazi</span> Party headquarters in Munich had ordered to place <span style="color: #7A3C00;">**SA**</span> units on high alert after the election. In the event of a [+ spd_candidate_1932 +] victory, these units were to immediately launch a coup d’état, which included the planned seizure of military installations and weaponry.
 

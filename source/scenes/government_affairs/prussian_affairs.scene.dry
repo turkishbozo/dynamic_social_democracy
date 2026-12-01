@@ -2,14 +2,14 @@ title: The Prussian Bulwark
 new-page: true
 is-card: true
 view-if: (in_weimar_coalition_prussia or in_social_liberal_coalition_prussia or in_social_catholic_coalition_prussia) and (prussian_affairs_timer <= 0 or (prussian_affairs_timer <= 3 and rubicon))
-on-arrival: prussian_affairs_timer += 6; prussian_affairs_timer += 6 if prussia_leader != "Braun"; month_actions += 1
+on-arrival: prussian_affairs_timer += 6; prussian_affairs_timer += 6 if prussia_leader != "Braun" and prussia_leader != "Severing"; month_actions += 1
 tags: govt_affairs
 card-image: img/braun.jpg
 #subtitle: The state government of Prussia is a bulwark of democracy...
 
 = Prussian Affairs
 
-Prussia, by far the largest and most important state in Germany, is governed by our party, in a coalition with the [? if not in_social_liberal_coalition_prussia: [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]?][? if not in_social_catholic_coalition_prussia:&nbsp;and [? if ddp_name == "DDP" and not lvp_formed: <span style="color: #D3C24D;">**Democratic**</span>?][? if ddp_name == "DStP" and not lvp_formed: <span style="color: #D3C24D;">**State**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**Liberal People's**</span>?] parties?]. It is the most stable and democratic state government in Germany, led by [? if prussia_leader == "Braun": the able Otto Braun?][? if prussia_leader == "Brüning": Heinrich Brüning?][? if prussia_leader == "Stegerwald": Adam Stegerwald?]. [? if prussia_leader != "Braun": Without Braun at the helm in Prussia, our pace of action has noticeably slowed. ?]
+Prussia, by far the largest and most important state in Germany, is governed by our party, in a coalition with the [? if not in_social_liberal_coalition_prussia: [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]?][? if not in_social_catholic_coalition_prussia:&nbsp;and [? if ddp_name == "DDP" and not lvp_formed: <span style="color: #D3C24D;">**Democratic**</span>?][? if ddp_name == "DStP" and not lvp_formed: <span style="color: #D3C24D;">**State**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**Liberal People's**</span>?] parties?]. It is the most stable and democratic state government in Germany, led by [? if prussia_leader == "Braun": the able Otto Braun?][? if prussia_leader == "Severing": the steadfast Carl Severing?][? if prussia_leader == "Brüning": Heinrich Brüning?][? if prussia_leader == "Stegerwald": Adam Stegerwald?]. [? if prussia_leader != "Braun" and prussia_leader != "Severing": Without Braun at the helm in Prussia, our pace of action has noticeably slowed. ?]
 
 We can enact policies in Prussia.
 

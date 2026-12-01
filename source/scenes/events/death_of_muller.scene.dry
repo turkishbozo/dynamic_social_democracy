@@ -22,6 +22,8 @@ Chancellor Hermann Müller has died while in office. He will be greatly missed. 
 - @wirth_chancellor: Joseph Wirth of the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] should be Chancellor.
 
 @braun_chancellor
+choose-if: prussia_leader != "Braun" and president != "Braun"
+unavailable-subtitle: [? if prussia_leader == "Braun": Braun will not give up the Prussian Minister-President position for the Chancellery. ?][? if president == "Braun": As President, Braun cannot also lead the government outside of an emergency. ?]
 on-arrival: chancellor = "Braun"; chancellor_party = "SPD"; z_relation -= 3; dvp_relation -= 3; ddp_relation -= 3; lvp_relation -= 3; z_relation -= 3 if prussia_leader == "Braun"; dvp_relation -= 3 if prussia_leader == "Braun"; ddp_relation -= 3 if prussia_leader == "Braun"; lvp_relation -= 3 if prussia_leader == "Braun"
 subtitle: The [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is worried about having so much power in one man.
 

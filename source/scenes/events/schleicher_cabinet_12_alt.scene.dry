@@ -91,7 +91,7 @@ Ernst Thälmann is arrested the following day, along with the <span style="color
 
 The Reichswehr and <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> militias eagerly suppress protests and replace local <span style="color: #700000;">**Communist**</span> mayors with [? if dnef_formed: <span style="color: #BFC8CC;">**DNEF**</span>?][? if not dnef_formed: Schleicher?] loyalists.
 
-[? if prussia_leader == "Goerdeler": Goerdeler, despite hopes that he would shift toward democratic rule, ignores the <span style="color: #000000;">Center Party</span>'s objections and rules with Schleicher's full confidence. ?][? if prussia_leader == "Braun" or prussia_leader == "Stegerwald" or prussia_leader == "Luther" or prussia_leader == "Brüning": The Prussian government refuses to side with Schleicher here, and does not enforce his orders. ?]
+[? if prussia_leader == "Goerdeler": Goerdeler, despite hopes that he would shift toward democratic rule, ignores the <span style="color: #000000;">Center Party</span>'s objections and rules with Schleicher's full confidence. ?][? if prussia_leader == "Braun" or prussia_leader == "Severing" or prussia_leader == "Stegerwald" or prussia_leader == "Luther" or prussia_leader == "Brüning": The Prussian government refuses to side with Schleicher here, and does not enforce his orders. ?]
 
 [? if sapd_formed: Alongside the <span style="color: #700000;">**KPD**</span>, the <span style="color: #9B2233;">**SAPD**</span> is declared complicit and its members are hunted down just the same. Are we really going to let the government throw our former comrades into prisons? ?][? if not sapd_formed: Are we really going to let the government throw our comrades into prisons? ?]
 
@@ -410,9 +410,9 @@ Q.spd_points += Q.rb_power / 50;
 
 Q.prussian_police_power = Q.prussian_police_strength*Q.prussian_police_militancy*Q.prussian_police_loyalty;
 Q.evil_prussian_police_power = Q.prussian_police_strength*Q.prussian_police_militancy*(1 - Q.prussian_police_loyalty);
-if (Q.spd_prussia && Q.prussia_leader == "Braun" || Q.prussia_leader == "Rosenfeld") {
+if (Q.spd_prussia && Q.prussia_leader == "Braun" || Q.prussia_leader == "Rosenfeld" || Q.prussia_leader == "Severing") {
     Q.spd_points += Q.prussian_police_power / 10;
-} else if (Q.spd_prussia && Q.prussia_leader !== "Braun" && Q.prussia_leader !== "Rosenfeld") {
+} else if (Q.spd_prussia && Q.prussia_leader !== "Braun" && Q.prussia_leader !== "Rosenfeld" && Q.prussia_leader !== "Severing") {
     Q.spd_points += (Q.prussian_police_power / 20);
 }
 if (Q.prussia_leader == "Schleicher" || Q.prussia_leader == "Goerdeler" || Q.prussia_leader == "Strasser") {

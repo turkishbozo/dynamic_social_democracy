@@ -47,7 +47,7 @@ max-visits: 2
 As part of the <span style="color: #c00000;">**Iron**</span> <span style="color: #1A1A1A;">**Front**</span>, we are increasing coordination between the Reichsbanner and the unions, and many union members want to become more involved.
 
 @prussian_police_training
-view-if: prussia_leader = "Braun" or prussia_leader = "Rosenfeld" and prussian_police_loyalty > 0.5
+view-if: prussia_leader = "Braun" or prussia_leader = "Rosenfeld" or prussia_leader = "Severing" and prussian_police_loyalty > 0.5
 on-arrival: strife += 1; rb_militancy += 0.05; sa_strength += 50; prussian_police_training += 1
 
 The loyal sections of the Prussian police can help train the Reichsbanner.
