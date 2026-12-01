@@ -25,7 +25,7 @@ go-to: frick if nazi_gradualism >= 6; hess if nazi_gradualism >= 4 and nazi_grad
 @frick
 on-arrival: {!
 Q.nazi_outcome = "Frick";
-Q.nsdap_name = "NSVP";
+Q.nsdap_name = "NSDAP";
 Q.nsdap_leader = "Frick";
 Q.nsdap_chancellor = "Frick";
 Q.workers_nsdap = Math.max(0, (Q.workers_nsdap || 0) - 4);
@@ -35,11 +35,11 @@ Q.rural_nsdap = (Q.rural_nsdap || 0) + 1;
 !}
 face-image: img/portraits/frick.jpg
 
-= Frick Leads the <span style="color: #7A3C00;">**NSVP**</span>
+= Frick Leads the <span style="color: #7A3C00;">**NSDAP**</span>
 
 Wilhelm Frick, with Adolf Hitler's blessing, has secured the chairmanship of the <span style="color: #7A3C00;">**NSDAP**</span>. His record in the Thuringian government, as deputy minister-president and Minister of the Interior and of National Education, has persuaded the party that he is a capable administrator and leader. His success outrages the party left and the **SA**, but Hitler's endorsement begrudgingly keeps them in the fold.
 
-Frick is expected to be little more than a puppet of the exiled Hitler. With his lack of personal charisma, the Führerprinzip and the National Socialist movement are weaker than ever. In an effort to reverse their electoral decline, Frick has renamed the party the <span style="color: #7A3C00;">**NSVP**</span> to broaden its appeal across a wider range of voters.
+Frick is expected to be little more than a puppet of the exiled Hitler. With his lack of personal charisma, the Führerprinzip and the National Socialist movement are weaker than ever. In an effort to reverse their electoral decline, Frick hopes to broaden the party's appeal across a wider range of voters.
 
 @hess
 on-arrival: {!
