@@ -98,7 +98,7 @@ Next Prussian election: [? if prussia_leader != "Papen" and prussia_leader != "S
 
 Inflation: [+ inflation_2 +]%
 
-[? if black_thursday_seen = 1 : Unemployment: [+ unemployed_2 +]% ?]
+Unemployment: [+ unemployed_2 +]%
 
 Economic growth: [+ economic_growth_2 +]%
 
@@ -156,7 +156,7 @@ Support for the Republic: [+ pro_republic_disp +]%<br>
 = Economics
 
 Inflation: [+ inflation_2 +]%<br>
-[? if black_thursday_seen or jobless_mode: Unemployment: [+ unemployed_2 +]% ?]<br>
+Unemployment: [+ unemployed_2 +]%<br>
 Economic growth: [+ economic_growth_2 +]%
 
 @politics
