@@ -1101,16 +1101,18 @@ Q.z_support_spd = 0;
 Q.z_severing_ok = 0;
 const z_extra = Q.bruning_time ? 10 : 0;
 const z_left = Q.z_ideology == "Left";
+// An SPD Minister-President other than Braun (Severing or Rosenfeld) costs 5 more than a Center one.
+const z_spd_mp_ok = Q.z_relation >= 65 + z_extra || (z_left && Q.z_relation > 55 + z_extra);
 if (Q.prussia_leader == "Braun") {
     // The Center will not back a man who would hold both Prussia and the Presidency.
     if (Q.z_relation >= 50 + z_extra) Q.z_support_spd = 2;
-    // With enough trust, they will accept Severing taking over Prussia instead.
-    if (Q.z_relation >= 60 + z_extra) Q.z_severing_ok = 1;
+    if (z_spd_mp_ok) Q.z_severing_ok = 1;
 } else if (Q.prussia_leader == "Severing") {
     if (Q.z_relation >= 50 + z_extra) Q.z_support_spd = 2;
-    // With enough trust, they will leave Severing in place and endorse Braun.
-    if (Q.z_relation >= 55 + z_extra - (z_left ? 5 : 0)) Q.z_severing_ok = 1;
-} else if (Q.z_relation >= 60 + z_extra || (Q.z_relation > 50 + z_extra && z_left)) {
+    if (z_spd_mp_ok) Q.z_severing_ok = 1;
+} else if (Q.prussia_leader == "Rosenfeld") {
+    if (z_spd_mp_ok) Q.z_support_spd = 1;
+} else if (Q.z_relation >= 60 + z_extra || (z_left && Q.z_relation > 50 + z_extra)) {
     Q.z_support_spd = 1;
 }
 !}
