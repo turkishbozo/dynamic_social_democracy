@@ -37,7 +37,7 @@ The <span style="color: #6D5298;">Christian Socials</span> within the <span styl
 However, the failure of them to bring the party organizations or the <span style="color: #385A38;">agrarian</span> wing with them has mitigated the impact. Westarp has stayed within the party, leading the remaining moderates. Despite their hopes of ousting Hugenberg in the future, his position within the party has been bolstered by the departure. [? if stegerwald_path: The <span style="color: #6D5298;">Christian Socials</span> have found refuge within the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?], and will shift the party rightwards with their nationalistic views. ?]
 
 @hugenbergremoval
-on-arrival: dnvp_leader = "Treviranus"; dnvp_ideology = "Moderate"; hugenberg_removed = 1; dnf_decay_timer += 12; rural_other -= 5; rural_dnvp += 5; old_middle_other -= 5; old_middle_dnvp += 5; new_middle_other -= 3; new_middle_dnvp += 3; workers_other -= 1; workers_dnvp += 1; pro_republic += 5; dvp_left += 1; ddp_left += 1; lvp_left += 1
+on-arrival: dnvp_leader = "Treviranus"; dnvp_ideology = "Moderate"; hugenberg_removed = 1; dnf_decay_timer += 12; rural_other -= 5; rural_dnvp += 5; old_middle_other -= 5; old_middle_dnvp += 5; new_middle_other -= 3; new_middle_dnvp += 3; workers_other -= 1; workers_dnvp += 1; pro_republic += 5; dvp_left += 1; ddp_left += 1; lvp_left += 1; nazi_gradualism -= 1
 go-to: dnf_formed_1929
 face-image: img/portraits/Treviranus.jpg
 

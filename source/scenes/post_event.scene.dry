@@ -3293,6 +3293,12 @@ Q.braun_can_return = (Q.spd_prussia_leader == "Severing" && pres_1932_decided &&
 // Remember that the KPD has once been part of a Popular or Left Front (used by the Conciliators' purge).
 if (Q.in_popular_front || Q.in_left_front || Q.in_popular_front_prussia || Q.in_left_front_prussia) Q.kpd_front_ever = 1;
 
+// Nazi gradualism: the DNVP campaigns against the Young Plan together with the NSDAP (October 1929).
+if (Q.year == 1929 && Q.month == 10 && !Q.young_plan_joint_campaign && (Q.dnvp_ideology == "Radical" || (Q.dnf_formed && Q.pro_republic_8 < 70))) {
+    Q.young_plan_joint_campaign = 1;
+    Q.nazi_gradualism = (Q.nazi_gradualism || 0) + 1;
+}
+
 if (Q.year == 1929 && Q.month == 5 && Q.lvp_formed) {
     Q.new_middle_lvp += 3;
     Q.old_middle_lvp += 3;
@@ -4766,6 +4772,7 @@ if (Q.year == 1930 && Q.month == 8) {
     Q.brunswick_election_seen = 1;
     if (Q.dnvp_votes + Q.nsdap_votes + Q.other_votes + Q.dvp_votes + Q.dnf_votes + Q.kvp_votes + Q.lvp_votes >= (Q.spd_votes*1.6)) {
         Q.brunswick_hitler = 1;
+        Q.nazi_gradualism = (Q.nazi_gradualism || 0) + 1;
     }
 }
 

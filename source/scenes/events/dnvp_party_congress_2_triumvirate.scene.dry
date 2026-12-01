@@ -38,7 +38,7 @@ face-image: img/portraits/Treviranus.jpg
 In response, Hugenberg threatens to take himself and his supporters into a new splinter party, which is unlikely to gain much support, considering he remains deeply unpopular beyond his loyal following.
 
 @completednvpsplit
-on-arrival: dnvp_split = 1; complete_dnvp_split = 1; dnvp_leader = "Hugenberg"; hugenberg_reinstated = 1
+on-arrival: dnvp_split = 1; complete_dnvp_split = 1; dnvp_leader = "Hugenberg"; hugenberg_reinstated = 1; nazi_gradualism += 1
 go-to: kvp_formed_2
 face-image: img/KVP.jpg
 
@@ -47,7 +47,7 @@ The moderates within the <span style="color: #3E88B3;">**DNVP**</span> united un
 The anti-Hugenberg forces within the party have all left to form a new <i>Konservative Volkspartei</i> (Conservative People's Party). It is a question of how long this party would last, with some members rather wanting to affiliate with the special interest parties. Hugenberg is left with a diminished <span style="color: #3E88B3;">**DNVP**</span>, smaller than the faction that split from it.
 
 @completednvpsplit_stegerwald
-on-arrival: dnvp_split = 1; complete_dnvp_split = 1; dnvp_leader = "Hugenberg"; hugenberg_reinstated = 1; dnvp_stegerwald = 1
+on-arrival: dnvp_split = 1; complete_dnvp_split = 1; dnvp_leader = "Hugenberg"; hugenberg_reinstated = 1; dnvp_stegerwald = 1; nazi_gradualism += 1
 go-to: kvp_formed_2_stegerwald
 face-image: img/KVP.jpg
 

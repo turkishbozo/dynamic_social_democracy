@@ -719,7 +719,7 @@ The surprisingly good results for the incumbent coalition[? if aspd_saxony_elect
 title: A bourgeois coalition is formed.
 subtitle: The incumbent coalition, which will survive on toleration from the <span style="color: #7A3C00;">**NSDAP**</span>.
 view-if: bourgeois_coalition_saxony >= 50 and true_bourgeois_coalition_saxony < 50
-on-arrival: saxony_right = 1; saxony_leader = "Bünger"; saxony_irl = 1
+on-arrival: saxony_right = 1; saxony_leader = "Bünger"; saxony_irl = 1; nazi_gradualism += 1
 
 The incumbent coalition has failed to win a majority, and toleration from the <span style="color: #7A3C00;">**NSDAP**</span> is required. They've demanded the exclusion of the <span style="color: #fe9e00;">**ASPD**</span>[? if not lvp_formed:&nbsp;and <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?] from the cabinet, and the [? if not lvp_formed: <span style="color: #C0A054;">**DVP**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?]'s new Minister-President Wilhelm Bünger has no choice but to agree. However, this decision was soon reverted and the <span style="color: #fe9e00;">**ASPD**</span> is granted the Ministry of Work and Welfare. 
 
