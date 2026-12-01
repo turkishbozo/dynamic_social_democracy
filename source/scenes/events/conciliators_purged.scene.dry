@@ -1,9 +1,20 @@
-title: Moscow Purges the Conciliators
-subtitle: The Comintern has lost patience with the <span style="color: #700000;">**KPD**</span>'s leadership...
-view-if: kpd_leader == "Conciliators" and kpd_votes <= 8 and kpd_front_ever and (spd_in_government or spd_prussia) and not in_popular_front and not in_left_front and not in_popular_front_prussia and not in_left_front_prussia and not rubicon and pro_republic > 70
+title: Emergency <span style="color: #700000;">**KPD**</span> Congress
+subtitle: <span style="color: #940000;">Moscow</span> has run out of patience with the <span style="color: #700000;">**KPD**</span> leadership...
+view-if: kpd_leader == "Conciliators" and kpd_votes <= 8 and kpd_front_ever and (spd_in_government or spd_prussia) and not in_popular_front and not in_left_front and not in_popular_front_prussia and not in_left_front_prussia and not rubicon and pro_republic > 70 and not (president == "Hitler" or president == "Göring" or president == "Goring" or president == "Frick") and (president != "Hindenburg" or time >= 62)
 frequency: 1000
 max-visits: 1
 tags: event
+face-image: img/portraits/ThälmannErnst.jpg
+new-page: true
+
+= Emergency <span style="color: #700000;">**KPD**</span> Congress
+
+With the <span style="color: #700000;">**KPD**</span>'s electoral fortunes in decline and the party shut out of government, <span style="color: #940000;">Moscow</span> has grown increasingly impatient with the <span style="color: #700000;">**KPD**</span> leadership and its conciliatory attitude towards the <span style="color: #c00000;">**SPD**</span>. The <span style="color: #D50000;">Comintern</span> has summoned the party to an emergency congress.
+
+- @removed: The congress convenes.
+
+@removed
+title: The Conciliators are Removed!
 on-arrival: {!
 Q.conciliators_purged = 1;
 Q.kpd_leader = "Thälmann";
@@ -22,23 +33,18 @@ for (const c of (Q.classes || [])) {
     Q[c + '_spd'] = (Q[c + '_spd'] || 0) + loss * to_spd;
     Q[c + '_' + splinter] = (Q[c + '_' + splinter] || 0) + loss * (1 - to_spd);
 }
-// The Red Front withers; many of its former members join the Reichsbanner.
-Q.rfb_strength = (Q.rfb_strength || 0) * 0.5;
-Q.rfb_militancy = Math.max(0, (Q.rfb_militancy || 0) - 0.1);
-Q.rb_strength = (Q.rb_strength || 0) + 200;
-// Our left wing welcomes the stronger socialist movement within our own ranks.
+// Half the Red Front leaves; half of those join the Reichsbanner, bringing their militancy with them.
+// Only the radicals remain in the RFB, so its militancy is unchanged.
+const rfb_left = (Q.rfb_strength || 0) * 0.5;
+const rb_joined = rfb_left * 0.5;
+Q.rfb_strength = (Q.rfb_strength || 0) - rfb_left;
+Q.rb_strength = (Q.rb_strength || 0) + rb_joined;
+if (Q.rb_strength > 0) Q.rb_militancy = (Q.rb_militancy || 0) + rb_joined * (Q.rfb_militancy || 0) / Q.rb_strength;
+// Our left wing gains from the influx of former Communists.
 Q.left_strength = (Q.left_strength || 0) + 10;
-Q.left_dissent = (Q.left_dissent || 0) - 5;
 !}
 face-image: img/portraits/ThälmannErnst.jpg
-new-page: true
 
-= The Conciliators Are Purged
+The <span style="color: #D50000;">Comintern</span> has intervened and expelled the Conciliators from the <span style="color: #700000;">**KPD**</span> at the emergency congress, accusing them of opportunism, right deviationism and of bailing out the bourgeoisie and the "social fascists". <span style="color: #700000;">**Ernst Thälmann**</span>, reduced to a mere figurehead under the Conciliators, has been reinstated at the head of the party, and the <span style="color: #700000;">**KPD**</span> is to return to the hardline Third Period stance, with the <span style="color: #c00000;">**SPD**</span> once again its main enemy.
 
-For months, the Executive Committee of the Communist International has watched the <span style="color: #700000;">**KPD**</span> with mounting alarm. Its time in government alongside us is over, and in Moscow's eyes the Conciliators have achieved nothing but to bail out the bourgeois republic and the "social fascists" who run it, while the party's own vote has withered away.
-
-The verdict, when it comes, is merciless. Ewert, Eberlein and Meyer are denounced as opportunists and right deviationists, stripped of their posts and summoned to Moscow to recant. Ernst Thälmann, who had lingered on as little more than a figurehead, is restored to full control of the party with orders to return to the line of the Third Period: the Social Democrats are once again the main enemy of the working class, and any cooperation with us is a betrayal of the revolution.
-
-The purge tears the party apart. Members leave in their thousands. Many of the workers who followed the Conciliators come over to us, while others drift into the dissident splinter groups[? if sapd_formed:, above all the <span style="color: #9B2233;">**SAPD**</span>?]. Only among the unemployed, for whom the party's radicalism still speaks to their desperation, does the <span style="color: #700000;">**KPD**</span> hold its ground. The Red Front Fighters' League, its ranks thinned and its funds in disarray, is a shadow of its former self, and many of its former members have quietly joined the Reichsbanner.
-
-For our left wing, the lesson is clear: the hope of a united workers' movement now lies within the <span style="color: #c00000;">**SPD**</span>. Strengthened by an influx of former Communists, they are more confident than ever.
+The purge has crippled the party. With the Republic seemingly here to stay, the <span style="color: #700000;">**KPD**</span> has lost all coherence. Members are leaving the <span style="color: #700000;">**KPD**</span> and the <span style="color: #700000;">**Red Front Fighters' League**</span> in droves, joining the left wing of our party or various minor splinter groups[? if sapd_formed:, above all the <span style="color: #9B2233;">**SAPD**</span>?]. Cooperation with the <span style="color: #c00000;">**SPD**</span> had proven popular with the grassroots, and only the more radical <span style="color: #700000;">**Communists**</span> have stayed behind.
