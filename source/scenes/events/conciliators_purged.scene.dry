@@ -18,6 +18,9 @@ title: The Conciliators are Removed!
 on-arrival: {!
 Q.conciliators_purged = 1;
 Q.kpd_leader = "Thälmann";
+// The street truce with the Red Front is over: the RFB no longer counts among the democratic forces.
+Q.kpd_truce_broken = Q.kpd_truce ? 1 : 0;
+Q.kpd_truce = 0;
 if (Q.kpd_relation > 25) Q.kpd_relation = 25;
 if (Q.communist_coalition > 2) Q.communist_coalition = 2;
 // The KPD bleeds members: most go to us, the rest to the splinters. The unemployed mostly stay.
