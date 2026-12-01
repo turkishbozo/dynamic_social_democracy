@@ -3255,17 +3255,31 @@ if (Q.year == 1929 && Q.stolper_program_adopted && Q.dvp_reform && Q.dvp_ideolog
     Q.lvp_merger_1_timer = 4;
 }
 
-// The FKP (DVP + a Moderate DNVP; never the KVP) waits while a Christian (Zentrum-led) merger of the right is on the table:
-// - CVP: a right-wing Zentrum under Stegerwald/Adenauer and a DNVP led by Treviranus or Lambach
+// The FKP: Dingeldey's DVP merges with a Moderate DNVP (not under Lambach). Never the KVP.
+// - Only after the Section B talks have reached the joint-list stage (flavour 53 under a non-Lambach Moderate DNVP).
+// - Not while the CVP leaderships line up (a Right Zentrum under Stegerwald/Adenauer and a DNVP under Treviranus or Lambach).
+// - Only once Rubicon can no longer happen: the merger lands in July 1932 or later, and in February 1933 or later
+//   while Hindenburg is president (Papen's first month under Hindenburg is the latest Rubicon start, January 1933).
+// - Never under a Nazi president, and never once Rubicon has begun.
 const z_right_leadership = Q.z_ideology == "Right" && (Q.z_leader == "Stegerwald" || Q.z_leader == "Adenauer");
 const cvp_leadership_aligned = z_right_leadership && (Q.dnvp_leader == "Treviranus" || Q.dnvp_leader == "Lambach");
-if (!cvp_leadership_aligned && Q.dnvp_ideology == "Moderate" && !Q.kvp_formed && ["Glatzel", "Hugo", "Dingeldey"].includes(Q.dvp_leader) && Q.lvp_formed != 1 && Q.lvp_merger_2_timer != 1 && Q.dkp_merger_waiting != 1 && Q.in_grand_coalition != 1 && Q.cvp_formed != 1 && Q.year >= 1931) {
-    // Only after the bourgeois right has closed ranks (very high cooperation) and is being squeezed by the extremes or a strong left.
-    if (Q.bourgeois_cooperation >= 15 && (Q.nsdap_votes > 30 || Q.spd_votes + Q.kpd_votes > 45)){
-        Q.dkp_merger_timer = Q.time + 3;
+const nazi_president = ["Hitler", "Göring", "Goring", "Frick"].includes(Q.president);
+const any_grand_coalition = Q.in_grand_coalition || Q.in_srpd_grand_coalition || Q.in_grand_coalition_prussia || Q.in_minority_grand_coalition_prussia || Q.in_srpd_grand_coalition_prussia || Q.in_minority_srpd_grand_coalition_prussia;
+const fkp_blocked = Q.dvp_leader != "Dingeldey" || !Q.dvp_exist || Q.dnvp_ideology != "Moderate" || Q.dnvp_leader == "Lambach" || cvp_leadership_aligned || Q.kvp_formed || Q.lvp_formed || Q.lvp_merger_2_timer == 1 || Q.cvp_formed || any_grand_coalition || Q.rubicon || nazi_president || Q.dnvp_dvp_formed;
+// A countdown whose merger month passed without a merger (conditions failed, or the event was crowded out) can start again later.
+if (Q.dkp_merger_waiting == 1 && !Q.dnvp_dvp_formed && Q.time > Q.dkp_merger_timer) {
+    Q.dkp_merger_waiting = 0;
+}
+if (!fkp_blocked && Q.dvp_dnvp_talks == 1 && Q.dkp_merger_waiting != 1) {
+    const fkp_merger_time = Q.time + 3;
+    const rubicon_impossible = fkp_merger_time >= 55 && (Q.president != "Hindenburg" || fkp_merger_time >= 62);
+    // Squeezed by a strong left.
+    if (rubicon_impossible && Q.spd_votes + Q.kpd_votes > 45) {
+        Q.dkp_merger_timer = fkp_merger_time;
         Q.dkp_merger_waiting = 1;
     }
 }
+Q.fkp_merger_ok = fkp_blocked ? 0 : 1;
 
 if (Q.year == 1929 && Q.month == 5 && Q.lvp_formed) {
     Q.new_middle_lvp += 3;
@@ -5271,8 +5285,8 @@ if (Q.srpd_r) {
 }
 
 // FKP (DVP + DNVP/KVP): always part of the right-wing bloc, like the DVP was. It joins coalitions with the SPD
-// only under a former DVP leader (Glatzel, von Raumer), on the same relation terms as a Moderate DVP.
-Q.fkp_groko_national = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+// only under a former DVP leader (Dingeldey), on the same relation terms as a Moderate DVP.
+Q.fkp_groko_national = (Q.dnvp_dvp_formed && Q.fkp_leader == "Dingeldey") ? 1 : 0;
 if (Q.dnvp_dvp_formed) {
     Q.right_coalition = parseFloat((Q.right_coalition + Q.kvp_r).toFixed(1));
     if (Q.fkp_groko_national) {
@@ -5436,7 +5450,7 @@ if (Q.srpd_r_prussia) {
 }
 
 // FKP in Prussia: same rules as in the Reichstag.
-Q.fkp_groko_prussia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+Q.fkp_groko_prussia = (Q.dnvp_dvp_formed && Q.fkp_leader == "Dingeldey") ? 1 : 0;
 if (Q.dnvp_dvp_formed) {
     Q.right_coalition_prussia = parseFloat((Q.right_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
     if (Q.fkp_groko_prussia) {

@@ -52,20 +52,7 @@ Q.dvp_normalized = 0;
 Q.liberal_parliament = 0;
 Q.parties = Q.parties.filter(party => party !== 'dvp');
 
-if (Q.winner_fkp == "Glatzel") {
-    if (Q.dnvp_ideology == "Moderate") {
-        Q.old_middle_dnf += Q.old_middle_kvp * 0.2;
-        Q.old_middle_kvp = Q.old_middle_kvp * 0.8;
-    } else {
-        Q.old_middle_dnvp += Q.old_middle_kvp * 0.2;
-        Q.old_middle_kvp = Q.old_middle_kvp * 0.8;
-    }
-    Q.fkp_radicalism = 0;
-    Q.new_middle_ddp += Q.new_middle_kvp * 0.1;
-    Q.new_middle_kvp = Q.new_middle_kvp * 0.9;
-}
-
-if (Q.winner_fkp == "Raumer") {
+if (Q.winner_fkp == "Dingeldey") {
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_dnf += Q.rural_kvp * 0.2;
         Q.rural_kvp = Q.rural_kvp * 0.8;

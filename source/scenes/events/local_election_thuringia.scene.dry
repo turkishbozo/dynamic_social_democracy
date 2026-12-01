@@ -377,7 +377,7 @@ Q.bourgeois_coalition_thuringia = parseFloat((Q.z_r_thuringia + Q.ddp_r_thuringi
 Q.far_right_coalition_thuringia = parseFloat((Q.dvp_r_thuringia + Q.lvp_r_thuringia + Q.kvp_r_thuringia + Q.other_r_thuringia + Q.dnvp_r_thuringia + Q.nsdap_r_thuringia + Q.dnf_r_thuringia).toFixed(1));
 Q.spd_coalition_thuringia = parseFloat((Q.spd_r_thuringia + Q.srpd_r_thuringia + Q.ddp_r_thuringia + Q.lvp_r_thuringia + Q.z_r_thuringia + Q.dvp_r_thuringia).toFixed(1));
 // The FKP joins a Grand Coalition only under a former DVP leader.
-Q.fkp_groko_thuringia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+Q.fkp_groko_thuringia = (Q.dnvp_dvp_formed && Q.fkp_leader == "Dingeldey") ? 1 : 0;
 if (Q.fkp_groko_thuringia) Q.spd_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia + Q.kvp_r_thuringia).toFixed(1));
 // Weimar Coalition: SPD (+ ASPD/SRPD) + Zentrum + DDP, without the DVP/FKP.
 Q.weimar_coalition_thuringia = parseFloat((Q.spd_coalition_thuringia - (Q.dvp_r_thuringia || 0) - (Q.fkp_groko_thuringia ? Q.kvp_r_thuringia : 0)).toFixed(1));

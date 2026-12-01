@@ -488,8 +488,8 @@ if (Q.srpd_r) {
 }
 
 // FKP (DVP + DNVP/KVP): always part of the right-wing bloc, like the DVP was. It joins coalitions with the SPD
-// only under a former DVP leader (Glatzel, von Raumer), on the same relation terms as a Moderate DVP.
-Q.fkp_groko_national = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+// only under a former DVP leader (Dingeldey), on the same relation terms as a Moderate DVP.
+Q.fkp_groko_national = (Q.dnvp_dvp_formed && Q.fkp_leader == "Dingeldey") ? 1 : 0;
 if (Q.dnvp_dvp_formed) {
     Q.right_coalition = parseFloat((Q.right_coalition + Q.kvp_r).toFixed(1));
     if (Q.fkp_groko_national) {
@@ -645,7 +645,7 @@ if (Q.srpd_r_prussia) {
 }
 
 // FKP in Prussia: same rules as in the Reichstag.
-Q.fkp_groko_prussia = (Q.dnvp_dvp_formed && ["Glatzel", "von Raumer", "von-Raumer"].includes(Q.fkp_leader)) ? 1 : 0;
+Q.fkp_groko_prussia = (Q.dnvp_dvp_formed && Q.fkp_leader == "Dingeldey") ? 1 : 0;
 if (Q.dnvp_dvp_formed) {
     Q.right_coalition_prussia = parseFloat((Q.right_coalition_prussia + Q.kvp_r_prussia).toFixed(1));
     if (Q.fkp_groko_prussia) {

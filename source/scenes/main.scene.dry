@@ -406,7 +406,7 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || (Q.srpd_in_gover
     }
 }
 // dvp party conflict post 2nd bruning, pt 1
-if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time !== Q.last_time_updated) {
+if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_47_trigger += 1; 
     if (Q.flavour_47_trigger == 2 && !Q.flavour_47_trigger_shown) {
         Q.flavour_47_trigger_time = Q.time;
@@ -414,7 +414,7 @@ if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dv
     }
 }
 // dvp party conflict post 2nd bruning, pt 2
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_47_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_47_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_48_trigger += 1; 
     if (Q.flavour_48_trigger == 1 && !Q.flavour_48_trigger_shown) {
         Q.flavour_48_trigger_time = Q.time;
@@ -422,7 +422,7 @@ if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_47_trigg
     }
 }
 // dvp party conflict post 2nd bruning, pt 3
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_48_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_48_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_49_trigger += 1; 
     if (Q.flavour_49_trigger == 1 && !Q.flavour_49_trigger_shown) {
         Q.flavour_49_trigger_time = Q.time;
@@ -430,7 +430,7 @@ if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_48_trigg
     }
 }
 // dvp party conflict post 2nd bruning, pt 4
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Radical" && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Radical" && Q.time !== Q.last_time_updated) {
     Q.flavour_50_trigger += 1; 
     if (Q.flavour_50_trigger == 1 && !Q.flavour_50_trigger_shown) {
         Q.flavour_50_trigger_time = Q.time;
@@ -454,11 +454,14 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || Q.in_right_coali
     }
 }
 // dvp party conflict post 2nd bruning, pt 4, alt his
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Moderate" && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Moderate" && Q.time !== Q.last_time_updated) {
     Q.flavour_53_trigger += 1; 
     if (Q.flavour_53_trigger == 1 && !Q.flavour_53_trigger_shown) {
         Q.flavour_53_trigger_time = Q.time;
         Q.flavour_53_trigger_shown = 1;
+        // Section B, step 4B: the DVP and a Moderate DNVP agree a joint list. Under Lambach the talks fail instead.
+        // This is the required first step toward the FKP (see post_event).
+        Q.dvp_dnvp_talks = (Q.dnvp_leader != "Lambach") ? 1 : 0;
     }
 }
 // ddp factionless without dvp existing
@@ -962,6 +965,10 @@ max-cards: 3
 {!<p class="dnvp">!}[? if year = 1930 and month = 9 and dnvp_ideology == "Moderate": [? if dnvp_leader == "Hergt": With the <span style="color: #3E88B3;">**DNVP**</span>'s party congress just two months away, Hergt and his ruling old guard preside over a relatively stable party. However, two key issues remain contentious: Treviranus and his Young Conservatives advocate for a shift toward democracy, while the question of cooperation with the rising <span style="color: #7A3C00;">**NSDAP**</span> looms large, as the <span style="color: #7A3C00;">Nazis</span> threaten to eclipse the <span style="color: #3E88B3;">**DNVP**</span> as the dominant force on the right. ?][? if dnvp_leader == "Lambach": Over the past few months, Lambach has made increasing enemies within the <span style="color: #3E88B3;">**DNVP**</span> as he pushes his <span style="color: #6D5298;">Christian Social</span> ideals into the party platform and expands the role of workers and trade unions within the party. Many aligned with the old guard and the <span style="color: #385A38;">agrarian</span> wing now threaten to defect to the <span style="color: #003755;">**DNF**</span> if Lambach continues to sideline their interests. ?][? if dnvp_leader == "Treviranus": Treviranus has increasingly clashed with the <span style="color: #3E88B3;">**DNVP**</span>'s old guard, led by national conservatives like Westarp, over his push to embrace democracy and sideline monarchism as official party policy. Additionally, his positions on key "national questions"—especially on reparations—mark a radical departure from the <span style="color: #3E88B3;">**DNVP**</span>’s traditional stance. ?] ?]{!</p>!}
 
 {!<p class="other">!}[? if year = 1930 and month = 9 and dvp_leader == "Scholz" and not lvp_formed and not lvp_merger_2_timer : The severe atrophy of the <span style="color: #C0A054;">**DVP**</span>'s vote share and party organizations has sparked internal opposition against their party leader Ernst Scholz, who many believe is responsible for derailing negotiations towards bourgeois concentration. Walther Schnell—the leader of one of their district organizations—is fed up with Scholz's inaction and urges him that the very fate of the German bourgeoisie depends on its consolidation into a single party. ?]{!</p>!}
+
+{!<p class="other">!}[? if dkp_merger_timer == time + 2 and dvp_leader == "Dingeldey" : The joint list between the <span style="color: #3E88B3;">**DNVP**</span> and the <span style="color: #C0A054;">**DVP**</span> was meant to be a marriage of convenience, but the heavy-industry financiers who bankroll both parties want more. Alarmed by the surge of far-right populism and an emboldened left, they have begun pressing [+ dnvp_leader +] and Dingeldey to go further and fold their two parties into one. Within weeks, the joint committee set up to manage the list has turned into formal merger talks. Reservations linger among the <span style="color: #3E88B3;">**DNVP**</span>’s agrarian wing, who fear the influence of the city-focused industrial interests in the <span style="color: #C0A054;">**DVP**</span>, while what remains of the Kunz-Dohna group sees the talks as the final break with Stresemann’s legacy. ?]{!</p>!}
+
+{!<p class="other">!}[? if dkp_merger_timer == time + 1 and dvp_leader == "Dingeldey" : After weeks of careful deliberation, the <span style="color: #3E88B3;">**DNVP**</span> and the <span style="color: #C0A054;">**DVP**</span> have made unexpectedly rapid strides in aligning their party platforms and coordinating candidate selection. That momentum has put a formal merger squarely on the table, and [+ dnvp_leader +] and Dingeldey now openly speak of a single party of the bourgeois right. The <span style="color: #3E88B3;">**DNVP**</span>’s agrarians and the last moderates in the <span style="color: #C0A054;">**DVP**</span> are still voicing concerns, but find their resistance increasingly sidelined as the broader majority coalesces around a full merger. ?]{!</p>!}
 
 {!<p class="other">!}[? if flavour_12_trigger and flavour_12_trigger_time == time: Our decision to tolerate Brüning's government, while appreciated, has become a significant liability that will severely undermine Brüning's support from the more conservative factions of Germany's bourgeois elite. This is especially true among German heavy industry, where they have redoubled efforts to foster a rapprochement between Brüning and the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> parties to prevent the chancellor from becoming overly reliant on our support. Brüning's government's relationship with the capitalist economic interests that initially supported him so enthusiastically has now become increasingly strained. [? if dvp_ideology == "Right" and not lvp_formed and dvp_exist: The right-wing <span style="color: #C0A054;">**DVP**</span> is so displeased by this development that it no longer feels strong loyalty toward Brüning and his government. It’s as if the <span style="color: #C0A054;">**DVP**</span> hasn’t already toppled enough governments.?][? if lvp_ideology == "Right" and lvp_formed: The right-wing elements of the <span style="color: #FFCC00;">**LVP**</span> are displeased by this development that it no longer feels strong loyalty toward Brüning and his government. ?]  ?]{!</p>!}
 
@@ -1695,7 +1702,7 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || Q.in_right_coali
     }
 }
 // dvp party conflict post 2nd bruning, pt 1
-if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time !== Q.last_time_updated) {
+if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_47_trigger += 1; 
     if (Q.flavour_47_trigger == 2 && !Q.flavour_47_trigger_shown) {
         Q.flavour_47_trigger_time = Q.time;
@@ -1703,7 +1710,7 @@ if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dv
     }
 }
 // dvp party conflict post 2nd bruning, pt 2
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_47_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_47_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_48_trigger += 1; 
     if (Q.flavour_48_trigger == 1 && !Q.flavour_48_trigger_shown) {
         Q.flavour_48_trigger_time = Q.time;
@@ -1711,7 +1718,7 @@ if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_47_trigg
     }
 }
 // dvp party conflict post 2nd bruning, pt 3
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_48_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_48_trigger_time + 1 && !Q.cvp_formed && Q.time !== Q.last_time_updated) {
     Q.flavour_49_trigger += 1; 
     if (Q.flavour_49_trigger == 1 && !Q.flavour_49_trigger_shown) {
         Q.flavour_49_trigger_time = Q.time;
@@ -1719,7 +1726,7 @@ if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_48_trigg
     }
 }
 // dvp party conflict post 2nd bruning, pt 4
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Radical" && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Radical" && Q.time !== Q.last_time_updated) {
     Q.flavour_50_trigger += 1; 
     if (Q.flavour_50_trigger == 1 && !Q.flavour_50_trigger_shown) {
         Q.flavour_50_trigger_time = Q.time;
@@ -1743,11 +1750,14 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || Q.in_right_coali
     }
 }
 // dvp party conflict post 2nd bruning, pt 4, alt his
-if (Q.dvp_leader == "Dingeldey" && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Moderate" && Q.time !== Q.last_time_updated) {
+if (Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time == Q.flavour_49_trigger_time + 1 && !Q.cvp_formed && Q.dnvp_ideology == "Moderate" && Q.time !== Q.last_time_updated) {
     Q.flavour_53_trigger += 1; 
     if (Q.flavour_53_trigger == 1 && !Q.flavour_53_trigger_shown) {
         Q.flavour_53_trigger_time = Q.time;
         Q.flavour_53_trigger_shown = 1;
+        // Section B, step 4B: the DVP and a Moderate DNVP agree a joint list. Under Lambach the talks fail instead.
+        // This is the required first step toward the FKP (see post_event).
+        Q.dvp_dnvp_talks = (Q.dnvp_leader != "Lambach") ? 1 : 0;
     }
 }
 // ddp factionless without dvp existing
@@ -2252,13 +2262,9 @@ max-cards: 4
 
 {!<p class="other">!}[? if year = 1930 and month = 9 and dvp_leader == "Scholz" and not lvp_formed and not lvp_merger_2_timer : The severe atrophy of the <span style="color: #C0A054;">**DVP**</span>'s vote share and party organizations has sparked internal opposition against their party leader Ernst Scholz, who many believe is responsible for derailing negotiations towards bourgeois concentration. Walther Schnell—the leader of one of their district organizations—is fed up with Scholz's inaction and urges him that the very fate of the German bourgeoisie depends on its consolidation into a single party. ?]{!</p>!}
 
-{!<p class="other">!}[? if dkp_merger_timer == time + 2 and (dvp_leader == "Dingeldey" or dvp_leader == "Hugo") : Troubled by the surge of far‑right populism and the emboldened left, Germany’s heavy‑industry financiers have begun quietly pressuring the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and the DVP to discuss tighter cooperation. The industrialist backers hope that the two parties working closer together will help bolster their leverage in the Reichstag. Members in both the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and DVP, notably [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and [+ dvp_leader +], are optimistic about these potential meetings. Within weeks, the two parties formally began a series of joint meetings aimed at coordinating legislative strategy in the Reichstag. While [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and [+ dvp_leader +] lead the talks with cautious optimism, reservations linger among the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?]’s agrarian wing, who fear further influence from the city focused industrial interests in the DVP. The DVP’s moderate wing is similarly resistant, as they see this as another step away from Stresemann’s legacy. ?]{!</p>!}
+{!<p class="other">!}[? if dkp_merger_timer == time + 2 and dvp_leader == "Dingeldey" : The joint list between the <span style="color: #3E88B3;">**DNVP**</span> and the <span style="color: #C0A054;">**DVP**</span> was meant to be a marriage of convenience, but the heavy-industry financiers who bankroll both parties want more. Alarmed by the surge of far-right populism and an emboldened left, they have begun pressing [+ dnvp_leader +] and Dingeldey to go further and fold their two parties into one. Within weeks, the joint committee set up to manage the list has turned into formal merger talks. Reservations linger among the <span style="color: #3E88B3;">**DNVP**</span>’s agrarian wing, who fear the influence of the city-focused industrial interests in the <span style="color: #C0A054;">**DVP**</span>, while what remains of the Kunz-Dohna group sees the talks as the final break with Stresemann’s legacy. ?]{!</p>!}
 
-{!<p class="other">!}[? if dkp_merger_timer == time + 1 and (dvp_leader == "Dingeldey" or dvp_leader == "Hugo") : After weeks of careful deliberation, the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and the DVP have made unexpectedly rapid strides in aligning their party platforms and coordinating candidate selection. That momentum has put a formal merger squarely on the table. [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and [+ dvp_leader +] applaud the unprecedented unity, openly acknowledging that a full merger could be on the horizon. Both the DVP’s moderate wing and the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?]’s agrarians are still voicing concerns, but find their resistance increasingly sidelined as the broader majority coalesces around deeper integration. ?]{!</p>!}
-
-{!<p class="other">!}[? if dkp_merger_timer == time + 2 and dvp_leader == "Glatzel" : Seeking to see off the surge of far‑right populism and the emboldened left, the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and the DVP have begun to discuss tighter cooperation. Their aim is that an alliance could bolster their leverage in the Reichstag and help maintain their support. Members in both the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and DVP, notably [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and Glatzel, are optimistic about these potential meetings. Within weeks, the two parties formally began a series of joint meetings aimed at coordinating legislative strategy in the Reichstag. While [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and Glatzel lead the talks with cautious optimism, reservations linger among the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?]’s agrarian wing, who fear further influence from the urban middle class interests in the DVP. The DVP’s moderate wing is similarly resistant, as they see this as another step away from Stresemann’s legacy. ?]{!</p>!}
-
-{!<p class="other">!}[? if dkp_merger_timer == time + 1 and dvp_leader == "Glatzel" : After weeks of careful deliberation, the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?] and the DVP have made unexpectedly rapid strides in aligning their party platforms and coordinating candidate selection. That momentum has put a formal merger squarely on the table. [? if kvp_formed: [+ kvp_leader +]?][? if not kvp_formed: [+ dnvp_leader +]?] and Glatzel applaud the unprecedented unity, openly acknowledging that a full merger could be on the horizon. Both the DVP’s moderate wing and the [? if kvp_formed: KVP?][? if not kvp_formed: DNVP?]’s agrarians are still voicing concerns, but find their resistance increasingly sidelined as the broader majority coalesces around deeper integration. ?]{!</p>!}
+{!<p class="other">!}[? if dkp_merger_timer == time + 1 and dvp_leader == "Dingeldey" : After weeks of careful deliberation, the <span style="color: #3E88B3;">**DNVP**</span> and the <span style="color: #C0A054;">**DVP**</span> have made unexpectedly rapid strides in aligning their party platforms and coordinating candidate selection. That momentum has put a formal merger squarely on the table, and [+ dnvp_leader +] and Dingeldey now openly speak of a single party of the bourgeois right. The <span style="color: #3E88B3;">**DNVP**</span>’s agrarians and the last moderates in the <span style="color: #C0A054;">**DVP**</span> are still voicing concerns, but find their resistance increasingly sidelined as the broader majority coalesces around a full merger. ?]{!</p>!}
 
 {!<p class="other">!}[? if flavour_12_trigger and flavour_12_trigger_time == time: Our decision to tolerate Brüning's government, while appreciated, has become a significant liability that will severely undermine Brüning's support from the more conservative factions of Germany's bourgeois elite. This is especially true among German heavy industry, where they have redoubled efforts to foster a rapprochement between Brüning and the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span> parties to prevent the chancellor from becoming overly reliant on our support. Brüning's government's relationship with the capitalist economic interests that initially supported him so enthusiastically has now become increasingly strained. [? if dvp_ideology == "Right" and not lvp_formed and dvp_exist: The right-wing <span style="color: #C0A054;">**DVP**</span> is so displeased by this development that it no longer feels strong loyalty toward Brüning and his government. It’s as if the <span style="color: #C0A054;">**DVP**</span> hasn’t already toppled enough governments.?][? if lvp_ideology == "Right" and lvp_formed: The right-wing elements of the <span style="color: #FFCC00;">**LVP**</span> are displeased by this development that it no longer feels strong loyalty toward Brüning and his government. ?] ?]{!</p>!}
 
