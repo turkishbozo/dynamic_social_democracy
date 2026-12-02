@@ -3935,10 +3935,10 @@ Otto Wels's appointment as chancellor is approved by our potential allies.
 
 @braun
 title: Otto Braun for Chancellor
-view-if: not historical_mode or prussia_leader != "Braun"
+view-if: prussia_leader != "Braun" and president != "Braun"
 subtitle: [? if prussia_leader == "Braun": Braun is currently the Minister-President of Prussia, and is one of our most popular leaders. However, other parties may have qualms about concentrating too much power in one man. ?][? if prussia_leader != "Braun": Braun, the long-time Minister-President of Prussia, remains one of our most popular leaders. ?]
-choose-if: not cvp_chancellor_accepted and prussia_leader != "Braun" and president != "Braun"
-unavailable-subtitle: [? if cvp_chancellor_accepted: We've promised to forfeit the Chancellorship to the <span style="color: #000000;">[+ z_party_name +]</span>. ?][? if prussia_leader == "Braun": Braun will not give up the Prussian Minister-President position for the Chancellery. ?][? if president == "Braun": As President, Braun cannot also lead the government outside of an emergency. ?]
+choose-if: not cvp_chancellor_accepted
+unavailable-subtitle: We've promised to forfeit the Chancellorship to the <span style="color: #000000;">[+ z_party_name +]</span>.
 go-to: braun_2 if prussia_leader == "Braun"; braun_4 if prussia_leader != "Braun"
 
 
