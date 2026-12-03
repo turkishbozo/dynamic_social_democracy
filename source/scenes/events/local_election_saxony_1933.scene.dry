@@ -407,8 +407,8 @@ if (Q.sapd_formed) {
 } else {
      if (Q.kpd_leader == "Thälmann" && Q.kpo_r_saxony && Q.kpo_r_thuringia) {
         let kpo_share = ((Q.pro_republic / 100) + (Q.kpd_relation / 100)) / 100;
-        Q.kpo_saxony_elections_vote += kpd_share * Q.kpd_saxony_elections_vote;
-        Q.kpd_saxony_elections_vote -= kpd_share * Q.kpd_saxony_elections_vote;
+        Q.kpo_saxony_elections_vote += kpo_share * Q.kpd_saxony_elections_vote;
+        Q.kpd_saxony_elections_vote -= kpo_share * Q.kpd_saxony_elections_vote;
      }
 }
 
