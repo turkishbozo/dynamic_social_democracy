@@ -1251,7 +1251,7 @@ The <span style="color: #700000;">**KPD**</span> is considering supporting Thäl
 - @endorsements_rosenfeld: Forget about the <span style="color: #700000;">KPD</span>.
 
 @kpd_resources_rosenfeld
-view-if: kpd_relation >= 35 or kpd_relation >= 25 and kpd_leader == "Conciliators"
+view-if: kpd_relation >= 35 or (kpd_relation >= 25 and kpd_leader == "Conciliators")
 choose-if: resources >= 2
 subtitle: -2 resources
 unavailable-subtitle: Not enough resources (need 2).
@@ -1311,7 +1311,7 @@ Eckener can't win this election alone, he needs support from other parties.
 - @hope: We have concluded negotiations with other parties.
 
 @convince_srpd_eckener
-view-if: srpd_formed and not (ddp_support_spd and not lvp_formed) or (lvp_support_spd and lvp_formed)
+view-if: srpd_formed and not ((ddp_support_spd and not lvp_formed) or (lvp_support_spd and lvp_formed))
 max-visits: 1
 go-to: convince_srpd_success if (reformist_strength + neorevisionist_strength > left_strength or ((reformist_strength + labor_strength + neorevisionist_strength > left_strength) and ((ddp_relation >= 60 and not lvp_formed) or (lvp_relation >= 50 and lvp_formed))) or ((reformist_strength + labor_strength + center_strength + neorevisionist_strength > left_strength) and ((ddp_relation >= 70 and not lvp_formed) or (lvp_relation >= 60 and lvp_formed))) or ((ddp_relation >= 80 and not lvp_formed) or (lvp_relation >= 70 and lvp_formed))); convince_srpd_fail if not (reformist_strength + neorevisionist_strength > left_strength or ((reformist_strength + labor_strength + neorevisionist_strength > left_strength) and ((ddp_relation >= 60 and not lvp_formed) or (lvp_relation >= 50 and lvp_formed))) or ((reformist_strength + labor_strength + center_strength + neorevisionist_strength > left_strength) and ((ddp_relation >= 70 and not lvp_formed) or (lvp_relation >= 60 and lvp_formed))) or ((ddp_relation >= 80 and not lvp_formed) or (lvp_relation >= 70 and lvp_formed)))
 
