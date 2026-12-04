@@ -21,6 +21,8 @@ Q.kpd_leader = "Thälmann";
 // The street truce with the Red Front is over: the RFB no longer counts among the democratic forces.
 Q.kpd_truce_broken = Q.kpd_truce ? 1 : 0;
 Q.kpd_truce = 0;
+// Thälmann's line: the KPD takes the Nazi threat less seriously (the AfA score).
+Q.kpd_nazi_urgency = (Q.kpd_nazi_urgency || 0) - 2;
 if (Q.kpd_relation > 25) Q.kpd_relation = 25;
 if (Q.communist_coalition > 2) Q.communist_coalition = 2;
 // The KPD bleeds members: most go to us, the rest to the splinters. The unemployed mostly stay.
