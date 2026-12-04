@@ -3316,7 +3316,8 @@ if (Q.year == 1929 && Q.month == 5 && Q.lvp_formed) {
     Q.lvp_left += 1;
 }
 
-if (Q.year == 1930 && Q.month == 3 && Q.dvp_leader != "Luther" && (Q.lvp_leader != "Luther" || !Q.lvp_formed)) {
+// Schacht resigns in March 1930, or in January if he was exposed; Luther replaces him unless he leads a party.
+if (Q.year == 1930 && Q.month == (Q.schacht_exposed ? 1 : 3) && Q.dvp_leader != "Luther" && (Q.lvp_leader != "Luther" || !Q.lvp_formed)) {
     Q.luther_reichsbank = 1;
 }
 
