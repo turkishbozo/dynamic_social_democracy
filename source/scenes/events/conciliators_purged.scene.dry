@@ -23,6 +23,9 @@ Q.kpd_truce_broken = Q.kpd_truce ? 1 : 0;
 Q.kpd_truce = 0;
 // Thälmann's line: the KPD takes the Nazi threat less seriously (the AfA score).
 Q.kpd_nazi_urgency = (Q.kpd_nazi_urgency || 0) - 2;
+// Antifaschistische Aktion is dissolved (its formation event can't fire again).
+Q.afa_dissolved = Q.afa_seen ? 1 : 0;
+Q.afa_seen = 0;
 if (Q.kpd_relation > 25) Q.kpd_relation = 25;
 if (Q.communist_coalition > 2) Q.communist_coalition = 2;
 // The KPD bleeds members: most go to us, the rest to the splinters. The unemployed mostly stay.
@@ -53,3 +56,5 @@ face-image: img/portraits/ThälmannErnst.jpg
 The <span style="color: #D50000;">Comintern</span> has intervened and expelled the Conciliators from the <span style="color: #700000;">**KPD**</span> at the emergency congress, accusing them of opportunism, right deviationism and of bailing out the bourgeoisie and the "social fascists". <span style="color: #700000;">**Ernst Thälmann**</span>, reduced to a mere figurehead under the Conciliators, has been reinstated at the head of the party, and the <span style="color: #700000;">**KPD**</span> is to return to the hardline Third Period stance, with the <span style="color: #c00000;">**SPD**</span> once again its main enemy.
 
 The purge has crippled the party. With the Republic seemingly here to stay, the <span style="color: #700000;">**KPD**</span> has lost all coherence. Members are leaving the <span style="color: #700000;">**KPD**</span> and the <span style="color: #700000;">**Red Front Fighters' League**</span> in droves, joining the left wing of our party or various minor splinter groups[? if sapd_formed:, above all the <span style="color: #9B2233;">**SAPD**</span>?]. Cooperation with the <span style="color: #c00000;">**SPD**</span> had proven popular with the grassroots, and only the more radical <span style="color: #700000;">**Communists**</span> have stayed behind.
+
+[? if afa_dissolved: As a cross-party front with the "social fascists", <span style="color: #700000;">Antifaschistische</span> <span style="color: #c00000;">Aktion</span> has no place in the new line, and the party leadership has dissolved it. ?]
