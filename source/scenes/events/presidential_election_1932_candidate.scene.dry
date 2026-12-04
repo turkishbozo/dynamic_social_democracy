@@ -279,7 +279,8 @@ if (Q.secondary_reactionary_candidate_1932) {
         if (!Q.liberal_reactionary_candidate_1932) Q.ddp_choice = Q.secondary_reactionary_candidate_1932;
         if (!Q.lvp_defect && !Q.liberal_reactionary_candidate_1932) Q.lvp_choice = Q.secondary_reactionary_candidate_1932;
         if (!Q.dvp_defect && !Q.liberal_reactionary_candidate_1932) Q.dvp_choice = Q.secondary_reactionary_candidate_1932;
-        if (Q.reactionary_candidate_1932_ideology = "Liberal") Q.other_choice = Q.secondary_reactionary_candidate_1932;
+        // The leanings are only set further down, so use the liberal-candidate flag set above.
+        if (Q.liberal_reactionary_candidate_1932 && Q.liberal_reactionary_candidate_1932_name === Q.reactionary_candidate_1932) Q.other_choice = Q.secondary_reactionary_candidate_1932;
     } else if (Q.secondary_reactionary_candidate_1932 == "Adenauer") {
         Q.z_choice = Q.secondary_reactionary_candidate_1932;
         if (Q.liberal_reactionary_candidate_1932) Q.kvp_choice = Q.secondary_reactionary_candidate_1932;

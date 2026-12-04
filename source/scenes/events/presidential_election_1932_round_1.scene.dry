@@ -43,6 +43,28 @@ Q.thalmann_votes = 0;
 Q.dnvp_presidential_votes = 0;
 Q.vrp_presidential_votes = 0;
 
+// Which running conservative candidate (1 or 2) a voter bloc goes to, trying the leanings in the given order.
+function pres_pick_by(Q, order) {
+    for (const ideo of order) {
+        if (Q.reactionary_candidate_1932 && Q.reactionary_candidate_1932_ideology == ideo) return 1;
+        if (Q.secondary_reactionary_candidate_1932 && Q.secondary_reactionary_candidate_1932_ideology == ideo) return 2;
+    }
+    return Q.reactionary_candidate_1932 ? 1 : 0;
+}
+// Which running candidate (1 or 2) a party picked, or 0.
+function pres_pick_of(Q, party) {
+    const c = Q[party + '_choice'];
+    if (c && c === Q.reactionary_candidate_1932) return 1;
+    if (c && c === Q.secondary_reactionary_candidate_1932) return 2;
+    return 0;
+}
+// An abstaining SPD's conservative-leaning voters go to the liberal or centrist candidates running, split evenly.
+function pres_spd_abstain_split(Q) {
+    const mods = [];
+    if (Q.reactionary_candidate_1932 && (Q.reactionary_candidate_1932_ideology == "Liberal" || Q.reactionary_candidate_1932_ideology == "Centrist")) mods.push(1);
+    if (Q.secondary_reactionary_candidate_1932 && (Q.secondary_reactionary_candidate_1932_ideology == "Liberal" || Q.secondary_reactionary_candidate_1932_ideology == "Centrist")) mods.push(2);
+    for (const i of mods) Q['reactionary_candidate_' + i + '_votes'] += Q.reactionary_votes / mods.length;
+}
 // initial phase:
 Q.nsdap_presidential_votes += Q.nsdap_normalized;
 // After the deportation split, the NSVP runs Göring on its own; the class shares decide his part of the Nazi vote.
@@ -85,6 +107,18 @@ for (const party of parties) {
             Q.reactionary_candidate_2_votes += support;
         }
     }
+    // A radical DNVP's share meant for Hindenburg goes to the most conservative candidate running instead (all of it without a DNVP-side candidate).
+    if (Q.dnvp_ideology != "Moderate") {
+        const dnvp_pick = pres_pick_by(Q, ["Conservative", "Liberal", "Centrist"]);
+        const dnvp_rest = (Q.dnvp_candidate_1932 == "Duesterberg" || Q.dnvp_candidate_1932 == "Hugenberg") ? 0.2 : 1;
+        if (dnvp_pick) Q['reactionary_candidate_' + dnvp_pick + '_votes'] += Q.dnvp_normalized * dnvp_rest;
+    }
+    // The Others' pick takes Hindenburg's share only; the DNVP-side candidate keeps his (half for Duesterberg, a quarter for a radical DNVP's Hugenberg).
+    const other_pick = pres_pick_of(Q, 'other');
+    if (other_pick) {
+        if (Q.dnvp_candidate_1932 == "Duesterberg") Q['reactionary_candidate_' + other_pick + '_votes'] -= Q.other_normalized / 2;
+        else if (Q.dnvp_candidate_1932 == "Hugenberg" && Q.dnvp_ideology == "Radical") Q['reactionary_candidate_' + other_pick + '_votes'] -= Q.other_normalized / 4;
+    }
 }
 if (Q.dnvp_candidate_1932 == "Duesterberg") {
     Q.dnvp_presidential_votes += (Q.dnvp_normalized*0.8);
@@ -96,9 +130,13 @@ if (Q.dnvp_candidate_1932 == "Duesterberg") {
         Q.hindenburg_votes += Q.other_normalized / 4;
     } else {
         Q.dnvp_presidential_votes += Q.dnf_normalized;
+        // A moderate DNVP stayed with its own leadership rather than follow Hugenberg: its voters and the rest of the Others back Hindenburg.
+        Q.hindenburg_votes += (Q.dnvp_normalized*0.8);
+        Q.hindenburg_votes += Q.other_normalized / 2;
     }
 } else {
     Q.hindenburg_votes += (Q.dnvp_normalized*0.8);
+    Q.hindenburg_votes += Q.other_normalized / 2;
 }
 
 Q.ddp_president_crossover = 0;
@@ -593,10 +631,8 @@ if (!Q.hindenburg_run) {
         }
     }
 
-    if ((Q.reactionary_candidate_1932_ideology == "Liberal" && Q.secondary_reactionary_candidate_1932_ideology == "Centrist" || Q.reactionary_candidate_1932_ideology == "Centrist" && Q.secondary_reactionary_candidate_1932_ideology == "Liberal" || Q.reactionary_candidate_1932_ideology == "Centrist" && Q.secondary_reactionary_candidate_1932_ideology == "Centrist" || Q.reactionary_candidate_1932_ideology == "Liberal" && Q.secondary_reactionary_candidate_1932_ideology == "Liberal") && Q.spd_abstain_1932) {
-        Q.reactionary_candidate_1_votes += Q.reactionary_votes*0.5;
-        Q.reactionary_candidate_2_votes += Q.reactionary_votes*0.5;
-    }
+    // Previously only handled two liberal/centrist candidates; one is enough. With none, these voters stay home.
+    if (Q.spd_abstain_1932) pres_spd_abstain_split(Q);
     if (Q.spd_choice == Q.reactionary_candidate_1932 && Q.reactionary_candidate_1932 && !Q.spd_abstain_1932) {
         Q.reactionary_candidate_1_votes += Q.reactionary_votes;
     } else if (Q.spd_choice == Q.secondary_reactionary_candidate_1932 && Q.secondary_reactionary_candidate_1932 && !Q.spd_abstain_1932) {
