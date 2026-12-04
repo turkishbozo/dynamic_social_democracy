@@ -539,12 +539,22 @@ if (Q.dnef_formed) {
     // Handle demographic changes for all parties
     for (var party of Q.parties) {
         for (var c of Q.classes) {
-            Q[c + "_change_" + party + '_display'] = Q[c + '_' + party + '_display'] - Q['old_' + c + '_' + party + '_display'];
+            var old_demo = Q['old_' + c + '_' + party + '_display'];
+            // The FKP's first election (it uses the KVP slot): compare with the DVP plus the party it merged with.
+            var no_old = (old_demo === undefined || old_demo === null || isNaN(old_demo));
+            if (party == 'kvp' && Q.dnvp_dvp_formed && (no_old || (Q.fkp_from_kvp && !Q.fkp_demo_baseline_done))) {
+                var partner_old = (Q.fkp_from_kvp && !no_old) ? old_demo : Q['old_' + c + '_dnvp_display'];
+                old_demo = (Q['old_' + c + '_dvp_display'] || 0) + (partner_old || 0);
+            }
+            // A party with nothing to compare against (new since the last election) shows no change.
+            if (old_demo === undefined || old_demo === null || isNaN(old_demo)) old_demo = Q[c + '_' + party + '_display'];
+            Q[c + "_change_" + party + '_display'] = Q[c + '_' + party + '_display'] - old_demo;
             var sign3 = Q[c + "_change_" + party + '_display'] > 0 ? '+' : '';
             Q['demo_change_' + c + '_' + party + '_display'] = sign3 + parseFloat(Q[c + "_change_" + party + '_display']).toFixed(0);
             Q['old_' + c + '_' + party + '_display'] = Q[c + '_' + party + '_display'];
         }
     }
+    if (Q.dnvp_dvp_formed) Q.fkp_demo_baseline_done = 1;
     
     // Store current votes as previous for the next iteration
     for (var party of Q.parties) {
