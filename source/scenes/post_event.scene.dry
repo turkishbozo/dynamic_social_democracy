@@ -3621,6 +3621,8 @@ if (Q.bourgeois_negotiations_1930_timer == 4 && (Q.dvp_leader != "Scholz" && Q.d
 
 if (Q.bourgeois_negotiations_1930_timer == 3 && Q.bourgeois_negotiations_election_soon && !Q.lvp_formed && !Q.dstp_formed) {
     Q.bourgeois_parliament_trigger_event = 1;
+    // The DDP joins on the same terms as in the normal route: under Scholz or Dingeldey only a Right DDP that is cool towards us does.
+    Q.bourgeois_parliament_event_ddp = ((Q.dvp_leader != "Scholz" && Q.dvp_leader != "Dingeldey") || (Q.ddp_ideology == "Right" && Q.ddp_relation < 45)) ? 1 : 0;
 }
 
 if (Q.bourgeois_negotiations_elections_1930_timer == 1 && Q.bourgeois_negotiations_1930_done && Q.dstp_formed && !Q.liberal_parliament) {
@@ -3630,14 +3632,16 @@ if (Q.bourgeois_negotiations_elections_1930_timer == 1 && Q.bourgeois_negotiatio
 if (Q.bourgeois_negotiations_elections_1930_timer == 1 && Q.bourgeois_negotiations_1930_done && !Q.dstp_formed && Q.combined_cooperation >= 12 && (Q.dvp_leader == "Scholz" || Q.dvp_leader == "Dingeldey") && !Q.liberal_parliament && !Q.lvp_formed) {
     Q.bourgeois_merger_trigger_scholz = 1;
     Q.bourgeois_parliament = 1;
-    Q.bourgeois_parliament_ddp = 1;
     Q.bourgeois_parliament_kvp = 1;
     Q.bourgeois_list = 1;
-    Q.bourgeois_list_ddp = 1;
     Q.bourgeois_list_kvp = 1;
-    Q.ddp_relation -= 5; 
-    Q.ddp_right += 3;
-    Q.ddp_cohesion -= 3;
+    if (Q.ddp_ideology == "Right" && Q.ddp_relation < 45) {
+        Q.bourgeois_parliament_ddp = 1;
+        Q.bourgeois_list_ddp = 1;
+        Q.ddp_relation -= 5;
+        Q.ddp_right += 3;
+        Q.ddp_cohesion -= 3;
+    }
     Q.dvp_relation -= 5;
     Q.dvp_right += 5;
     Q.lvp_relation -= 3;
