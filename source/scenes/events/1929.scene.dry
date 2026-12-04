@@ -1,6 +1,7 @@
 title: 1929
 subtitle: A new year
 on-arrival: {!
+Q.new_year_done = Q.year; // lets events wait for the New Year event in January
 // see post_event.scene.dry for changes.
 Q.economic_growth -= 4;
 

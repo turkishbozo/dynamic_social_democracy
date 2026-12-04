@@ -1,7 +1,8 @@
 title: Emergency <span style="color: #700000;">**KPD**</span> Congress
 subtitle: <span style="color: #940000;">Moscow</span> has run out of patience with the <span style="color: #700000;">**KPD**</span> leadership...
-view-if: kpd_leader == "Conciliators" and kpd_votes <= 8 and kpd_front_ever and (spd_in_government or spd_prussia) and not in_popular_front and not in_left_front and not in_popular_front_prussia and not in_left_front_prussia and not rubicon and pro_republic > 70 and not (president == "Hitler" or president == "Göring" or president == "Goring" or president == "Frick" or president == "Strasser") and (president != "Hindenburg" or time >= 62)
-frequency: 1000
+view-if: kpd_congress_time and time >= kpd_congress_time and kpd_leader == "Conciliators" and not in_popular_front and not in_left_front and not in_popular_front_prussia and not in_left_front_prussia and not rubicon and not (president == "Hitler" or president == "Göring" or president == "Goring" or president == "Frick" or president == "Strasser") and (month != 1 or new_year_done == year or year >= 1935)
+priority: 2
+frequency: always
 max-visits: 1
 tags: event
 face-image: img/portraits/ThälmannErnst.jpg

@@ -6,6 +6,7 @@ priority: 2
 view-if: year >= 1934 and month >= 1
 max-visits: 1
 on-arrival: {!
+Q.new_year_done = Q.year; // lets events wait for the New Year event in January
 !}
 
 = 1934
