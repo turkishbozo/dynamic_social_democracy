@@ -3620,9 +3620,9 @@ if (Q.bourgeois_negotiations_1930_timer == 4 && (Q.dvp_leader != "Scholz" && Q.d
 }
 
 if (Q.bourgeois_negotiations_1930_timer == 3 && Q.bourgeois_negotiations_election_soon && !Q.lvp_formed && !Q.dstp_formed) {
-    // The DDP joins on the same terms as in the normal route: under Scholz or Dingeldey only a Right DDP that is cool towards us does.
+    // With elections close, under Scholz or Dingeldey the DDP joins if it is Right (relation below 50) or Moderate (relation below 35).
     // Otherwise the group forms without it, through the normal route's no-DDP outcome (handled below this month).
-    if ((Q.dvp_leader != "Scholz" && Q.dvp_leader != "Dingeldey") || (Q.ddp_ideology == "Right" && Q.ddp_relation < 45)) {
+    if ((Q.dvp_leader != "Scholz" && Q.dvp_leader != "Dingeldey") || (Q.ddp_ideology == "Right" && Q.ddp_relation < 50) || (Q.ddp_ideology == "Moderate" && Q.ddp_relation < 35)) {
         Q.bourgeois_parliament_trigger_event = 1;
     } else {
         Q.bourgeois_parliament_trigger_1 = 1;
@@ -3639,7 +3639,7 @@ if (Q.bourgeois_negotiations_elections_1930_timer == 1 && Q.bourgeois_negotiatio
     Q.bourgeois_parliament_kvp = 1;
     Q.bourgeois_list = 1;
     Q.bourgeois_list_kvp = 1;
-    if (Q.ddp_ideology == "Right" && Q.ddp_relation < 45) {
+    if ((Q.ddp_ideology == "Right" && Q.ddp_relation < 50) || (Q.ddp_ideology == "Moderate" && Q.ddp_relation < 35)) {
         Q.bourgeois_parliament_ddp = 1;
         Q.bourgeois_list_ddp = 1;
         Q.ddp_relation -= 5;
