@@ -1,16 +1,15 @@
-title: Emergency <span style="color: #700000;">**KPD**</span> Congress
-subtitle: <span style="color: #940000;">Moscow</span> has run out of patience with the <span style="color: #700000;">**KPD**</span> leadership...
+title: Emergency KPD Congress
+subtitle: Moscow has run out of patience with the KPD leadership...
 view-if: kpd_congress_time and time >= kpd_congress_time and kpd_leader == "Conciliators" and not in_popular_front and not in_left_front and not in_popular_front_prussia and not in_left_front_prussia and not rubicon and not (president == "Hitler" or president == "Göring" or president == "Goring" or president == "Frick" or president == "Strasser") and (month != 1 or new_year_done == year or year >= 1935)
 priority: 2
 frequency: always
 max-visits: 1
 tags: event
-face-image: img/portraits/ThälmannErnst.jpg
 new-page: true
 
-= Emergency <span style="color: #700000;">**KPD**</span> Congress
+= Emergency KPD Congress
 
-With the <span style="color: #700000;">**KPD**</span>'s electoral fortunes in decline and the party shut out of government, <span style="color: #940000;">Moscow</span> has grown increasingly impatient with the <span style="color: #700000;">**KPD**</span> leadership and its conciliatory attitude towards the <span style="color: #c00000;">**SPD**</span>. The <span style="color: #D50000;">Comintern</span> has summoned the party to an emergency congress.
+With the KPD's electoral fortunes in decline and the party shut out of government, Moscow has grown increasingly impatient with the KPD leadership and its conciliatory attitude towards the SPD. The Comintern has summoned the party to an emergency congress.
 
 - @removed: The congress convenes.
 
@@ -29,14 +28,35 @@ Q.afa_dissolved = Q.afa_seen ? 1 : 0;
 Q.afa_seen = 0;
 if (Q.kpd_relation > 25) Q.kpd_relation = 25;
 if (Q.communist_coalition > 2) Q.communist_coalition = 2;
-// The KPD bleeds members: most go to us, the rest to the splinters. The unemployed mostly stay.
-const splinter = (Q.parties || []).includes('sapd') ? 'sapd' : 'other';
+// The expelled Conciliators found a party of their own in the SAPD's place: the UKPD, or, if the SAPD exists, the SED (KPD Conciliators + SAPD).
+const had_sapd = Q.sapd_formed && (Q.parties || []).includes('sapd');
+if (!had_sapd) {
+    Q.sapd_formed = 1;
+    if (!(Q.parties || []).includes('sapd')) Q.parties.push('sapd');
+    if (!(Q.parties_graph || []).includes('sapd')) Q.parties_graph.push('sapd');
+    for (const c of (Q.classes || [])) { Q[c + '_sapd'] = 0; Q['old_' + c + '_sapd_display'] = 0; }
+    Q.sapd_r = 0; Q.old_sapd_r = 0; Q.sapd_r_prussia = 0; Q.old_sapd_r_prussia = 0;
+    for (const record of (Q.election_records || [])) record['sapd'] = 0;
+    for (const record of (Q.party_support_records || [])) record['sapd'] = 0;
+    Q.sapd_name = "UKPD"; Q.sapd_fullname = "Independent Communist Party of Germany"; Q.sapd_fullname_de = "Unabhängige Kommunistische Partei Deutschlands"; Q.sapd_color = "#C43988";
+} else {
+    Q.sapd_name = "SED"; Q.sapd_fullname = "Socialist Unity Party of Germany"; Q.sapd_fullname_de = "Sozialistische Einheitspartei Deutschlands"; Q.sapd_color = "#9B2233";
+}
+Q.purge_new_party = Q.sapd_name;
+// A third of the KPD's deputies go with them, in the Reichstag and the Prussian Landtag.
+const kpd_seats_moved = (Q.kpd_r || 0) / 3, kpd_seats_moved_prussia = (Q.kpd_r_prussia || 0) / 3;
+Q.kpd_r = (Q.kpd_r || 0) - kpd_seats_moved; Q.sapd_r = (Q.sapd_r || 0) + kpd_seats_moved;
+Q.kpd_r_prussia = (Q.kpd_r_prussia || 0) - kpd_seats_moved_prussia; Q.sapd_r_prussia = (Q.sapd_r_prussia || 0) + kpd_seats_moved_prussia;
+for (const k of ['kpd_r', 'sapd_r', 'kpd_r_prussia', 'sapd_r_prussia']) Q[k] = parseFloat(Q[k].toFixed(1));
+// The KPD bleeds members: half go to us, half to the new party. The unemployed mostly stay.
+const splinter = 'sapd';
 for (const c of (Q.classes || [])) {
     const kpd = Q[c + '_kpd'] || 0;
     if (kpd <= 0) continue;
-    let rate = 0.5, to_spd = 0.75;
-    if (c == 'workers') { rate = 0.4; to_spd = 0.75; }
-    if (c == 'unemployed') { rate = 0.15; to_spd = 0.5; }
+    let rate = 0.5;
+    const to_spd = 0.5;
+    if (c == 'workers') rate = 0.4;
+    if (c == 'unemployed') rate = 0.15;
     const loss = kpd * rate;
     Q[c + '_kpd'] = kpd - loss;
     Q[c + '_spd'] = (Q[c + '_spd'] || 0) + loss * to_spd;
@@ -54,8 +74,18 @@ Q.left_strength = (Q.left_strength || 0) + 10;
 !}
 face-image: img/portraits/ThälmannErnst.jpg
 
-The <span style="color: #D50000;">Comintern</span> has intervened and expelled the Conciliators from the <span style="color: #700000;">**KPD**</span> at the emergency congress, accusing them of opportunism, right deviationism and of bailing out the bourgeoisie and the "social fascists". <span style="color: #700000;">**Ernst Thälmann**</span>, reduced to a mere figurehead under the Conciliators, has been reinstated at the head of the party, and the <span style="color: #700000;">**KPD**</span> is to return to the hardline Third Period stance, with the <span style="color: #c00000;">**SPD**</span> once again its main enemy.
+The Comintern has intervened and expelled the Conciliators from the KPD at the emergency congress, accusing them of opportunism, right deviationism and of bailing out the bourgeoisie and the "social fascists". Ernst Thälmann, reduced to a mere figurehead under the Conciliators, has been reinstated at the head of the party, and the KPD is to return to the hardline Third Period stance, with the SPD once again its main enemy.
 
-The purge has crippled the party. With the Republic seemingly here to stay, the <span style="color: #700000;">**KPD**</span> has lost all coherence. Members are leaving the <span style="color: #700000;">**KPD**</span> and the <span style="color: #700000;">**Red Front Fighters' League**</span> in droves, joining the left wing of our party or various minor splinter groups[? if sapd_formed:, above all the <span style="color: #9B2233;">**SAPD**</span>?]. Cooperation with the <span style="color: #c00000;">**SPD**</span> had proven popular with the grassroots, and only the more radical <span style="color: #700000;">**Communists**</span> have stayed behind.
+The purge has crippled the party. With the Republic seemingly here to stay, the KPD has lost much of its coherence. Members are defecting in droves to alternative leftist parties including the SPD.[? if afa_dissolved:&nbsp;In addition, as a cross-party front with the "social fascists", Antifaschistische Aktion has no place in the new line, and the party leadership has dissolved it.?]
 
-[? if afa_dissolved: As a cross-party front with the "social fascists", <span style="color: #700000;">Antifaschistische</span> <span style="color: #c00000;">Aktion</span> has no place in the new line, and the party leadership has dissolved it. ?]
+- @split: The KPD Splits!
+
+@split
+title: The KPD Splits!
+face-image: img/einheit.jpg
+
+[? if purge_new_party == "SED": The former leadership of the KPD has united with the SAPD and together they have formed the Socialist Unity Party of Germany (SED). As the name suggests the new party’s line is the establishment of a united socialist front with the SPD in order to achieve socialism. While Thälmann retains the KPD machinery and significant resources, the SED is attracting growing support as cooperation with the SPD had been quite popular amongst the grassroots and the sudden 180-degree turn of KPD policy at the instigation of Moscow has alienated them. Only the more radical communists are expected to stick with the KPD. ?]
+
+[? if purge_new_party == "UKPD": The former leadership of the KPD has established a new party independent of Moscow, the Independent Communist Party of Germany (UKPD). Led by Arthur Ewert and Heinrich Brandler, the party claims to be the continuation of the KPD independent from the Comintern direction. Their line is a continuation of the policy they endorsed while leading the KPD, the achievement of socialism via cooperation with the left wing of the SPD. While Thälmann retains the party machinery and significant resources, the UKPD is attracting growing support as cooperation with the SPD had been quite popular amongst the grassroots and the sudden 180-degree turn of KPD policy at the instigation of Moscow has alienated them. Only the more radical communists are expected to stick with the KPD. ?]
+
+- @root: Continue

@@ -3291,6 +3291,7 @@ Q.fkp_merger_ok = fkp_blocked ? 0 : 1;
 
 // Severing as Minister-President of Prussia (only through Braun's presidential campaign).
 if (!Q.spd_prussia_leader) Q.spd_prussia_leader = "Braun";
+if (!Q.sapd_name) { Q.sapd_name = "SAPD"; Q.sapd_fullname = "Socialist Workers' Party of Germany"; Q.sapd_fullname_de = "Sozialistische Arbeiterpartei Deutschlands"; Q.sapd_color = "#9B2233"; }
 // While Severing leads Prussia, the SPD's Reich Interior Minister is Albert Grzesinski.
 Q.spd_interior_minister = (Q.prussia_leader == "Severing") ? "Grzesinski" : "Severing";
 if (Q.prussia_leader == "Severing" && Q.interior_minister == "Severing") Q.interior_minister = "Grzesinski";
@@ -4530,7 +4531,7 @@ if (Q.spd_in_government_time >= 6) {
     if (Q.rearmament_exposed >= 1) {
         Q.hindenburg_angry += 3;
     }
-    if (Q.sapd_formed) {
+    if (Q.sapd_formed && Q.sapd_name != "UKPD") {
         Q.hindenburg_angry -= 2;
     } else if (Q.left_split) {
         Q.hindenburg_angry -= 1;
@@ -5479,7 +5480,7 @@ if (Q.dnef_formed) {
     Q.schleicher_left_coalition_prussia = parseFloat((Q.dnef_r_prussia + Q.spd_r_prussia + Q.lvp_r_prussia + Q.ddp_r_prussia + Q.z_r_prussia).toFixed(1));
 }
 
-if (Q.kpd_relation >= 30 && Q.sapd_formed == 1 && Q.weimar_coalition_prussia < 50) {
+if ((Q.kpd_relation >= 30 || Q.conciliators_purged) && Q.sapd_formed == 1 && Q.weimar_coalition_prussia < 50) {
     Q.weimar_coalition_prussia += Q.sapd_r_prussia;
     Q.sapd_weimar_prussia = 1;
 } else {

@@ -248,7 +248,7 @@ Q.wp_r_thuringia = Q.other_r_thuringia*wp_share;
 
 Q.true_other_thuringia_elections_vote = Q.other_thuringia_elections_vote*other_share;
 
-if (Q.kpd_leader == "Thälmann") {
+if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged)) {
     Q.kpo_thuringia_elections_vote = Q.kpd_thuringia_elections_vote*0.12;
     Q.kpd_thuringia_elections_vote -= Q.kpo_thuringia_elections_vote;
     if (Q.wittorf_exposed) {
@@ -259,7 +259,7 @@ if (Q.kpd_leader == "Thälmann") {
 }
 
 if (Q.sapd_formed) {
-    if (Q.kpd_leader == "Thälmann") {
+    if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged)) {
         let kpo_socialism = (Q.socialism - 10) * 2;
 
         if (kpo_socialism > 100) {
@@ -303,7 +303,7 @@ if (Q.sapd_formed) {
         }
     }
 } else {
-     if (Q.kpd_leader == "Thälmann" && Q.kpo_r_saxony && Q.kpo_r_thuringia) {
+     if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony && Q.kpo_r_thuringia) {
         let kpo_share = ((Q.pro_republic / 100) + (Q.kpd_relation / 100)) / 100;
         Q.kpo_thuringia_elections_vote += kpo_share * Q.kpd_thuringia_elections_vote;
         Q.kpd_thuringia_elections_vote -= kpo_share * Q.kpd_thuringia_elections_vote;
@@ -464,9 +464,9 @@ if (Q.kpo_r_thuringia) {
 
 if (Q.sapd_formed && Q.sapd_r_thuringia) {
     data.push({
-        "id": "sapd",
-        "legend": "SAPD",
-        "name": "SAPD",
+        "id": (Q.sapd_name == "UKPD" ? "kpo" : "sapd"),
+        "legend": (Q.sapd_name || "SAPD"),
+        "name": (Q.sapd_name || "SAPD"),
         "seats": Math.round(Q.sapd_r_thuringia * 0.53),
     });
 }
@@ -599,13 +599,13 @@ go-to: thuringia_coalition_menu
 {!<tr><td>Party</td><td>Vote share</td><td>Landtag Seats</td></tr>!}
 {!<tr><td><div class="box" style='background-color:#E3000F; outline: 2px; outline-style: solid;'> </div> !} **SPD:** {!</td><td>!} **[+ spd_thuringia_elections_vote +]%** {!</td><td>!} [+ spd_r_thuringia +]% {!</td></tr>!}
 
-[? if sapd_formed : {!<tr><td><div class="box" style='background-color:#9B2233'> </div> !}SAPD: {!</td><td>!} [+ sapd_thuringia_elections_vote +]% {!</td><td>!} [+ sapd_r_thuringia +]% {!</td></tr>!} ?]
+[? if sapd_formed : {!<tr><td><div class="box" style='background-color:!}[+ sapd_color +]{!'> </div> !}[+ sapd_name +]: {!</td><td>!} [+ sapd_thuringia_elections_vote +]% {!</td><td>!} [+ sapd_r_thuringia +]% {!</td></tr>!} ?]
 
 [? if srpd_formed : {!<tr><td><div class="box" style='background-color:#F4A460'> </div> !}SRPD: {!</td><td>!} [+ srpd_thuringia_elections_vote +]% {!</td><td>!} [+ srpd_r_thuringia +]% {!</td></tr>!} ?]
 
 {!<tr><td><div class="box" style='background-color:#700000'> </div> !}KPD: {!</td><td>!} [+ kpd_thuringia_elections_vote +]% {!</td><td>!} [+ kpd_r_thuringia +]%  {!</td></tr>!}
 
-[? if kpd_leader == "Thälmann": {!<tr><td><div class="box" style='background-color:#C43988'> </div> !}KPO: {!</td><td>!} [+ kpo_thuringia_elections_vote +]% {!</td><td>!} [+ kpo_r_thuringia +]%  {!</td></tr>!} ?]
+[? if (kpd_leader == "Thälmann" and not conciliators_purged): {!<tr><td><div class="box" style='background-color:#C43988'> </div> !}KPO: {!</td><td>!} [+ kpo_thuringia_elections_vote +]% {!</td><td>!} [+ kpo_r_thuringia +]%  {!</td></tr>!} ?]
 
 [? if not lvp_formed: {!<tr><td><div class="box" style='background-color:#D3C24D'> </div> !} [+ ddp_name +]: {!</td><td>!} [+ ddp_thuringia_elections_vote +]% {!</td><td>!} [+ ddp_r_thuringia +]%  {!</td></tr>!} ?]
 
@@ -640,7 +640,7 @@ go-to: thuringia_coalition_menu
 <hr id="read-marker">
 Thuringia is currently governed by a broad center-right coalition, which holds exactly half of the Landtag's seats. This coalition includes all parties to the right of us, along with the special interest parties, the <span style="color: #b8996f;">**WP**</span> and <span style="color: #7FCEB1;">**CNBLP**</span>, both of which have a significant presence in state politics.
 <hr id="read-marker">
-United Left Coalition (<span style="color: #c00000;">**SPD**</span>[? if kpd_leader == "Thälmann":+ <span style="color: #C43988;">**KPO**</span>?] + <span style="color: #700000;">**KPD**</span>[? if sapd_formed:&nbsp;+ <span style="color: #9B2233;">**SAPD**</span>?]): [+ left_coalition_thuringia +]% 
+United Left Coalition (<span style="color: #c00000;">**SPD**</span>[? if (kpd_leader == "Thälmann" and not conciliators_purged):+ <span style="color: #C43988;">**KPO**</span>?] + <span style="color: #700000;">**KPD**</span>[? if sapd_formed:&nbsp;+ <span style="color: [+ sapd_color +];">**[+ sapd_name +]**</span>?]): [+ left_coalition_thuringia +]% 
 
 Grand Coalition (<span style="color: #c00000;">**SPD**</span> + [? if srpd_formed: <span style="color: #F4A460;">**SRPD**</span> + ?] [? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?][? if z_r_thuringia:&nbsp;+&nbsp;<span style="color: #000000;">**[+ z_party_name +]**</span> ?][? if not lvp_formed and dvp_exist:&nbsp;+&nbsp;<span style="color: #C0A054;">**DVP**</span>?][? if fkp_groko_thuringia:&nbsp;+&nbsp;<span style="color: #00C0FF;">**FKP**</span>?]): [+ spd_coalition_thuringia +]% 
 

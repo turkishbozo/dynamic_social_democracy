@@ -404,7 +404,7 @@ if (Q.srpd_r_prussia) {
     Q.socialist_front_prussia = parseFloat((Q.socialist_front_prussia + Q.srpd_r_prussia).toFixed(1));
 }
 
-if (Q.kpd_relation >= 30 && Q.sapd_formed == 1 && Q.weimar_coalition_prussia < 50) {
+if ((Q.kpd_relation >= 30 || Q.conciliators_purged) && Q.sapd_formed == 1 && Q.weimar_coalition_prussia < 50) {
     Q.weimar_coalition_prussia += Q.sapd_r_prussia;
     Q.sapd_weimar_prussia = 1;
 } else {

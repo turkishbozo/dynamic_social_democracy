@@ -408,6 +408,7 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || (Q.srpd_in_gover
 if (!Q.nsdap_name) Q.nsdap_name = "NSDAP";
 if (!Q.dsu_name) Q.dsu_name = "DSU";
 if (!Q.nvf_name) Q.nvf_name = "NVF";
+if (!Q.sapd_name) { Q.sapd_name = "SAPD"; Q.sapd_fullname = "Socialist Workers' Party of Germany"; Q.sapd_fullname_de = "Sozialistische Arbeiterpartei Deutschlands"; Q.sapd_color = "#9B2233"; }
 if (!Q.spd_prussia_leader) Q.spd_prussia_leader = (Q.prussia_leader == "Severing") ? "Severing" : "Braun";
 // dvp party conflict post 2nd bruning, pt 1
 if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time !== Q.last_time_updated) {
@@ -1714,6 +1715,7 @@ if (Q.total_bruning_time > 0 && (Q.in_center_right_coalition || Q.in_right_coali
 if (!Q.nsdap_name) Q.nsdap_name = "NSDAP";
 if (!Q.dsu_name) Q.dsu_name = "DSU";
 if (!Q.nvf_name) Q.nvf_name = "NVF";
+if (!Q.sapd_name) { Q.sapd_name = "SAPD"; Q.sapd_fullname = "Socialist Workers' Party of Germany"; Q.sapd_fullname_de = "Sozialistische Arbeiterpartei Deutschlands"; Q.sapd_color = "#9B2233"; }
 if (!Q.spd_prussia_leader) Q.spd_prussia_leader = (Q.prussia_leader == "Severing") ? "Severing" : "Braun";
 // dvp party conflict post 2nd bruning, pt 1
 if (((Q.year == 1931 && Q.month >= 6 && Q.dvp_defect) || Q.year >= 1932) && Q.dvp_leader == "Dingeldey" && Q.dvp_exist && !Q.lvp_formed && Q.time !== Q.last_time_updated) {

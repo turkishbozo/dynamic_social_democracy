@@ -72,9 +72,9 @@ data = [{
 
 if (Q.sapd_formed && Q.sapd_r_alt) {
     data.push({
-        "id": "sapd",
-        "legend": "SAPD",
-        "name": "SAPD",
+        "id": (Q.sapd_name == "UKPD" ? "kpo" : "sapd"),
+        "legend": (Q.sapd_name || "SAPD"),
+        "name": (Q.sapd_name || "SAPD"),
         "seats": Math.round(Q.sapd_r_alt * 2),
     });
 }
@@ -265,7 +265,7 @@ go-to: negotiation_menu_med if spd_med; negotiation_menu_win if spd_win
 
 [? if dnef_formed and spd_r_alt: {!<tr><td><div class="box" style='background-color:#E3000F;'> </div></td><td>!} SPD: {!</td><td>!} [+ spd_r_alt +]% {!</td></tr>!} ?]
 
-[? if sapd_formed and sapd_r_alt: {!<tr><td><div class="box" style='background-color:#9B0000'> </div></td><td>!} SAPD: {!</td><td>!} [+ sapd_r_alt +]% {!</td></tr>!} ?]
+[? if sapd_formed and sapd_r_alt: {!<tr><td><div class="box" style='background-color:#9B0000'> </div></td><td>!} [+ sapd_name +]: {!</td><td>!} [+ sapd_r_alt +]% {!</td></tr>!} ?]
 
 [? if srpd_formed : {!<tr><td><div class="box" style='background-color:#F4A460'> </div></td><td>!} SRPD: {!</td><td>!} [+ srpd_r +]% {!</td></tr>!} ?]
 
@@ -512,7 +512,7 @@ achievement: getrennt_marschieren_vereint_schlagen
 
 With our leverage, we have negotiated the reconvening of the Reichstag, with Schleicher promising not to obstruct the chamber's right to assemble as it sees fit. Furthermore, we secured an agreement that his government will not infringe upon the people's right to organize peacefully or on the freedom of the press, with all emergency restrictions lifted.
 
-The most controversial concession was the lifting of the ban on the <span style="color: #700000;">**KPD**</span>[? if sapd_formed: and <span style="color: #9B2233;">**SAPD**</span>?], a major retreat and an open sign of Schleicher's defeat. Although expectedly, the <span style="color: #700000;">**RFB**</span> remains banned.
+The most controversial concession was the lifting of the ban on the <span style="color: #700000;">**KPD**</span>[? if sapd_formed: and <span style="color: [+ sapd_color +];">**[+ sapd_name +]**</span>?], a major retreat and an open sign of Schleicher's defeat. Although expectedly, the <span style="color: #700000;">**RFB**</span> remains banned.
 
 President Hindenburg, along with the <span style="color: #C0A054;">industrialists</span> and <span style="color: #3E88B3;">nationalists</span>, have now completely lost confidence in the chancellor. A vote of no confidence and new elections are expected. We can harness the significant public enthusiasm shown in defiance of dictatorship and need not fear further democratic backsliding—so long as Schleicher keeps his word.
 

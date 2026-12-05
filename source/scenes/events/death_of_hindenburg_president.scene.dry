@@ -175,6 +175,7 @@ Kurt Schumacher is an ambitious rising star in the party, and would be all too w
 - @gessler_r1: Support [+ lib_candidate_1934_disp +] of the [? if not lvp_formed: <span style="color: #D3C24D;">**[+ ddp_name +]**</span>?][? if lvp_formed: <span style="color: #FFCC00;">**LVP**</span>?].
 - @thalmann_r1: Support Ernst Thälmann of the <span style="color: #700000;">**KPD**</span>.
 - @munzenberg_r1: Support Willi Münzenberg of the <span style="color: #700000;">**KPD**</span>.
+- @munzenberg_new_party_r1: Support Willi Münzenberg of the <span style="color: [+ sapd_color +];">**[+ sapd_name +]**</span>.
 - @braun_r1: Support Otto Braun.
 - @schumacher_r1: Support Kurt Schumacher.
 - @juchacz_r1: Support Marie Juchacz.
@@ -236,6 +237,16 @@ go-to: r1_menu
 
 We have endorsed Willi Münzenberg of the <span style="color: #700000;">**KPD**</span>.
 
+
+@munzenberg_new_party_r1
+subtitle: Supporting Münzenberg is unpopular among the reformists, but less so than Thälmann would've been.
+view-if: conciliators_purged and sapd_formed
+choose-if: left_strength >= 40
+unavailable-subtitle: The reformist faction is able to dissuade the party from supporting this arrangement.
+on-arrival: spd_candidate = "Münzenberg"; reformist_dissent += 5; ddp_relation -= 4; dvp_relation -= 8; lvp_relation -= 8; z_relation -= 6; is_unity_candidate = 0
+go-to: r1_menu
+
+We have endorsed Willi Münzenberg of the <span style="color: [+ sapd_color +];">**[+ sapd_name +]**</span>.
 
 @braun_r1
 subtitle: -2 resources.
@@ -562,6 +573,11 @@ if (typeof Q.last_round_candidates === 'undefined') {
     Q.last_round_candidates = [];
 }
 
+// After the Conciliators' purge, the UKPD/SED backs the SPD's own candidate or a cultural figure we nominated, and otherwise runs Münzenberg.
+if (Q.conciliators_purged && Q.sapd_formed && (Q.parties || []).includes('sapd')) {
+    Q.sapd_candidate = ["Braun", "Schumacher", "Juchacz", "Einstein", "Mann", "Ossietzky", "Münzenberg"].includes(Q.spd_candidate) ? Q.spd_candidate : "Münzenberg";
+    candidate_descs.Munzenberg = "Willi Münzenberg of the <span style='color: " + Q.sapd_color + "; font-weight: bold;'>" + Q.sapd_name + "</span>";
+}
 var candidate_votes = {};
 var current_round_candidates = [];
 
@@ -721,7 +737,7 @@ Election results:
 [? if reactionary_running and cvp_formed : <span style="color: #000000;">**[+ reactionary_candidate_1934 +]**</span> - [+ Reactionary_votes_disp +]% ?]
 
 [? if Thalmann_running : <span style="color: #700000;">**Thälmann**</span> - [+ Thalmann_votes_disp +]% ?]
-[? if Munzenberg_running : <span style="color: #9B0000;">**Münzenberg**</span> - [+ Munzenberg_votes_disp +]% ?]
+[? if Munzenberg_running and not conciliators_purged : <span style="color: #9B0000;">**Münzenberg**</span> - [+ Munzenberg_votes_disp +]% ?][? if Munzenberg_running and conciliators_purged : <span style="color: [+ sapd_color +];">**Münzenberg**</span> - [+ Munzenberg_votes_disp +]% ?]
 
 [? if center_running : <span style="color: #000000;">**[+ center_candidate_1934 +]**</span> - [+ Center_votes_disp +]% ?]
 
