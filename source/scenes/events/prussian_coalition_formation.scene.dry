@@ -179,7 +179,7 @@ on-arrival: prussia_leader = "Braun"; spd_prussia_leader = "Braun"; spd_interior
 Carl Severing steps aside, and Otto Braun returns to the Minister-President's office he held for most of the Republic's existence.
 
 @severing_continues
-title: Carl Severing, who has led Prussia since Braun's presidential campaign.
+title: Carl Severing
 view-if: prussia_leader == "Severing"
 
 Carl Severing is selected to be the Minister-President of Prussia once more.

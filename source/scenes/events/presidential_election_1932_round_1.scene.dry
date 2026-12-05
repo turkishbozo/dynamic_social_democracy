@@ -1128,8 +1128,6 @@ if (((Q.z_relation >= 60 + z2_off && Q.spd_president_votes >= Q.hindenburg_votes
 } else {
     Q.z_support_spd = 2;
 }
-// Braun handing Prussia to Severing costs the same as Severing already holding it.
-Q.z_severing_ok = (Q.prussia_leader == "Braun" && (Q.z_relation >= 65 + z2_extra || (z2_left && Q.z_relation > 55 + z2_extra))) ? 1 : 0;
 !}
 go-to: z_failed if z_support_spd = 0; z_success if z_support_spd = 1; z_partial if z_support_spd = 2
 max-visits: 1
@@ -1147,10 +1145,9 @@ on-departure: hitler_support_hindenburg = 1 if spd_president_votes + z_votes > n
 
 @z_partial
 
-The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is not satisfied with our arguments, but they are open to being convinced[? if hitler_support_hindenburg: , especially given the <span style="color: #7A3C00;">Nazis</span>' support for Hindenburg?]. [? if prussia_leader == "Braun": They are willing to run a joint campaign if we concede the Prussian Minister-President position to them, as they are opposed to Braun holding both the President and Minister-President positions. ?][? if prussia_leader != "Braun": They are willing to run a joint campaign if we front the resources[? if prussia_leader == "Severing":, or if we concede the Prussian Minister-President position to them?]. ?][? if prussia_leader == "Braun": If they trust us enough, Braun handing Prussia to Carl Severing might satisfy them as well. ?]
+The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is not satisfied with our arguments, but they are open to being convinced[? if hitler_support_hindenburg: , especially given the <span style="color: #7A3C00;">Nazis</span>' support for Hindenburg?]. [? if prussia_leader == "Braun": They are willing to run a joint campaign if we concede the Prussian Minister-President position to them, as they are opposed to Braun holding both the President and Minister-President positions. ?][? if prussia_leader != "Braun": They are willing to run a joint campaign if we front the resources[? if prussia_leader == "Severing":, or if we concede the Prussian Minister-President position to them?]. ?]
 
 - @give_up_prussia: Give up on leadership of Prussia.
-- @appoint_severing
 - @pay_z: Give them the resources they need.
 - @round2_menu: Forget about the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?].
 
@@ -1163,18 +1160,6 @@ go-to: round2_menu
 Ironic, considering that seven years ago, we brokered a deal for Wilhelm Marx to resign in favor of Braun in exchange for our support for him in the presidential elections. Anyhow, the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is now convinced to support Braun over Hindenburg.
 
 The Minister-President position is transferred to the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]'s [+ prussia_leader +]. Hopefully, their support will outweigh the loss of popularity and internal dissent caused by the resignation of [? if spd_prussia_leader == "Severing": Carl Severing?][? if spd_prussia_leader != "Severing": our most well-known figure?].
-
-@appoint_severing
-title: Braun steps down, and Carl Severing becomes Minister-President of Prussia.
-subtitle: Prussia stays in Social Democratic hands.
-view-if: prussia_leader == "Braun"
-choose-if: z_severing_ok
-unavailable-subtitle: The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] does not trust us enough to accept anything less than the Minister-President position itself.
-on-arrival: z_support_spd = 1; prussia_leader = "Severing"; spd_prussia_leader = "Severing"; spd_interior_minister = "Grzesinski"; interior_minister = "Grzesinski" if interior_minister == "Severing"; center_dissent += 3; reformist_dissent += 3; hindenburg_angry_bruning += 30 if bruning_time
-on-departure: hitler_support_hindenburg = 1 if spd_president_votes + z_votes > nsdap_presidential_votes and lvp_support_spd != 1; hitler_support_hindenburg = 1 if spd_president_votes + lvp_votes + z_votes > nsdap_presidential_votes and lvp_support_spd == 1
-go-to: round2_menu
-
-Braun hands the Prussian government over to Carl Severing. The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is satisfied that no single man will hold both the Presidency and Prussia, and agrees to support Braun over Hindenburg. [? if interior_minister == "Grzesinski" and interior_minister_party == "SPD": Albert Grzesinski succeeds Severing as Reich Interior Minister. ?]
 
 @pay_z
 view-if: prussia_leader != "Braun"

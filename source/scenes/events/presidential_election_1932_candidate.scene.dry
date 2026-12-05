@@ -845,10 +845,14 @@ on-arrival: resources -= 2; spd_campaign = 1; braun_campaign = 1; reformist_diss
 
 It takes effort to run a somewhat unexpected campaign. First, Braun has to be convinced to run. [? if hindenburg_run: He himself had supported voting for Hindenburg, and it takes a good deal of prodding to convince him of his destiny. ?][? if not hindenburg_run: It takes a good deal of prodding to convince him of his destiny. ?]
 
-[? if not lvp_formed: The [? if ddp_votes < 2: miniscule remnants of the?] [? if ddp_name == "DDP": <span style="color: #D3C24D;">**Democratic Party**</span>?][? if ddp_name == "DStP": <span style="color: #D3C24D;">**State Party**</span>?] aren't guaranteed to support us, [? if ddp_relation < 40: with a deterioration in our relationship?][? if ddp_relation >= 40: but are open to it due to their reluctance in supporting Hindenburg?]?][? if lvp_formed: The <span style="color: #FFCC00;">**LVP**</span> aren't exactly the biggest fans of <span style="color: #c00000;">socialism</span>, [? if lvp_relation < 40: with the deterioration in relations making their support a near impossibility.?][? if lvp_relation >= 40: but are at least open to it due to their reluctance in supporting Hindenburg?]?]. Who else will? Can we convince the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] to support Braun? What about the <span style="color: #700000;">**Communists**</span>?
+[? if prussia_leader != "Braun": [? if not lvp_formed: The [? if ddp_votes < 2: miniscule remnants of the?] [? if ddp_name == "DDP": <span style="color: #D3C24D;">**Democratic Party**</span>?][? if ddp_name == "DStP": <span style="color: #D3C24D;">**State Party**</span>?] aren't guaranteed to support us, [? if ddp_relation < 40: with a deterioration in our relationship?][? if ddp_relation >= 40: but are open to it due to their reluctance in supporting Hindenburg?]?][? if lvp_formed: The <span style="color: #FFCC00;">**LVP**</span> aren't exactly the biggest fans of <span style="color: #c00000;">socialism</span>, [? if lvp_relation < 40: with the deterioration in relations making their support a near impossibility.?][? if lvp_relation >= 40: but are at least open to it due to their reluctance in supporting Hindenburg?]?]. Who else will? Can we convince the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] to support Braun? What about the <span style="color: #700000;">**Communists**</span>? ?]
 
-- @braun_keeps_prussia
+[? if prussia_leader == "Braun": Otto Braun is currently the Minister-President of Prussia, it would be highly unusual for him to hold the position of Reich President and Minister-President at the same time and it has been suggested that Carl Severing should take over the position of Minister-President which has been approved by our partners. On the other hand, some have suggested that in the current extraordinary circumstances it may be advisable for Braun to retain both positions in order to concentrate executive power and reduce dualism in these troubling times, however this would make it much more difficult to secure the cooperation of the bourgeois parties. ?]
+
+[? if prussia_leader == "Braun": Who will be Minister-President of Prussia? ?]
+
 - @severing_takes_prussia
+- @braun_keeps_prussia
 - @braun_no_prussia
 
 @run_rosenfeld
@@ -915,21 +919,24 @@ on-arrival: spd_support_thalmann = 1; reformist_dissent += 15; center_dissent +=
 Fine. We have thrown our support to Chairman [+ communist_candidate_1932 +] of the <span style="color: #700000;">**KPD**</span> to the dismay of our bourgeois allies.
 
 @braun_keeps_prussia
-title: Braun remains Minister-President of Prussia.
-subtitle: His name carries weight with the voters, but the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] will balk at one man holding both offices.
+title: Otto Braun
 view-if: prussia_leader == "Braun"
-go-to: endorsements_braun
+go-to: braun_endorsement_text
 
-Braun will campaign for the presidency while remaining at the head of the Prussian government.
+The controversial decision has been taken for Braun to seek to hold both offices at the same time, this will make securing the cooperation of the bourgeois parties much more difficult.
 
 @severing_takes_prussia
-title: Braun steps down in favor of Carl Severing.
-subtitle: Prussia stays in Social Democratic hands, and the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] will find it easier to back Braun.
+title: Carl Severing
 view-if: prussia_leader == "Braun"
 on-arrival: prussia_leader = "Severing"; spd_prussia_leader = "Severing"; spd_interior_minister = "Grzesinski"; interior_minister = "Grzesinski" if interior_minister == "Severing"
+go-to: braun_endorsement_text
+
+Braun has handed over the Minister-Presidency of Prussia to his close partner Carl Severing. [? if interior_minister == "Grzesinski" and interior_minister_party == "SPD": Albert Grzesinski has moved to the Reich Interior Ministry to replace Severing. ?]
+
+@braun_endorsement_text
 go-to: endorsements_braun
 
-Braun hands the Prussian government over to Carl Severing, his closest partner in Prussia and the architect of its republican police. Freed from his Prussian duties, Braun can campaign as a candidate for all Germans, and the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] can no longer object that one man would hold the two most powerful offices in the Republic. [? if interior_minister == "Grzesinski" and interior_minister_party == "SPD": Albert Grzesinski succeeds Severing as Reich Interior Minister. ?]
+[? if not lvp_formed: The [? if ddp_votes < 2: miniscule remnants of the?] [? if ddp_name == "DDP": <span style="color: #D3C24D;">**Democratic Party**</span>?][? if ddp_name == "DStP": <span style="color: #D3C24D;">**State Party**</span>?] aren't guaranteed to support us, [? if ddp_relation < 40: with a deterioration in our relationship?][? if ddp_relation >= 40: but are open to it due to their reluctance in supporting Hindenburg?]?][? if lvp_formed: The <span style="color: #FFCC00;">**LVP**</span> aren't exactly the biggest fans of <span style="color: #c00000;">socialism</span>, [? if lvp_relation < 40: with the deterioration in relations making their support a near impossibility.?][? if lvp_relation >= 40: but are at least open to it due to their reluctance in supporting Hindenburg?]?]. Who else will? Can we convince the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] to support Braun? What about the <span style="color: #700000;">**Communists**</span>?
 
 @braun_no_prussia
 title: Scout out potential endorsements.
@@ -1127,18 +1134,17 @@ choose-if: spd_votes >= z_votes and not cvp_formed
 unavailable-subtitle: [? if spd_votes < z_votes: The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] knows that they are more popular than us; they do not see a reason to support our candidate. ?][? if cvp_formed: The <span style="color: #000000;">CVP</span> can never be convinced. ?]
 on-arrival: {!
 Q.z_support_spd = 0;
-Q.z_severing_ok = 0;
 const z_extra = Q.bruning_time ? 10 : 0;
 const z_left = Q.z_ideology == "Left";
 // An SPD Minister-President other than Braun (Severing or Rosenfeld) costs 5 more than a Center one.
 const z_spd_mp_ok = Q.z_relation >= 65 + z_extra || (z_left && Q.z_relation > 55 + z_extra);
 if (Q.prussia_leader == "Braun") {
-    // The Center will not back a man who would hold both Prussia and the Presidency.
+    // The Center will not back a man who would hold both Prussia and the Presidency: they demand Prussia.
     if (Q.z_relation >= 50 + z_extra) Q.z_support_spd = 2;
-    if (z_spd_mp_ok) Q.z_severing_ok = 1;
 } else if (Q.prussia_leader == "Severing") {
-    if (Q.z_relation >= 50 + z_extra) Q.z_support_spd = 2;
-    if (z_spd_mp_ok) Q.z_severing_ok = 1;
+    // Trusted enough: they back Braun with Severing in Prussia. Otherwise they demand Prussia.
+    if (z_spd_mp_ok) Q.z_support_spd = 1;
+    else if (Q.z_relation >= 50 + z_extra) Q.z_support_spd = 2;
 } else if (Q.prussia_leader == "Rosenfeld") {
     if (z_spd_mp_ok) Q.z_support_spd = 1;
 } else if (Q.z_relation >= 60 + z_extra || (z_left && Q.z_relation > 50 + z_extra)) {
@@ -1158,11 +1164,9 @@ The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][?
 
 @z_partial
 
-The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is not satisfied with our arguments, but they are open to being convinced. [? if prussia_leader == "Braun": They are willing to run a joint campaign if we concede the Prussian Minister-President position to them, as they are opposed to Braun holding both the President and Minister-President positions. If they trust us enough, Braun handing Prussia to Carl Severing might satisfy them as well. ?][? if prussia_leader == "Severing": With Braun no longer leading Prussia, they are willing to back him, but they want assurances: either the Prussian Minister-President position itself, or enough trust in us to leave Severing in place. ?]
+The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is not satisfied with our arguments, but they are open to being convinced. [? if prussia_leader == "Braun": They are willing to run a joint campaign if we concede the Prussian Minister-President position to them, as they are opposed to Braun holding both the President and Minister-President positions. ?][? if prussia_leader == "Severing": They are willing to run a joint campaign if we concede the Prussian Minister-President position to them. ?]
 
 - @give_up_prussia: Give up on leadership of Prussia.
-- @appoint_severing
-- @severing_stays
 - @endorsements_braun: Forget about the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?].
 
 @give_up_prussia
@@ -1173,27 +1177,6 @@ go-to: endorsements_braun
 Ironic, considering that seven years ago, we brokered a deal for Wilhelm Marx to resign in favor of Braun in exchange for our support for him in the presidential elections. Anyhow, the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is now convinced to support Braun over [? if not hindenburg_run: [+ z_choice +]?][? if hindenburg_run: Hindenburg?].
 
 The Minister-President position is transferred to the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]'s [+ prussia_leader +]. Hopefully, their support will outweigh the loss of popularity and internal dissent caused by the resignation of [? if spd_prussia_leader == "Severing": Carl Severing?][? if spd_prussia_leader != "Severing": our most well-known figure?].
-
-@appoint_severing
-title: Braun steps down, and Carl Severing becomes Minister-President of Prussia.
-subtitle: Prussia stays in Social Democratic hands.
-view-if: prussia_leader == "Braun"
-choose-if: z_severing_ok
-unavailable-subtitle: The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] does not trust us enough to accept anything less than the Minister-President position itself.
-on-arrival: z_support_spd = 1; prussia_leader = "Severing"; spd_prussia_leader = "Severing"; spd_interior_minister = "Grzesinski"; interior_minister = "Grzesinski" if interior_minister == "Severing"; center_dissent += 3; reformist_dissent += 3; hindenburg_angry_bruning += 30 if bruning_time
-go-to: endorsements_braun
-
-Braun hands the Prussian government over to Carl Severing. The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] is satisfied that no single man will hold both the Presidency and Prussia, and agrees to support Braun over [? if not hindenburg_run: [+ z_choice +]?][? if hindenburg_run: Hindenburg?]. [? if interior_minister == "Grzesinski" and interior_minister_party == "SPD": Albert Grzesinski succeeds Severing as Reich Interior Minister. ?]
-
-@severing_stays
-title: Severing stays, and the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] endorses Braun.
-view-if: prussia_leader == "Severing"
-choose-if: z_severing_ok
-unavailable-subtitle: The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] does not trust us enough; only the Minister-President position itself will do.
-on-arrival: z_support_spd = 1; hindenburg_angry_bruning += 50 if bruning_time
-go-to: endorsements_braun
-
-The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] accepts Severing's continued leadership in Prussia. They will be part of the Braun coalition.
 
 @z_failed
 go-to: endorsements_braun
