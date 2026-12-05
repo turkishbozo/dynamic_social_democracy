@@ -442,19 +442,25 @@ const allocatedSeats = allocateSeats(inputPercentages);
 for (const party in allocatedSeats) {
     Q[party] = parseFloat(((allocatedSeats[party] * 100) / 96).toFixed(1));
 }
+// Coalition totals are added up from exact seat shares (seats / 96) and rounded once, so a tie is never lost to rounding.
+const exact_r = {}, exact_c = {};
+for (const party in allocatedSeats) exact_r[party] = allocatedSeats[party] * 100 / 96;
+const X = name => (name in exact_r ? exact_r[name] : (Q[name] || 0));
+const C = name => (name in exact_c ? exact_c[name] : (Q[name] || 0));
 
 Q.other_r_saxony = Q.farm_r_saxony + Q.wp_r_saxony + Q.vrp_r_saxony;
+exact_r.other_r_saxony = X("farm_r_saxony") + X("wp_r_saxony") + X("vrp_r_saxony");
 
-Q.left_coalition_saxony = parseFloat((Q.spd_r_saxony + Q.kpd_r_saxony + Q.kpo_r_saxony + Q.sapd_r_saxony).toFixed(1));
-Q.bourgeois_coalition_saxony = parseFloat((Q.aspd_r_saxony + Q.z_r_saxony + Q.ddp_r_saxony + Q.dvp_r_saxony + Q.lvp_r_saxony + Q.kvp_r_saxony + Q.other_r_saxony + Q.dnvp_r_saxony + Q.nsdap_r_saxony).toFixed(1));
-Q.true_bourgeois_coalition_saxony = parseFloat((Q.aspd_r_saxony + Q.z_r_saxony + Q.ddp_r_saxony + Q.dvp_r_saxony + Q.lvp_r_saxony + Q.kvp_r_saxony + Q.other_r_saxony + Q.dnvp_r_saxony).toFixed(1));
-Q.spd_coalition_saxony = parseFloat((Q.aspd_r_saxony + Q.spd_r_saxony + Q.ddp_r_saxony + Q.lvp_r_saxony + Q.z_r_saxony + Q.dvp_r_saxony).toFixed(1));
+{ const v = X("spd_r_saxony") + X("kpd_r_saxony") + X("kpo_r_saxony") + X("sapd_r_saxony"); exact_c.left_coalition_saxony = v; Q.left_coalition_saxony = parseFloat(v.toFixed(1)); }
+{ const v = X("aspd_r_saxony") + X("z_r_saxony") + X("ddp_r_saxony") + X("dvp_r_saxony") + X("lvp_r_saxony") + X("kvp_r_saxony") + X("other_r_saxony") + X("dnvp_r_saxony") + X("nsdap_r_saxony"); exact_c.bourgeois_coalition_saxony = v; Q.bourgeois_coalition_saxony = parseFloat(v.toFixed(1)); }
+{ const v = X("aspd_r_saxony") + X("z_r_saxony") + X("ddp_r_saxony") + X("dvp_r_saxony") + X("lvp_r_saxony") + X("kvp_r_saxony") + X("other_r_saxony") + X("dnvp_r_saxony"); exact_c.true_bourgeois_coalition_saxony = v; Q.true_bourgeois_coalition_saxony = parseFloat(v.toFixed(1)); }
+{ const v = X("aspd_r_saxony") + X("spd_r_saxony") + X("ddp_r_saxony") + X("lvp_r_saxony") + X("z_r_saxony") + X("dvp_r_saxony"); exact_c.spd_coalition_saxony = v; Q.spd_coalition_saxony = parseFloat(v.toFixed(1)); }
 // The FKP joins a Grand Coalition only under a former DVP leader.
 Q.fkp_groko_saxony = 0; // The FKP always behaves as a Moderate DNVP: never in a Grand or Weimar Coalition with the SPD, whoever leads it.
-if (Q.fkp_groko_saxony) Q.spd_coalition_saxony = parseFloat((Q.spd_coalition_saxony + Q.kvp_r_saxony).toFixed(1));
+if (Q.fkp_groko_saxony) { const v = C("spd_coalition_saxony") + X("kvp_r_saxony"); exact_c.spd_coalition_saxony = v; Q.spd_coalition_saxony = parseFloat(v.toFixed(1)); }
 // Weimar Coalition: SPD (+ ASPD/SRPD) + Zentrum + DDP, without the DVP/FKP.
-Q.weimar_coalition_saxony = parseFloat((Q.spd_coalition_saxony - (Q.dvp_r_saxony || 0) - (Q.fkp_groko_saxony ? Q.kvp_r_saxony : 0)).toFixed(1));
-Q.aspd_coalition_saxony = parseFloat((Q.aspd_r_saxony + Q.ddp_r_saxony + Q.lvp_r_saxony + Q.z_r_saxony + Q.dvp_r_saxony + Q.other_r_saxony + Q.kvp_r_saxony).toFixed(1));
+{ const v = C("spd_coalition_saxony") - (X("dvp_r_saxony") || 0) - (Q.fkp_groko_saxony ? X("kvp_r_saxony") : 0); exact_c.weimar_coalition_saxony = v; Q.weimar_coalition_saxony = parseFloat(v.toFixed(1)); }
+{ const v = X("aspd_r_saxony") + X("ddp_r_saxony") + X("lvp_r_saxony") + X("z_r_saxony") + X("dvp_r_saxony") + X("other_r_saxony") + X("kvp_r_saxony"); exact_c.aspd_coalition_saxony = v; Q.aspd_coalition_saxony = parseFloat(v.toFixed(1)); }
 
 Q.farm_saxony_elections_vote = (Q.farm_saxony_elections_vote != undefined ? parseFloat(Q.farm_saxony_elections_vote.toFixed(1)) : 0);
 Q.wp_saxony_elections_vote = (Q.wp_saxony_elections_vote != undefined ? parseFloat(Q.wp_saxony_elections_vote.toFixed(1)) : 0);

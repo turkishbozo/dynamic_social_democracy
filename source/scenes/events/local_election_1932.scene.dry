@@ -663,14 +663,20 @@ const allocatedSeats = allocateSeats(inputPercentages);
 for (const party in allocatedSeats) {
     Q[party] = parseFloat(((allocatedSeats[party] * 100) / 128).toFixed(1));
 }
+// Coalition totals are added up from exact seat shares (seats / 128) and rounded once, so a tie is never lost to rounding.
+const exact_r = {}, exact_c = {};
+for (const party in allocatedSeats) exact_r[party] = allocatedSeats[party] * 100 / 128;
+const X = name => (name in exact_r ? exact_r[name] : (Q[name] || 0));
+const C = name => (name in exact_c ? exact_c[name] : (Q[name] || 0));
 
 Q.other_r_bavaria = Q.farm_r_bavaria + Q.non_farm_r_bavaria;
+exact_r.other_r_bavaria = X("farm_r_bavaria") + X("non_farm_r_bavaria");
 
-Q.left_coalition_bavaria = parseFloat((Q.spd_r_bavaria + Q.kpd_r_bavaria + Q.kpo_r_bavaria + Q.sapd_r_bavaria).toFixed(1));
-Q.bourgeois_coalition_bavaria = parseFloat((Q.z_r_bavaria + Q.dvp_r_bavaria + Q.ddp_r_bavaria + Q.lvp_r_bavaria + Q.other_r_bavaria + Q.dnvp_r_bavaria).toFixed(1));
-if (Q.dnvp_ideology == "Radical" && Q.kvp_formed || Q.dnvp_dvp_formed) Q.bourgeois_coalition_bavaria = parseFloat((Q.z_r_bavaria + Q.dvp_r_bavaria + Q.ddp_r_bavaria + Q.lvp_r_bavaria + Q.kvp_r_bavaria + Q.other_r_bavaria).toFixed(1));
-Q.spd_coalition_bavaria = parseFloat((Q.spd_r_bavaria + Q.srpd_r_bavaria + (Q.other_r_bavaria * 0.8) + Q.ddp_r_bavaria + Q.lvp_r_bavaria).toFixed(1));
-Q.srpd_coalition_bavaria = parseFloat((Q.srpd_r_bavaria + Q.z_r_bavaria + Q.dvp_r_bavaria + Q.ddp_r_bavaria + Q.lvp_r_bavaria + Q.other_r_bavaria).toFixed(1));
+{ const v = X("spd_r_bavaria") + X("kpd_r_bavaria") + X("kpo_r_bavaria") + X("sapd_r_bavaria"); exact_c.left_coalition_bavaria = v; Q.left_coalition_bavaria = parseFloat(v.toFixed(1)); }
+{ const v = X("z_r_bavaria") + X("dvp_r_bavaria") + X("ddp_r_bavaria") + X("lvp_r_bavaria") + X("other_r_bavaria") + X("dnvp_r_bavaria"); exact_c.bourgeois_coalition_bavaria = v; Q.bourgeois_coalition_bavaria = parseFloat(v.toFixed(1)); }
+if (Q.dnvp_ideology == "Radical" && Q.kvp_formed || Q.dnvp_dvp_formed) { const v = X("z_r_bavaria") + X("dvp_r_bavaria") + X("ddp_r_bavaria") + X("lvp_r_bavaria") + X("kvp_r_bavaria") + X("other_r_bavaria"); exact_c.bourgeois_coalition_bavaria = v; Q.bourgeois_coalition_bavaria = parseFloat(v.toFixed(1)); }
+{ const v = X("spd_r_bavaria") + X("srpd_r_bavaria") + (X("other_r_bavaria") * 0.8) + X("ddp_r_bavaria") + X("lvp_r_bavaria"); exact_c.spd_coalition_bavaria = v; Q.spd_coalition_bavaria = parseFloat(v.toFixed(1)); }
+{ const v = X("srpd_r_bavaria") + X("z_r_bavaria") + X("dvp_r_bavaria") + X("ddp_r_bavaria") + X("lvp_r_bavaria") + X("other_r_bavaria"); exact_c.srpd_coalition_bavaria = v; Q.srpd_coalition_bavaria = parseFloat(v.toFixed(1)); }
 
 Q.farm_bavaria_elections_vote = (Q.farm_bavaria_elections_vote != undefined ? parseFloat(Q.farm_bavaria_elections_vote.toFixed(1)) : 0);
 Q.non_farm_bavaria_elections_vote = (Q.non_farm_bavaria_elections_vote != undefined ? parseFloat(Q.non_farm_bavaria_elections_vote.toFixed(1)) : 0);
@@ -1312,15 +1318,21 @@ const allocatedSeats = allocateSeats(inputPercentages);
 for (const party in allocatedSeats) {
     Q[party] = parseFloat(((allocatedSeats[party] * 100) / 80).toFixed(1));
 }
+// Coalition totals are added up from exact seat shares (seats / 80) and rounded once, so a tie is never lost to rounding.
+const exact_r = {}, exact_c = {};
+for (const party in allocatedSeats) exact_r[party] = allocatedSeats[party] * 100 / 80;
+const X = name => (name in exact_r ? exact_r[name] : (Q[name] || 0));
+const C = name => (name in exact_c ? exact_c[name] : (Q[name] || 0));
 
 Q.other_r_wurttemberg = Q.farm_r_wurttemberg + Q.non_farm_r_wurttemberg;
+exact_r.other_r_wurttemberg = X("farm_r_wurttemberg") + X("non_farm_r_wurttemberg");
 
-Q.left_coalition_wurttemberg = parseFloat((Q.spd_r_wurttemberg + Q.kpd_r_wurttemberg + Q.kpo_r_wurttemberg + Q.sapd_r_wurttemberg).toFixed(1));
-Q.bourgeois_coalition_wurttemberg = parseFloat((Q.z_r_wurttemberg + Q.ddp_r_wurttemberg + Q.dvp_r_wurttemberg + Q.lvp_r_wurttemberg + Q.kvp_r_wurttemberg + Q.other_r_wurttemberg).toFixed(1));
-if (Q.dnvp_ideology == "Moderate" && !Q.dnvp_dvp_formed) Q.bourgeois_coalition_wurttemberg = parseFloat((Q.z_r_wurttemberg + Q.ddp_r_wurttemberg + Q.dvp_r_wurttemberg + Q.lvp_r_wurttemberg + Q.dnvp_r_wurttemberg + Q.other_r_wurttemberg).toFixed(1));
-Q.spd_coalition_wurttemberg = parseFloat((Q.spd_r_wurttemberg + Q.srpd_r_wurttemberg + Q.ddp_r_wurttemberg + Q.lvp_r_wurttemberg + Q.z_r_wurttemberg).toFixed(1));
-if (Q.cvp_formed) Q.spd_coalition_wurttemberg = parseFloat((Q.spd_r_wurttemberg + Q.srpd_r_wurttemberg + Q.ddp_r_wurttemberg + Q.lvp_r_wurttemberg).toFixed(1));
-Q.srpd_coalition_wurttemberg = parseFloat((Q.srpd_r_wurttemberg + Q.z_r_wurttemberg + Q.ddp_r_wurttemberg + Q.dvp_r_wurttemberg + Q.lvp_r_wurttemberg + Q.other_r_wurttemberg).toFixed(1));
+{ const v = X("spd_r_wurttemberg") + X("kpd_r_wurttemberg") + X("kpo_r_wurttemberg") + X("sapd_r_wurttemberg"); exact_c.left_coalition_wurttemberg = v; Q.left_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
+{ const v = X("z_r_wurttemberg") + X("ddp_r_wurttemberg") + X("dvp_r_wurttemberg") + X("lvp_r_wurttemberg") + X("kvp_r_wurttemberg") + X("other_r_wurttemberg"); exact_c.bourgeois_coalition_wurttemberg = v; Q.bourgeois_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
+if (Q.dnvp_ideology == "Moderate" && !Q.dnvp_dvp_formed) { const v = X("z_r_wurttemberg") + X("ddp_r_wurttemberg") + X("dvp_r_wurttemberg") + X("lvp_r_wurttemberg") + X("dnvp_r_wurttemberg") + X("other_r_wurttemberg"); exact_c.bourgeois_coalition_wurttemberg = v; Q.bourgeois_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
+{ const v = X("spd_r_wurttemberg") + X("srpd_r_wurttemberg") + X("ddp_r_wurttemberg") + X("lvp_r_wurttemberg") + X("z_r_wurttemberg"); exact_c.spd_coalition_wurttemberg = v; Q.spd_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
+if (Q.cvp_formed) { const v = X("spd_r_wurttemberg") + X("srpd_r_wurttemberg") + X("ddp_r_wurttemberg") + X("lvp_r_wurttemberg"); exact_c.spd_coalition_wurttemberg = v; Q.spd_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
+{ const v = X("srpd_r_wurttemberg") + X("z_r_wurttemberg") + X("ddp_r_wurttemberg") + X("dvp_r_wurttemberg") + X("lvp_r_wurttemberg") + X("other_r_wurttemberg"); exact_c.srpd_coalition_wurttemberg = v; Q.srpd_coalition_wurttemberg = parseFloat(v.toFixed(1)); }
 
 Q.farm_wurttemberg_elections_vote = (Q.farm_wurttemberg_elections_vote != undefined ? parseFloat(Q.farm_wurttemberg_elections_vote.toFixed(1)) : 0);
 Q.non_farm_wurttemberg_elections_vote = (Q.non_farm_wurttemberg_elections_vote != undefined ? parseFloat(Q.non_farm_wurttemberg_elections_vote.toFixed(1)) : 0);
