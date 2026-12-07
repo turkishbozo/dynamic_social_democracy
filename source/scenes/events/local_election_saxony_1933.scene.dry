@@ -360,7 +360,7 @@ if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged)) {
     }
 }
 
-if (Q.sapd_formed) {
+if (Q.sapd_formed && !Q.conciliators_purged) { // no KPD vote shift for the UKPD/SED
     if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged)) {
         let kpo_socialism = (Q.socialism - 10) * 2;
 

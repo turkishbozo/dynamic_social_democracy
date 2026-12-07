@@ -143,7 +143,7 @@ if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony &&
     }
 }
 
-if (Q.sapd_formed) {
+if (Q.sapd_formed && !Q.conciliators_purged) { // no KPD vote shift for the UKPD/SED
     if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony && Q.kpo_r_thuringia) {
         let kpo_socialism = (Q.socialism - 10) * 2;
 
@@ -407,7 +407,7 @@ Q.dnf_bavaria_elections_vote = 0;
 if (Q.catholics_spd_normalized >= 30) bavaria_adjustment_factors.spd += 0.2;
 if (Q.rural_spd_normalized >= 30) bavaria_adjustment_factors.spd += 0.2;
 Q.spd_bavaria_elections_vote = Q.spd_local_elections_vote*bavaria_adjustment_factors.spd;
-Q.sapd_bavaria_elections_vote = Q.sapd_local_elections_vote*bavaria_adjustment_factors.sapd;
+Q.sapd_bavaria_elections_vote = Q.sapd_local_elections_vote*(Q.conciliators_purged ? bavaria_adjustment_factors.kpd : bavaria_adjustment_factors.sapd);
 Q.srpd_bavaria_elections_vote = Q.srpd_local_elections_vote*bavaria_adjustment_factors.srpd;
 Q.kpd_bavaria_elections_vote = Q.kpd_local_elections_vote*bavaria_adjustment_factors.kpd;
 if (Q.ddp_votes >= 3) bavaria_adjustment_factors.ddp = 0.4;
@@ -502,7 +502,7 @@ if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony > 
     }
 }
 
-if (Q.sapd_formed) {
+if (Q.sapd_formed && !Q.conciliators_purged) { // no KPD vote shift for the UKPD/SED
     if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony > 0 && Q.kpo_r_thuringia > 0) {
         let kpo_socialism = (Q.socialism - 10);
         let sapd_republic = Q.pro_republic;
@@ -574,6 +574,10 @@ if (Q.sapd_r_thuringia < 3.2) Q.sapd_r_thuringia = 0;
 if (Q.kpd_r_thuringia < 3.2) Q.kpd_r_thuringia = 0;
 
 Q.total_r_bavaria = 0;
+// Re-add the parties that passed the threshold, so seats are scaled up to 100% (as in Württemberg).
+for (const p of ['spd', 'sapd', 'srpd', 'kpd', 'ddp', 'lvp', 'z', 'dvp', 'dnvp', 'nsdap', 'other', 'kvp', 'dnf']) {
+    if (Q[p + '_r_bavaria']) Q.total_r_bavaria += Q[p + '_r_bavaria'];
+}
 
 if (Q.total_r_bavaria > 0) {
     Q.spd_r_bavaria = (Q.spd_r_bavaria / Q.total_r_bavaria) * 100;
@@ -1063,7 +1067,7 @@ Q.dnf_wurttemberg_elections_vote = 0;
 if (Q.catholics_spd_normalized >= 30) wurttemberg_adjustment_factors.spd += 0.1;
 if (Q.rural_spd_normalized >= 30) wurttemberg_adjustment_factors.spd += 0.1;
 Q.spd_wurttemberg_elections_vote = Q.spd_local_elections_vote*wurttemberg_adjustment_factors.spd;
-Q.sapd_wurttemberg_elections_vote = Q.sapd_local_elections_vote*wurttemberg_adjustment_factors.sapd;
+Q.sapd_wurttemberg_elections_vote = Q.sapd_local_elections_vote*(Q.conciliators_purged ? wurttemberg_adjustment_factors.kpd : wurttemberg_adjustment_factors.sapd);
 Q.srpd_wurttemberg_elections_vote = Q.srpd_local_elections_vote*wurttemberg_adjustment_factors.srpd;
 Q.kpd_wurttemberg_elections_vote = Q.kpd_local_elections_vote*wurttemberg_adjustment_factors.kpd;
 if (Q.ddp_votes >= 4) wurttemberg_adjustment_factors.ddp -= 0.5;
@@ -1142,7 +1146,7 @@ if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony > 
     }
 }
 
-if (Q.sapd_formed) {
+if (Q.sapd_formed && !Q.conciliators_purged) { // no KPD vote shift for the UKPD/SED
     if ((Q.kpd_leader == "Thälmann" && !Q.conciliators_purged) && Q.kpo_r_saxony > 0 && Q.kpo_r_thuringia > 0) {
         let kpo_socialism = (Q.socialism - 10);
         let sapd_republic = Q.pro_republic;
