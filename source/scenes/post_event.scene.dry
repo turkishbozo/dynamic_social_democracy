@@ -3302,15 +3302,6 @@ Q.pres_1932_decided = pres_1932_decided ? 1 : 0;
 // The extraordinary NSDAP congress after Hitler's deportation waits until the 1932 presidential election is decided.
 Q.nazi_congress_hold = (Q.year == 1932 && Q.month >= 2 && !Q.hindenburg_term_extended && !pres_1932_decided) ? 1 : 0;
 
-// Remember that the KPD has once been part of a Popular or Left Front (used by the Conciliators' purge).
-if (Q.in_popular_front || Q.in_left_front || Q.in_popular_front_prussia || Q.in_left_front_prussia) Q.kpd_front_ever = 1;
-// Conciliators' purge: once its conditions are met, the Comintern summons the emergency KPD congress for next month.
-if (!Q.kpd_congress_time && !Q.conciliators_purged && Q.kpd_leader == "Conciliators" && Q.kpd_votes <= 8 && Q.kpd_front_ever && (Q.spd_in_government || Q.spd_prussia)
-    && !Q.in_popular_front && !Q.in_left_front && !Q.in_popular_front_prussia && !Q.in_left_front_prussia && !Q.rubicon && Q.pro_republic > 70
-    && !["Hitler", "Göring", "Goring", "Frick", "Strasser"].includes(Q.president) && (Q.president != "Hindenburg" || Q.time >= 62)) {
-    Q.kpd_congress_time = Q.time + 1;
-}
-
 // Nazi gradualism: the DNVP campaigns against the Young Plan together with the NSDAP (October 1929).
 if (Q.year == 1929 && Q.month == 10 && !Q.young_plan_joint_campaign && (Q.dnvp_ideology == "Radical" || (Q.dnf_formed && Q.pro_republic_8 < 70))) {
     Q.young_plan_joint_campaign = 1;
@@ -5563,6 +5554,16 @@ if (Q.budget < 0) {
 
 if (Q.spd_toleration || (Q.spd_in_government && !Q.in_spd_majority))
     Q.catastrophepolitik_cancel = 1;
+}
+
+// Runs after every event and card (not only when the month changes), so the news appears the same month the conditions are met.
+// Remember that the KPD has once been part of a Popular or Left Front (used by the Conciliators' purge).
+if (Q.in_popular_front || Q.in_left_front || Q.in_popular_front_prussia || Q.in_left_front_prussia) Q.kpd_front_ever = 1;
+// Conciliators' purge: once its conditions are met, the Comintern summons the emergency KPD congress for next month.
+if (!Q.kpd_congress_time && !Q.conciliators_purged && Q.kpd_leader == "Conciliators" && Q.kpd_votes <= 8 && Q.kpd_front_ever && (Q.spd_in_government || Q.spd_prussia)
+    && !Q.in_popular_front && !Q.in_left_front && !Q.in_popular_front_prussia && !Q.in_left_front_prussia && !Q.rubicon && Q.pro_republic > 70
+    && !["Hitler", "Göring", "Goring", "Frick", "Strasser"].includes(Q.president) && (Q.president != "Hindenburg" || Q.time >= 62)) {
+    Q.kpd_congress_time = Q.time + 1;
 }
 
 if (Q.chancellor == "Brüning") {
