@@ -64,6 +64,27 @@ function weimarGameSeats(Q) {
         Q.ws_aspd_r = pct(['aspd']);
         Q.ws_bvp_r = pct(['bvp']);
         Q.ws_total_seats = r.total;
+        // Minor parties inside Others: national vote % and seat %, kept with the previous election's for the % change
+        var minorVotes = {}, allVotes = 0;
+        Object.keys(r.cons).forEach(function (c) {
+            Object.keys(r.cons[c]).forEach(function (l) {
+                allVotes += r.cons[c][l];
+                if (OTHER_LISTS.indexOf(l) >= 0 || l === 'tiny') minorVotes[l] = (minorVotes[l] || 0) + r.cons[c][l];
+            });
+        });
+        Q.ws_minor_prev = Q.ws_minor || null;
+        Q.ws_minor = {};
+        Object.keys(minorVotes).forEach(function (l) {
+            Q.ws_minor[l] = [Math.round(minorVotes[l] / allVotes * 1000) / 10, Math.round((r.lists[l] || 0) / r.total * 1000) / 10];
+        });
+        // Rounding: make the lines add up to the Others row (the difference goes to the largest line)
+        [[0, Q.other_votes], [1, Q.other_r]].forEach(function (t) {
+            var keys = Object.keys(Q.ws_minor); if (!keys.length || !(t[1] >= 0)) return;
+            var sum = keys.reduce(function (s, l) { return s + Q.ws_minor[l][t[0]]; }, 0), d = Math.round((t[1] - sum) * 10) / 10;
+            if (!d || Math.abs(d) > 0.5) return;
+            var big = keys.sort(function (a, b) { return Q.ws_minor[b][t[0]] - Q.ws_minor[a][t[0]]; })[0];
+            Q.ws_minor[big][t[0]] = Math.max(0, Math.round((Q.ws_minor[big][t[0]] + d) * 10) / 10);
+        });
         Q.ws_last_inputs = inputs;   // kept so the results map can be redrawn (also after loading a save)
         Q.weimar_seats_used = 1;
         return true;

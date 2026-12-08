@@ -226,6 +226,40 @@
         panel.appendChild(el('div', 'font-size:0.75em;opacity:0.7;margin-top:0.5em;', 'Vote shares in %. Each constituency elects one deputy per 60,000 votes; the leftover votes are pooled in regional associations and then on the Reich list (total ' + R.total + ' seats).'));
     }
 
+    // Results table: the Others row opens to show each minor party's votes and seats.
+    function addOthersBreakdown(panel, Q) {
+        if (!Q.ws_minor) return;
+        var row = null;
+        Array.prototype.forEach.call(panel.querySelectorAll('tr'), function (tr) { var td = tr.querySelector('td'); if (!row && td && /Others:/.test(td.textContent)) row = tr; });
+        if (!row) return;
+        var prev = Q.ws_minor_prev, rows = [];
+        var change = function (now, before) {
+            if (!prev) return '';
+            var d = Math.round((now - (before || 0)) * 10) / 10;
+            return '<img src="img/' + (d > 0 ? 'arrowup' : d < 0 ? 'arrowdown' : 'steady') + '.png"> ' + Math.abs(d).toFixed(1);
+        };
+        MINOR.filter(function (m) { return Q.ws_minor[m[0]] && Q.ws_minor[m[0]][0] >= 0.05; })
+            .sort(function (a, b) { return Q.ws_minor[b[0]][0] - Q.ws_minor[a[0]][0]; })
+            .forEach(function (m) {
+                var v = Q.ws_minor[m[0]], pv = prev && prev[m[0]] ? prev[m[0]] : [0, 0];
+                var tr = document.createElement('tr'); tr.style.display = 'none'; tr.style.fontSize = '0.85em';
+                tr.innerHTML = '<td style="padding-left:1.4em;"><div class="box" style="background-color:' + m[2] + '"> </div> ' + m[1] + '</td>' +
+                    '<td>' + v[0] + '%</td><td>' + change(v[0], pv[0]) + '</td><td>' + v[1] + '%</td><td>' + change(v[1], pv[1]) + '</td>';
+                rows.push(tr);
+            });
+        if (!rows.length) return;
+        var after = row; rows.forEach(function (tr) { after.parentNode.insertBefore(tr, after.nextSibling); after = tr; });
+        var cell = row.querySelector('td'), arrow = document.createElement('span');
+        arrow.textContent = '▸ '; arrow.style.cssText = 'font-size:0.8em;';
+        var walker = cell.lastChild; cell.insertBefore(arrow, walker && walker.nodeType === 3 ? walker : null);
+        row.style.cursor = 'pointer'; row.title = 'Show the minor parties';
+        var open = false;
+        row.addEventListener('click', function () {
+            open = !open; arrow.textContent = open ? '▾ ' : '▸ ';
+            rows.forEach(function (tr) { tr.style.display = open ? '' : 'none'; });
+        });
+    }
+
     function weimarResultsTabs(Q) {
         if (!Q || !Q.weimar_seats_used || !Q.ws_last_inputs || typeof WeimarSeats === 'undefined') return;
         var content = document.getElementById('content'), chart = document.getElementById('reichstag');
@@ -242,6 +276,7 @@
         bar.parentNode.insertBefore(consPanel, bar.nextSibling);
         bar.parentNode.insertBefore(mapPanel, bar.nextSibling);
         bar.parentNode.insertBefore(results, bar.nextSibling);
+        try { addOthersBreakdown(results, Q); } catch (e) { if (root.console) console.log(e); }
         var parties = partyList(Q), R = null, built = {};
         var panels = { results: results, map: mapPanel, cons: consPanel }, buttons = {};
         function show(which) {
