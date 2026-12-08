@@ -79,7 +79,7 @@
             var d = districts[id];
             // the game's own weighting: four occupation groups (adding up to 100), plus the unemployed and the Catholics on top
             var cw = CLASSES.map(function (c) { return c === 'unemployed' ? unemp : (d.w[c] || 0); });
-            var pull = d.pull28.map(function (x, i) { return Math.exp((1 - w) * Math.log(x) + w * Math.log(d.pullPost[i])); });
+            var pull = d.pull28.map(function (x, i) { return Math.exp((1 - w) * Math.log(Math.max(x, 1e-9)) + w * Math.log(Math.max(d.pullPost[i], 1e-9))); });
             return lists.map(function (l) {
                 var pts = 0; for (var c = 0; c < 6; c++) pts += cw[c] * l.support[c] / 100;
                 return pts * mean(l.keys, function (key) { return slot[key] === undefined ? undefined : pull[slot[key]]; });
