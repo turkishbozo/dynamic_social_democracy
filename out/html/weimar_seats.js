@@ -123,24 +123,30 @@
         return cons;
     }
 
-    // Others -> the real small parties.
+    // Others -> the real small parties. parts: votes of the Others parts R/M/W/X in constituency c.
+    function splitParts(data, c, parts, f) {
+        var out = {};
+        var add = function (list, v) { if (v > 0) out[list] = (out[list] || 0) + v; };
+        var spread = function (v, fr) { if (!fr) { add('tiny', v); return; } Object.keys(fr).forEach(function (l) { add(l, v * fr[l]); }); };
+        var f28 = data.frac28[c] || {};
+        if (f.year <= 1929) {                       // up to 1929: the real 1928 make-up of each constituency's Others
+            ['R', 'M', 'W', 'X'].forEach(function (g) { spread(parts[g] || 0, f28[g]); });
+        } else {                                     // later: the game's own Landvolk / Economic Party / CSVD
+            spread(parts.R || 0, data.agrComp[c] || { agr_cnblp: 1 });
+            add('wp', parts.M || 0);
+            if (f.aspd_other) add('aspd', parts.W || 0);
+            else if (f.csvd_formed) add('csvd', parts.W || 0);
+            else spread(parts.W || 0, f28.X);
+            spread(parts.X || 0, f28.X);
+        }
+        return out;
+    }
     function splitOthers(data, cons, f) {
         Object.keys(cons).forEach(function (c) {
             var row = cons[c], parts = {};
             OTHER_PARTS.forEach(function (p) { parts[p.id] = row['other_' + p.id] || 0; delete row['other_' + p.id]; });
-            var add = function (list, v) { if (v > 0) row[list] = (row[list] || 0) + v; };
-            var spread = function (v, fr) { if (!fr) { add('tiny', v); return; } Object.keys(fr).forEach(function (l) { add(l, v * fr[l]); }); };
-            var f28 = data.frac28[c] || {};
-            if (f.year <= 1929) {                       // up to 1929: the real 1928 make-up of each constituency's Others
-                ['R', 'M', 'W', 'X'].forEach(function (g) { spread(parts[g], f28[g]); });
-            } else {                                     // later: the game's own Landvolk / Economic Party / CSVD
-                spread(parts.R, data.agrComp[c] || { agr_cnblp: 1 });
-                add('wp', parts.M);
-                if (f.aspd_other) add('aspd', parts.W);
-                else if (f.csvd_formed) add('csvd', parts.W);
-                else spread(parts.W, f28.X);
-                spread(parts.X, f28.X);
-            }
+            var lists = splitParts(data, c, parts, f);
+            Object.keys(lists).forEach(function (l) { row[l] = (row[l] || 0) + lists[l]; });
         });
     }
 
@@ -215,5 +221,5 @@
         return { pct: pct, seats: party, lists: r.seats, total: r.total, cons: cons, byCons: r.byCons, pooled: r.pooled, districts: inp.districtShares };
     }
 
-    root.WeimarSeats = { allocate: allocate, project: project, weimar: weimar, CLASSES: CLASSES };
+    root.WeimarSeats = { allocate: allocate, project: project, weimar: weimar, splitParts: splitParts, CLASSES: CLASSES };
 })(typeof window !== 'undefined' ? window : globalThis);

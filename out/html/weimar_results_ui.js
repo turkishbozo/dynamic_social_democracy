@@ -5,6 +5,12 @@
     // Map colours follow the game's; the BVP is a shade darker than its table colour so it stays visible when shaded.
     var COLORS = { spd: '#E3000F', kpd: '#700000', ddp: '#D3C24D', z: '#000000', bvp: '#4AA8CC', dvp: '#D5AC27', dnvp: '#3E88B3', nsdap: '#7A3C00',
         other: '#a0a0a0', sapd: '#9B2233', srpd: '#F4A460', dnf: '#003755', kvp: '#0087DC', lvp: '#FFCC00', dnef: '#BFC8CC' };
+    // Minor parties inside Others (list id, label, map colour). Landvolk, WP and ASPD follow the game's colours
+    // (a shade deeper for the map); the CSVD uses the game's Christian-Social purple so it isn't confused with the BVP.
+    var MINOR = [['agr_cnblp', 'Landvolk', '#3FAE85'], ['wp', 'Economic Party', '#9C7B4C'], ['csvd', 'CSVD', '#6D5298'],
+        ['agr_dbp', "Farmers' Party (DBP)", '#7A8B2A'], ['agr_rlb', 'Landbund', '#8DBB45'], ['agr_slv', 'Saxon Landvolk', '#5FA37E'],
+        ['dhp', 'Guelphs (DHP)', '#1F6B45'], ['vrp', 'VRP', '#C2185B'], ['aspd', 'ASPD', '#fe9e00'], ['tiny', 'Splinter lists', '#a0a0a0']];
+    var MINOR_IDS = MINOR.map(function (m) { return m[0]; });
     var BAV = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55;
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var mapLoading = null;
@@ -14,41 +20,42 @@
             other: 'Others', sapd: Q.sapd_name || 'SAPD', srpd: 'SRPD', dnf: 'DNF', kvp: Q.dnvp_dvp_formed ? 'FKP' : 'KVP', lvp: 'LVP', dnef: 'DNEF' };
         var out = [];
         Q.parties.forEach(function (p) {
+            if (p === 'other') return;
             out.push({ id: p, label: names[p] || p.toUpperCase(), color: p === 'sapd' ? (Q.sapd_color || COLORS.sapd) : (COLORS[p] || '#777777') });
             if (p === 'z') out.push({ id: 'bvp', label: 'BVP', color: COLORS.bvp });
         });
         return out;
     }
     // List ids from the seat system -> the parties shown on screen
-    function toParty(list, cons) {
-        if (list === 'bvp') return 'bvp';
-        if (list.indexOf('other_') === 0 || list.indexOf('agr_') === 0 || ['wp', 'vrp', 'dhp', 'csvd', 'aspd', 'tiny'].indexOf(list) >= 0) return 'other';
-        return list;
-    }
+    function toParty(list) { return list; }   // minor parties keep their own list ids
     function compute(Q) {
         var inp = JSON.parse(JSON.stringify(Q.ws_last_inputs)); inp.wantDistricts = true;
         var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inp), dist = {};
         Object.keys(r.districts).forEach(function (id) {
-            var c = WEIMAR_SEATS_DATA.districts[id].p[0][0], sh = {};
+            var c = WEIMAR_SEATS_DATA.districts[id].p[0][0], sh = {}, parts = {};
             Object.keys(r.districts[id]).forEach(function (l) {
-                var v = r.districts[id][l], p = toParty(l);
+                var v = r.districts[id][l], p = l;
+                if (l.indexOf('other_') === 0) { parts[l.slice(6)] = v; return; }
                 if (p === 'z' && BAV[c]) p = 'bvp';
                 if (p === 'z' && +c === PFALZ) { sh.bvp = (sh.bvp || 0) + v * PFALZ_BVP; v *= 1 - PFALZ_BVP; }
                 sh[p] = (sh[p] || 0) + v;
             });
-            var order = Object.keys(sh).sort(function (a, b) { return sh[b] - sh[a]; });
+            var minors = WeimarSeats.splitParts(WEIMAR_SEATS_DATA, c, parts, inp.flags || {});
+            Object.keys(minors).forEach(function (l) { sh[l] = (sh[l] || 0) + minors[l]; sh.other = (sh.other || 0) + minors[l]; });
+            var order = Object.keys(sh).filter(function (k) { return k !== 'other'; }).sort(function (a, b) { return sh[b] - sh[a]; });
             dist[id] = { shares: sh, winner: order[0], margin: sh[order[0]] - (sh[order[1]] || 0) };
         });
         var cons = {};
         Object.keys(r.cons).forEach(function (c) {
             var row = r.cons[c], tot = 0, sh = {}, seats = {};
             Object.keys(row).forEach(function (l) { tot += row[l]; });
-            Object.keys(row).forEach(function (l) { var p = toParty(l); sh[p] = (sh[p] || 0) + row[l] / tot * 100; });
+            Object.keys(row).forEach(function (l) { var v = row[l] / tot * 100; sh[l] = (sh[l] || 0) + v; if (MINOR_IDS.indexOf(l) >= 0) sh.other = (sh.other || 0) + v; });
             Object.keys((r.byCons || {})[c] || {}).forEach(function (l) { var p = toParty(l); seats[p] = (seats[p] || 0) + r.byCons[c][l]; });
             cons[c] = { shares: sh, seats: seats };
         });
         var pooled = {}; Object.keys(r.pooled || {}).forEach(function (l) { var p = toParty(l); pooled[p] = (pooled[p] || 0) + r.pooled[l]; });
-        return { districts: dist, cons: cons, pooled: pooled, total: r.total };
+        var natMinor = {}; Object.keys(r.cons).forEach(function (c) { MINOR_IDS.forEach(function (l) { if (r.cons[c][l] > 0) natMinor[l] = (natMinor[l] || 0) + r.cons[c][l]; }); });
+        return { districts: dist, cons: cons, pooled: pooled, total: r.total, minors: natMinor };
     }
     function shade(color, value) {
         var strength = 0.38 + 0.62 * Math.min(Math.max(value, 0) / 40, 1);
@@ -76,8 +83,13 @@
         var byId = {}; parties.forEach(function (p) { byId[p.id] = p; });
         var controls = el('div', 'display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0.5em 0;');
         var select = el('select', 'font-size:0.9em;max-width:100%;');
-        [['seats', 'Seats won in each constituency'], ['winner', 'Leading party']].concat(parties.map(function (p) { return [p.id, p.label + ' vote share']; }))
-            .forEach(function (o) { var opt = el('option', '', o[1]); opt.value = o[0]; select.appendChild(opt); });
+        var addOpt = function (parent, v, t) { var opt = el('option', '', t); opt.value = v; parent.appendChild(opt); };
+        addOpt(select, 'seats', 'Seats won in each constituency'); addOpt(select, 'winner', 'Leading party');
+        var gMain = document.createElement('optgroup'); gMain.label = 'Party vote share'; select.appendChild(gMain);
+        parties.filter(function (p) { return !p.minor; }).forEach(function (p) { addOpt(gMain, p.id, p.label); });
+        var gMinor = document.createElement('optgroup'); gMinor.label = 'Minor parties'; select.appendChild(gMinor);
+        addOpt(gMinor, 'other', 'Others combined');
+        parties.filter(function (p) { return p.minor; }).forEach(function (p) { addOpt(gMinor, p.id, p.label); });
         select.value = 'winner';
         var btn = function (t, title) { var b = el('button', 'min-width:2em;', t); b.type = 'button'; b.title = title; return b; };
         var zin = btn('+', 'Zoom in'), zout = btn('−', 'Zoom out'), zreset = btn('Reset', 'Show all of Germany');
@@ -116,7 +128,7 @@
             parties.slice().sort(function (a, b) { return (values[b.id] || 0) - (values[a.id] || 0); }).forEach(function (p) {
                 var v = values[p.id] || 0; if (!v || (!isSeats && v < 0.05)) return;
                 var row = el('div', 'display:flex;align-items:center;gap:0.4em;font-size:0.85em;margin:0.1em 0;');
-                var name = el('span', 'width:6em;'), sw = el('span', 'display:inline-block;width:0.8em;height:0.8em;margin-right:0.3em;background:' + p.color + ';');
+                var name = el('span', 'width:8.5em;'), sw = el('span', 'display:inline-block;width:0.8em;height:0.8em;margin-right:0.3em;background:' + p.color + ';');
                 name.appendChild(sw); name.appendChild(document.createTextNode(p.label));
                 var track = el('span', 'flex:1;height:0.6em;background:#e3e6e8;position:relative;'), fill = el('span', 'position:absolute;left:0;top:0;bottom:0;background:' + p.color + ';width:' + Math.min(100, isSeats ? v / (total || 1) * 100 : v) + '%;');
                 track.appendChild(fill);
@@ -175,10 +187,13 @@
                 var d = R.districts[p.getAttribute('data-district')];
                 if (seats || !d) { p.style.fill = '#d1d6d9'; return; }
                 if (mode === 'winner') p.style.fill = shade((byId[d.winner] || { color: '#777777' }).color, d.margin * 1.5);
-                else p.style.fill = shade(byId[mode].color, d.shares[mode] || 0);
+                else if (mode === 'other') p.style.fill = shade('#808080', (d.shares.other || 0) * 2);
+                else p.style.fill = shade(byId[mode].color, (d.shares[mode] || 0) * (byId[mode].minor ? 4 : 1));
             });
             caption.textContent = seats ? 'Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap a ring for details.'
                 : mode === 'winner' ? 'Darker shades mean a bigger lead. Tap a district for every party\'s share.'
+                : mode === 'other' ? 'Darker shades mean higher support for all minor parties together (full colour at 20%). Tap a district for details.'
+                : (byId[mode] && byId[mode].minor) ? 'Darker shades mean higher support (full colour at 10%). Tap a district for details.'
                 : 'Darker shades mean higher support (full colour at 40%). Tap a district for details.';
             detail.innerHTML = '';
         }
@@ -190,20 +205,21 @@
         var wrap = el('div', 'overflow-x:auto;max-width:100%;');
         var t = el('table', 'border-collapse:collapse;font-size:0.8em;white-space:nowrap;');
         var head = el('tr'); head.appendChild(el('th', 'text-align:left;padding:0.2em 0.4em;', 'Constituency'));
-        parties.forEach(function (p) { var th = el('th', 'padding:0.2em 0.4em;color:' + (p.id === 'z' ? 'inherit' : p.color) + ';', p.label); head.appendChild(th); });
+        var cols = parties.filter(function (p) { return !p.minor; }).concat([{ id: 'other', label: 'Others', color: '#808080' }]);
+        cols.forEach(function (p) { var th = el('th', 'padding:0.2em 0.4em;color:' + (p.id === 'z' ? 'inherit' : p.color) + ';', p.label); head.appendChild(th); });
         head.appendChild(el('th', 'padding:0.2em 0.4em;', 'Seats won here'));
         t.appendChild(head);
         WEIMAR_MAP.markers.filter(function (m) { return m.id !== 'national'; }).forEach(function (m) {
             var c = R.cons[m.id]; if (!c) return;
             var tr = el('tr', 'border-top:1px solid #ccc;'); tr.appendChild(el('td', 'padding:0.2em 0.4em;', m.labels[0].text));
-            var top = parties.slice().sort(function (a, b) { return (c.shares[b.id] || 0) - (c.shares[a.id] || 0); })[0];
-            parties.forEach(function (p) { var v = c.shares[p.id] || 0; tr.appendChild(el('td', 'text-align:right;padding:0.2em 0.4em;' + (p === top ? 'font-weight:bold;' : ''), v >= 0.05 ? v.toFixed(1) : '–')); });
+            var top = cols.slice().sort(function (a, b) { return (c.shares[b.id] || 0) - (c.shares[a.id] || 0); })[0];
+            cols.forEach(function (p) { var v = c.shares[p.id] || 0; tr.appendChild(el('td', 'text-align:right;padding:0.2em 0.4em;' + (p === top ? 'font-weight:bold;' : ''), v >= 0.05 ? v.toFixed(1) : '–')); });
             var s = parties.filter(function (p) { return c.seats[p.id]; }).map(function (p) { return p.label + ' ' + c.seats[p.id]; }).join(', ');
             tr.appendChild(el('td', 'padding:0.2em 0.4em;', s || '–'));
             t.appendChild(tr);
         });
         var tr = el('tr', 'border-top:2px solid #999;'); tr.appendChild(el('td', 'padding:0.2em 0.4em;', 'Pooled seats (associations + Reich list)'));
-        parties.forEach(function () { tr.appendChild(el('td')); });
+        cols.forEach(function () { tr.appendChild(el('td')); });
         tr.appendChild(el('td', 'padding:0.2em 0.4em;', parties.filter(function (p) { return R.pooled[p.id]; }).map(function (p) { return p.label + ' ' + R.pooled[p.id]; }).join(', ') || '–'));
         t.appendChild(tr);
         wrap.appendChild(t); panel.appendChild(wrap);
@@ -236,7 +252,10 @@
                 panels[which].textContent = '';
                 if (err) { panels[which].textContent = 'The map could not be loaded.'; return; }
                 try {
-                    R = R || compute(Q);
+                    if (!R) {
+                        R = compute(Q);
+                        MINOR.forEach(function (m) { if (R.minors[m[0]] > 0) parties.push({ id: m[0], label: m[1], color: m[2], minor: true }); });
+                    }
                     if (which === 'map') buildMap(mapPanel, Q, R, parties); else buildConstituencies(consPanel, Q, R, parties);
                     built[which] = true;
                 } catch (e) { panels[which].textContent = 'The map could not be drawn.'; if (root.console) console.log(e); }
