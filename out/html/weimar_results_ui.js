@@ -91,6 +91,9 @@
             });
         });
     }
+    function consWinner(cc) {
+        return Object.keys(cc.shares).filter(function (k) { return k !== 'other'; }).sort(function (a, b) { return cc.shares[b] - cc.shares[a]; })[0];
+    }
     function shade(color, value) {
         var strength = 0.38 + 0.62 * Math.min(Math.max(value, 0) / 40, 1);
         return '#' + [1, 3, 5].map(function (i) { return Math.round(255 + (parseInt(color.slice(i, i + 2), 16) - 255) * strength).toString(16).padStart(2, '0'); }).join('');
@@ -184,6 +187,16 @@
                 detail.appendChild(bars(seats, n, true)); return;
             }
             var path = target.closest('[data-district]');
+            if (path && select.value === 'seats') {   // constituency area: its vote shares
+                var cid = WEIMAR_SEATS_DATA.districts[path.getAttribute('data-district')].p[0][0], cc = R.cons[cid];
+                var mk = WEIMAR_MAP.markers.filter(function (x) { return x.id === String(cid); })[0];
+                if (!cc || !mk) return;
+                var w = consWinner(cc);
+                detail.appendChild(el('div', 'font-weight:bold;', mk.labels[0].text));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', (byId[w] || { label: w }).label + ' leads with ' + (cc.shares[w] || 0).toFixed(1) + '% · tap its ring for the seats'));
+                detail.appendChild(bars(cc.shares, 100, false));
+                return;
+            }
             if (path && select.value !== 'seats') {
                 var d = R.districts[path.getAttribute('data-district')], nm = WEIMAR_MAP.names[path.getAttribute('data-district')] || ['', ''];
                 if (!d) return;
@@ -218,13 +231,24 @@
             var mode = select.value, seats = mode === 'seats';
             overlay.style.display = seats ? 'inline' : 'none';
             svg.querySelectorAll('[data-district]').forEach(function (p) {
-                var d = R.districts[p.getAttribute('data-district')];
-                if (seats || !d) { p.style.fill = '#d1d6d9'; return; }
+                p.style.pointerEvents = 'auto';
+                var id = p.getAttribute('data-district'), d = R.districts[id];
+                if (p.getAttribute('data-ws-stroke') === null) p.setAttribute('data-ws-stroke', p.style.stroke || '');
+                p.style.stroke = p.getAttribute('data-ws-stroke');
+                if (seats) {   // constituency colour: leading party, darker for a higher vote share
+                    var cc = R.cons[(WEIMAR_SEATS_DATA.districts[id] || { p: [[0]] }).p[0][0]];
+                    if (!cc) { p.style.fill = '#d1d6d9'; return; }
+                    var w = consWinner(cc);
+                    p.style.fill = shade((byId[w] || { color: '#777777' }).color, ((cc.shares[w] || 0) - 15) * 40 / 45);
+                    p.style.stroke = p.style.fill;   // hide the district lines inside the constituency
+                    return;
+                }
+                if (!d) { p.style.fill = '#d1d6d9'; return; }
                 if (mode === 'winner') p.style.fill = shade((byId[d.winner] || { color: '#777777' }).color, d.margin * 1.5);
                 else if (mode === 'other') p.style.fill = shade('#808080', (d.shares.other || 0) * 2);
                 else p.style.fill = shade(byId[mode].color, (d.shares[mode] || 0) * (byId[mode].minor ? 4 : 1));
             });
-            caption.textContent = seats ? 'Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap a ring for details.'
+            caption.textContent = seats ? 'Constituencies are coloured by their leading party, darker for a higher vote share. Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap an area for its votes or a ring for its seats.'
                 : mode === 'winner' ? 'Darker shades mean a bigger lead. Tap a district for every party\'s share.'
                 : mode === 'other' ? 'Darker shades mean higher support for all minor parties together (full colour at 20%). Tap a district for details.'
                 : (byId[mode] && byId[mode].minor) ? 'Darker shades mean higher support (full colour at 10%). Tap a district for details.'
