@@ -42,8 +42,13 @@
             });
             var minors = WeimarSeats.splitParts(WEIMAR_SEATS_DATA, c, parts, inp.flags || {});
             Object.keys(minors).forEach(function (l) { sh[l] = (sh[l] || 0) + minors[l]; sh.other = (sh.other || 0) + minors[l]; });
+            dist[id] = { shares: sh, c: c };
+        });
+        heartlands(dist, Q.ws_heartland_strength);
+        Object.keys(dist).forEach(function (id) {
+            var sh = dist[id].shares;
             var order = Object.keys(sh).filter(function (k) { return k !== 'other'; }).sort(function (a, b) { return sh[b] - sh[a]; });
-            dist[id] = { shares: sh, winner: order[0], margin: sh[order[0]] - (sh[order[1]] || 0) };
+            dist[id].winner = order[0]; dist[id].margin = sh[order[0]] - (sh[order[1]] || 0);
         });
         var cons = {};
         Object.keys(r.cons).forEach(function (c) {
@@ -56,6 +61,35 @@
         var pooled = {}; Object.keys(r.pooled || {}).forEach(function (l) { var p = toParty(l); pooled[p] = (pooled[p] || 0) + r.pooled[l]; });
         var natMinor = {}; Object.keys(r.cons).forEach(function (c) { MINOR_IDS.forEach(function (l) { if (r.cons[c][l] > 0) natMinor[l] = (natMinor[l] || 0) + r.cons[c][l]; }); });
         return { districts: dist, cons: cons, pooled: pooled, total: r.total, minors: natMinor };
+    }
+    // Minor parties with a local stronghold pattern in the district data (map display only: every party's
+    // constituency total stays the same, so seats are unaffected). The Landvolk and Landbund already follow
+    // the farmers' pull through the rural part of Others; the Guelphs need their own.
+    var HEARTLAND = { dhp: 'guelph' };
+    function heartlands(dist, strength) {
+        var k = strength === undefined ? 1 : strength, D = WEIMAR_SEATS_DATA.districts, byCons = {};
+        Object.keys(dist).forEach(function (id) { (byCons[dist[id].c] = byCons[dist[id].c] || []).push(id); });
+        Object.keys(HEARTLAND).forEach(function (list) {
+            var key = HEARTLAND[list];
+            Object.keys(byCons).forEach(function (c) {
+                var ids = byCons[c].filter(function (id) { return D[id].a[key] !== undefined; });
+                if (!ids.length || !ids.some(function (id) { return dist[id].shares[list] > 0; })) return;
+                var ids2 = byCons[c], target = {};
+                ids2.forEach(function (id) { var sh = dist[id].shares; Object.keys(sh).forEach(function (p) { if (p !== 'other') target[p] = (target[p] || 0) + sh[p] * D[id].v; }); });
+                ids.forEach(function (id) { var sh = dist[id].shares; if (sh[list]) sh[list] *= Math.pow(D[id].a[key], k); });
+                // Rebalance: districts back to 100%, every party back to its constituency total.
+                for (var it = 0; it < 30; it++) {
+                    ids2.forEach(function (id) {
+                        var sh = dist[id].shares, t = 0; Object.keys(sh).forEach(function (p) { if (p !== 'other') t += sh[p]; });
+                        Object.keys(sh).forEach(function (p) { if (p !== 'other') sh[p] *= 100 / t; });
+                    });
+                    var now = {};
+                    ids2.forEach(function (id) { var sh = dist[id].shares; Object.keys(sh).forEach(function (p) { if (p !== 'other') now[p] = (now[p] || 0) + sh[p] * D[id].v; }); });
+                    ids2.forEach(function (id) { var sh = dist[id].shares; Object.keys(sh).forEach(function (p) { if (p !== 'other' && now[p] > 0) sh[p] *= target[p] / now[p]; }); });
+                }
+                ids2.forEach(function (id) { var sh = dist[id].shares; sh.other = 0; MINOR_IDS.forEach(function (l) { sh.other += sh[l] || 0; }); });
+            });
+        });
     }
     function shade(color, value) {
         var strength = 0.38 + 0.62 * Math.min(Math.max(value, 0) / 40, 1);
@@ -303,4 +337,5 @@
         show('results');
     }
     root.weimarResultsTabs = weimarResultsTabs;
+    root.weimarResultsCompute = compute;   // for testing
 })(typeof window !== 'undefined' ? window : globalThis);
