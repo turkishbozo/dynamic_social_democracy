@@ -43,8 +43,8 @@ if (!had_sapd) {
     Q.sapd_name = "SED"; Q.sapd_fullname = "Socialist Unity Party of Germany"; Q.sapd_fullname_de = "Sozialistische Einheitspartei Deutschlands"; Q.sapd_color = "#9B2233";
 }
 Q.purge_new_party = Q.sapd_name;
-// A third of the KPD's deputies go with them, in the Reichstag and the Prussian Landtag.
-const kpd_seats_moved = (Q.kpd_r || 0) / 3, kpd_seats_moved_prussia = (Q.kpd_r_prussia || 0) / 3;
+// 20% of the KPD's deputies go with them, in the Reichstag and the Prussian Landtag.
+const kpd_seats_moved = (Q.kpd_r || 0) * 0.2, kpd_seats_moved_prussia = (Q.kpd_r_prussia || 0) * 0.2;
 Q.kpd_r = (Q.kpd_r || 0) - kpd_seats_moved; Q.sapd_r = (Q.sapd_r || 0) + kpd_seats_moved;
 Q.kpd_r_prussia = (Q.kpd_r_prussia || 0) - kpd_seats_moved_prussia; Q.sapd_r_prussia = (Q.sapd_r_prussia || 0) + kpd_seats_moved_prussia;
 for (const k of ['kpd_r', 'sapd_r', 'kpd_r_prussia', 'sapd_r_prussia']) Q[k] = parseFloat(Q[k].toFixed(1));
