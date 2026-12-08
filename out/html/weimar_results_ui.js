@@ -1,0 +1,252 @@
+// Tabs on the Reichstag election results screen: Results / Map / Constituencies.
+// The map and constituency figures are recomputed from the inputs the seat system stored (Q.ws_last_inputs),
+// so they also work after loading a save. The map file (weimar_map.js, ~1.3 MB) loads only when a tab needs it.
+(function (root) {
+    // Map colours follow the game's; the BVP is a shade darker than its table colour so it stays visible when shaded.
+    var COLORS = { spd: '#E3000F', kpd: '#700000', ddp: '#D3C24D', z: '#000000', bvp: '#4AA8CC', dvp: '#D5AC27', dnvp: '#3E88B3', nsdap: '#7A3C00',
+        other: '#a0a0a0', sapd: '#9B2233', srpd: '#F4A460', dnf: '#003755', kvp: '#0087DC', lvp: '#FFCC00', dnef: '#BFC8CC' };
+    var BAV = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55;
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var mapLoading = null;
+
+    function partyList(Q) {
+        var names = { spd: 'SPD', kpd: 'KPD', ddp: Q.ddp_name || 'DDP', z: Q.z_party_name || 'Z', bvp: 'BVP', dvp: 'DVP', dnvp: 'DNVP', nsdap: 'NSDAP',
+            other: 'Others', sapd: Q.sapd_name || 'SAPD', srpd: 'SRPD', dnf: 'DNF', kvp: Q.dnvp_dvp_formed ? 'FKP' : 'KVP', lvp: 'LVP', dnef: 'DNEF' };
+        var out = [];
+        Q.parties.forEach(function (p) {
+            out.push({ id: p, label: names[p] || p.toUpperCase(), color: p === 'sapd' ? (Q.sapd_color || COLORS.sapd) : (COLORS[p] || '#777777') });
+            if (p === 'z') out.push({ id: 'bvp', label: 'BVP', color: COLORS.bvp });
+        });
+        return out;
+    }
+    // List ids from the seat system -> the parties shown on screen
+    function toParty(list, cons) {
+        if (list === 'bvp') return 'bvp';
+        if (list.indexOf('other_') === 0 || list.indexOf('agr_') === 0 || ['wp', 'vrp', 'dhp', 'csvd', 'aspd', 'tiny'].indexOf(list) >= 0) return 'other';
+        return list;
+    }
+    function compute(Q) {
+        var inp = JSON.parse(JSON.stringify(Q.ws_last_inputs)); inp.wantDistricts = true;
+        var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inp), dist = {};
+        Object.keys(r.districts).forEach(function (id) {
+            var c = WEIMAR_SEATS_DATA.districts[id].p[0][0], sh = {};
+            Object.keys(r.districts[id]).forEach(function (l) {
+                var v = r.districts[id][l], p = toParty(l);
+                if (p === 'z' && BAV[c]) p = 'bvp';
+                if (p === 'z' && +c === PFALZ) { sh.bvp = (sh.bvp || 0) + v * PFALZ_BVP; v *= 1 - PFALZ_BVP; }
+                sh[p] = (sh[p] || 0) + v;
+            });
+            var order = Object.keys(sh).sort(function (a, b) { return sh[b] - sh[a]; });
+            dist[id] = { shares: sh, winner: order[0], margin: sh[order[0]] - (sh[order[1]] || 0) };
+        });
+        var cons = {};
+        Object.keys(r.cons).forEach(function (c) {
+            var row = r.cons[c], tot = 0, sh = {}, seats = {};
+            Object.keys(row).forEach(function (l) { tot += row[l]; });
+            Object.keys(row).forEach(function (l) { var p = toParty(l); sh[p] = (sh[p] || 0) + row[l] / tot * 100; });
+            Object.keys((r.byCons || {})[c] || {}).forEach(function (l) { var p = toParty(l); seats[p] = (seats[p] || 0) + r.byCons[c][l]; });
+            cons[c] = { shares: sh, seats: seats };
+        });
+        var pooled = {}; Object.keys(r.pooled || {}).forEach(function (l) { var p = toParty(l); pooled[p] = (pooled[p] || 0) + r.pooled[l]; });
+        return { districts: dist, cons: cons, pooled: pooled, total: r.total };
+    }
+    function shade(color, value) {
+        var strength = 0.38 + 0.62 * Math.min(Math.max(value, 0) / 40, 1);
+        return '#' + [1, 3, 5].map(function (i) { return Math.round(255 + (parseInt(color.slice(i, i + 2), 16) - 255) * strength).toString(16).padStart(2, '0'); }).join('');
+    }
+    function el(tag, css, text) { var n = document.createElement(tag); if (css) n.style.cssText = css; if (text !== undefined) n.textContent = text; return n; }
+    function svgEl(tag, attrs, parent, text) {
+        var n = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+        if (text !== undefined) n.textContent = text; parent.appendChild(n); return n;
+    }
+    function loadMap(cb) {
+        if (typeof WEIMAR_MAP !== 'undefined') { cb(); return; }
+        if (!mapLoading) {
+            mapLoading = [];
+            var s = document.createElement('script'); s.src = 'weimar_map.js';
+            s.onload = function () { var l = mapLoading; mapLoading = null; l.forEach(function (f) { f(); }); };
+            s.onerror = function () { var l = mapLoading; mapLoading = null; l.forEach(function (f) { f(new Error('map')); }); };
+            document.head.appendChild(s);
+        }
+        mapLoading.push(cb);
+    }
+
+    function buildMap(panel, Q, R, parties) {
+        var byId = {}; parties.forEach(function (p) { byId[p.id] = p; });
+        var controls = el('div', 'display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0.5em 0;');
+        var select = el('select', 'font-size:0.9em;max-width:100%;');
+        [['seats', 'Seats won in each constituency'], ['winner', 'Leading party']].concat(parties.map(function (p) { return [p.id, p.label + ' vote share']; }))
+            .forEach(function (o) { var opt = el('option', '', o[1]); opt.value = o[0]; select.appendChild(opt); });
+        select.value = 'winner';
+        var btn = function (t, title) { var b = el('button', 'min-width:2em;', t); b.type = 'button'; b.title = title; return b; };
+        var zin = btn('+', 'Zoom in'), zout = btn('−', 'Zoom out'), zreset = btn('Reset', 'Show all of Germany');
+        controls.appendChild(select); controls.appendChild(zin); controls.appendChild(zout); controls.appendChild(zreset);
+        var viewport = el('div', 'position:relative;width:100%;aspect-ratio:18815/14797;overflow:hidden;border:1px solid #bbb;background:#f4f6f7;touch-action:none;cursor:grab;');
+        viewport.innerHTML = WEIMAR_MAP.svg;
+        var svg = viewport.querySelector('svg'); svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); svg.style.display = 'block';
+        var ORIG = [0, 0, 18815.812, 14796.842], view = ORIG.slice();
+        var overlay = svgEl('g', { id: 'ws_seat_overlay' }, svg);
+        var caption = el('div', 'font-size:0.8em;opacity:0.8;margin:0.3em 0;');
+        var detail = el('div', 'margin:0.5em 0;min-height:3em;');
+        panel.appendChild(controls); panel.appendChild(viewport); panel.appendChild(caption); panel.appendChild(detail);
+        panel.appendChild(el('div', 'font-size:0.75em;opacity:0.7;margin-top:0.5em;', 'District figures are the seat system\'s estimate of where the votes went; seats depend only on each constituency\'s total. Map: Erinthecute, "1928 German federal election by District", Wikimedia Commons, CC BY-SA 4.0 (adapted).'));
+
+        function apply() { svg.setAttribute('viewBox', view.join(' ')); }
+        function zoom(f, cx, cy) {
+            cx = cx === undefined ? view[0] + view[2] / 2 : cx; cy = cy === undefined ? view[1] + view[3] / 2 : cy;
+            var w = Math.min(ORIG[2], Math.max(ORIG[2] / 12, view[2] * f)), h = w * ORIG[3] / ORIG[2];
+            view = [cx - (cx - view[0]) * w / view[2], cy - (cy - view[1]) * h / view[3], w, h]; clamp(); apply();
+        }
+        function clamp() { view[0] = Math.min(Math.max(view[0], ORIG[0] - view[2] * 0.25), ORIG[2] - view[2] * 0.75); view[1] = Math.min(Math.max(view[1], ORIG[1] - view[3] * 0.25), ORIG[3] - view[3] * 0.75); }
+        zin.onclick = function () { zoom(0.7); }; zout.onclick = function () { zoom(1 / 0.7); }; zreset.onclick = function () { view = ORIG.slice(); apply(); };
+        viewport.addEventListener('wheel', function (e) { e.preventDefault(); var b = viewport.getBoundingClientRect(); zoom(e.deltaY < 0 ? 0.8 : 1.25, view[0] + (e.clientX - b.left) / b.width * view[2], view[1] + (e.clientY - b.top) / b.height * view[3]); }, { passive: false });
+        var drag = null, moved = false;
+        viewport.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, v: view.slice() }; moved = false; });
+        viewport.addEventListener('pointermove', function (e) {
+            if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = moved || Math.abs(dx) + Math.abs(dy) > 5;
+            if (!moved) return;
+            view[0] = drag.v[0] - dx / viewport.clientWidth * view[2]; view[1] = drag.v[1] - dy / viewport.clientHeight * view[3]; clamp(); apply();
+        });
+        viewport.addEventListener('pointerup', function (e) { if (!moved) showDetail(document.elementFromPoint(e.clientX, e.clientY)); drag = null; });
+        viewport.addEventListener('pointerleave', function () { drag = null; });
+
+        function bars(values, total, isSeats) {
+            var box = el('div');
+            parties.slice().sort(function (a, b) { return (values[b.id] || 0) - (values[a.id] || 0); }).forEach(function (p) {
+                var v = values[p.id] || 0; if (!v || (!isSeats && v < 0.05)) return;
+                var row = el('div', 'display:flex;align-items:center;gap:0.4em;font-size:0.85em;margin:0.1em 0;');
+                var name = el('span', 'width:6em;'), sw = el('span', 'display:inline-block;width:0.8em;height:0.8em;margin-right:0.3em;background:' + p.color + ';');
+                name.appendChild(sw); name.appendChild(document.createTextNode(p.label));
+                var track = el('span', 'flex:1;height:0.6em;background:#e3e6e8;position:relative;'), fill = el('span', 'position:absolute;left:0;top:0;bottom:0;background:' + p.color + ';width:' + Math.min(100, isSeats ? v / (total || 1) * 100 : v) + '%;');
+                track.appendChild(fill);
+                row.appendChild(name); row.appendChild(track); row.appendChild(el('span', 'width:3.5em;text-align:right;', isSeats ? String(v) : v.toFixed(1) + '%'));
+                box.appendChild(row);
+            });
+            return box;
+        }
+        function showDetail(target) {
+            if (!target || !target.closest) return;
+            detail.innerHTML = '';
+            var ring = target.closest('[data-ws-cons]');
+            if (ring) {
+                var id = ring.getAttribute('data-ws-cons'), seats = id === 'national' ? R.pooled : (R.cons[id] || {}).seats || {};
+                var n = Object.keys(seats).reduce(function (s, k) { return s + seats[k]; }, 0);
+                var m = WEIMAR_MAP.markers.filter(function (x) { return x.id === id; })[0];
+                detail.appendChild(el('div', 'font-weight:bold;', id === 'national' ? 'Pooled seats' : m.labels[0].text));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', n + ' seats · ' + (id === 'national' ? 'won from leftover votes in the regional associations and on the Reich list' : 'won directly in this constituency (60,000 votes each)')));
+                detail.appendChild(bars(seats, n, true)); return;
+            }
+            var path = target.closest('[data-district]');
+            if (path && select.value !== 'seats') {
+                var d = R.districts[path.getAttribute('data-district')], nm = WEIMAR_MAP.names[path.getAttribute('data-district')] || ['', ''];
+                if (!d) return;
+                detail.appendChild(el('div', 'font-weight:bold;', nm[0]));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', nm[1] + ' · ' + (byId[d.winner] || { label: d.winner }).label + ' leads by ' + d.margin.toFixed(1) + ' points'));
+                detail.appendChild(bars(d.shares, 100, false));
+            }
+        }
+        function drawSeats() {
+            while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
+            WEIMAR_MAP.markers.forEach(function (mk) {
+                var seats = mk.id === 'national' ? R.pooled : (R.cons[mk.id] || {}).seats || {};
+                var n = Object.keys(seats).reduce(function (s, k) { return s + seats[k]; }, 0), x = mk.x, y = mk.y, r = mk.radius;
+                var g = svgEl('g', { 'data-ws-cons': mk.id, style: 'cursor:pointer' }, overlay);
+                svgEl('circle', { cx: x, cy: y, r: r + 28, fill: '#e0e5e9', stroke: '#66727c', 'stroke-width': 13 }, g);
+                var a = -Math.PI / 2;
+                parties.forEach(function (p) {
+                    var v = seats[p.id]; if (!v) return;
+                    var e = a + 2 * Math.PI * v / n;
+                    if (v === n) svgEl('circle', { cx: x, cy: y, r: r, fill: p.color }, g);
+                    else svgEl('path', { d: 'M' + x + ',' + y + ' L' + (x + r * Math.cos(a)) + ',' + (y + r * Math.sin(a)) + ' A' + r + ',' + r + ' 0 ' + (e - a > Math.PI ? 1 : 0) + ',1 ' + (x + r * Math.cos(e)) + ',' + (y + r * Math.sin(e)) + ' Z', fill: p.color }, g);
+                    a = e;
+                });
+                svgEl('circle', { cx: x, cy: y, r: r * 0.6, fill: 'white' }, g);
+                svgEl('text', { x: x, y: y + r * 0.15, 'text-anchor': 'middle', 'font-family': 'Arial,sans-serif', 'font-size': r * 0.48, 'font-weight': 650, fill: '#25313a', 'pointer-events': 'none' }, g, String(n));
+                mk.labels.forEach(function (lb) {
+                    svgEl('text', { x: lb.x, y: lb.y, 'text-anchor': lb.anchor, 'font-family': 'Arial,sans-serif', 'font-size': mk.id === 'national' ? 205 : 145, 'font-weight': 600, fill: '#28363f', stroke: '#fff', 'stroke-width': 37, 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g, mk.id === 'national' ? 'Pooled seats' : lb.text);
+                });
+            });
+        }
+        function paint() {
+            var mode = select.value, seats = mode === 'seats';
+            overlay.style.display = seats ? 'inline' : 'none';
+            svg.querySelectorAll('[data-district]').forEach(function (p) {
+                var d = R.districts[p.getAttribute('data-district')];
+                if (seats || !d) { p.style.fill = '#d1d6d9'; return; }
+                if (mode === 'winner') p.style.fill = shade((byId[d.winner] || { color: '#777777' }).color, d.margin * 1.5);
+                else p.style.fill = shade(byId[mode].color, d.shares[mode] || 0);
+            });
+            caption.textContent = seats ? 'Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap a ring for details.'
+                : mode === 'winner' ? 'Darker shades mean a bigger lead. Tap a district for every party\'s share.'
+                : 'Darker shades mean higher support (full colour at 40%). Tap a district for details.';
+            detail.innerHTML = '';
+        }
+        select.onchange = paint;
+        drawSeats(); apply(); paint();
+    }
+
+    function buildConstituencies(panel, Q, R, parties) {
+        var wrap = el('div', 'overflow-x:auto;max-width:100%;');
+        var t = el('table', 'border-collapse:collapse;font-size:0.8em;white-space:nowrap;');
+        var head = el('tr'); head.appendChild(el('th', 'text-align:left;padding:0.2em 0.4em;', 'Constituency'));
+        parties.forEach(function (p) { var th = el('th', 'padding:0.2em 0.4em;color:' + (p.id === 'z' ? 'inherit' : p.color) + ';', p.label); head.appendChild(th); });
+        head.appendChild(el('th', 'padding:0.2em 0.4em;', 'Seats won here'));
+        t.appendChild(head);
+        WEIMAR_MAP.markers.filter(function (m) { return m.id !== 'national'; }).forEach(function (m) {
+            var c = R.cons[m.id]; if (!c) return;
+            var tr = el('tr', 'border-top:1px solid #ccc;'); tr.appendChild(el('td', 'padding:0.2em 0.4em;', m.labels[0].text));
+            var top = parties.slice().sort(function (a, b) { return (c.shares[b.id] || 0) - (c.shares[a.id] || 0); })[0];
+            parties.forEach(function (p) { var v = c.shares[p.id] || 0; tr.appendChild(el('td', 'text-align:right;padding:0.2em 0.4em;' + (p === top ? 'font-weight:bold;' : ''), v >= 0.05 ? v.toFixed(1) : '–')); });
+            var s = parties.filter(function (p) { return c.seats[p.id]; }).map(function (p) { return p.label + ' ' + c.seats[p.id]; }).join(', ');
+            tr.appendChild(el('td', 'padding:0.2em 0.4em;', s || '–'));
+            t.appendChild(tr);
+        });
+        var tr = el('tr', 'border-top:2px solid #999;'); tr.appendChild(el('td', 'padding:0.2em 0.4em;', 'Pooled seats (associations + Reich list)'));
+        parties.forEach(function () { tr.appendChild(el('td')); });
+        tr.appendChild(el('td', 'padding:0.2em 0.4em;', parties.filter(function (p) { return R.pooled[p.id]; }).map(function (p) { return p.label + ' ' + R.pooled[p.id]; }).join(', ') || '–'));
+        t.appendChild(tr);
+        wrap.appendChild(t); panel.appendChild(wrap);
+        panel.appendChild(el('div', 'font-size:0.75em;opacity:0.7;margin-top:0.5em;', 'Vote shares in %. Each constituency elects one deputy per 60,000 votes; the leftover votes are pooled in regional associations and then on the Reich list (total ' + R.total + ' seats).'));
+    }
+
+    function weimarResultsTabs(Q) {
+        if (!Q || !Q.weimar_seats_used || !Q.ws_last_inputs || typeof WeimarSeats === 'undefined') return;
+        var content = document.getElementById('content'), chart = document.getElementById('reichstag');
+        if (!content || !chart || content.querySelector('.ws-tabs')) return;
+        // The results block: from the "Election results" heading (or the chart) to the end of the page content
+        var start = chart; while (start.parentNode && start.parentNode !== content) start = start.parentNode;
+        var prev = start.previousElementSibling;
+        if (prev && /^H\d$/.test(prev.tagName)) start = prev;
+        var bar = el('div', 'display:flex;gap:0.3em;margin:0.5em 0;flex-wrap:wrap;'); bar.className = 'ws-tabs';
+        var results = el('div'), mapPanel = el('div', 'display:none;'), consPanel = el('div', 'display:none;');
+        content.insertBefore(bar, start);
+        var node = start;
+        while (node) { var next = node.nextSibling; if (node.classList && node.classList.contains('choices')) break; results.appendChild(node); node = next; }
+        bar.parentNode.insertBefore(consPanel, bar.nextSibling);
+        bar.parentNode.insertBefore(mapPanel, bar.nextSibling);
+        bar.parentNode.insertBefore(results, bar.nextSibling);
+        var parties = partyList(Q), R = null, built = {};
+        var panels = { results: results, map: mapPanel, cons: consPanel }, buttons = {};
+        function show(which) {
+            Object.keys(panels).forEach(function (k) { panels[k].style.display = k === which ? '' : 'none'; buttons[k].style.fontWeight = k === which ? 'bold' : 'normal'; buttons[k].style.borderBottom = k === which ? '2px solid currentColor' : '2px solid transparent'; });
+            if (which === 'results' || built[which]) return;
+            panels[which].textContent = 'Loading…';
+            loadMap(function (err) {
+                panels[which].textContent = '';
+                if (err) { panels[which].textContent = 'The map could not be loaded.'; return; }
+                try {
+                    R = R || compute(Q);
+                    if (which === 'map') buildMap(mapPanel, Q, R, parties); else buildConstituencies(consPanel, Q, R, parties);
+                    built[which] = true;
+                } catch (e) { panels[which].textContent = 'The map could not be drawn.'; if (root.console) console.log(e); }
+            });
+        }
+        [['results', 'Results'], ['map', 'Map'], ['cons', 'Constituencies']].forEach(function (t) {
+            var b = el('button', 'background:none;border:none;padding:0.3em 0.8em;cursor:pointer;font:inherit;color:inherit;', t[1]); b.type = 'button';
+            b.onclick = function () { show(t[0]); }; buttons[t[0]] = b; bar.appendChild(b);
+        });
+        show('results');
+    }
+    root.weimarResultsTabs = weimarResultsTabs;
+})(typeof window !== 'undefined' ? window : globalThis);

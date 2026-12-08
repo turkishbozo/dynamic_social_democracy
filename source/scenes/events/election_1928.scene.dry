@@ -333,6 +333,9 @@ on-arrival: {!
     for (var party of Q.parties) {
         Q[party + '_votes'] = Math.round(Q[party + '_votes'] * normalization_factor * 10) / 10;
     }
+    // Seats: the Weimar seat law on the district map (weimar_seats_game.js). The old adjustment-factor
+    // calculation below only runs if the seat system is unavailable.
+    if (typeof weimarGameSeats !== 'function' || !weimarGameSeats(Q)) {
     // Step 1: Calculate adjusted values and the sum for redistribution
     for (var party of Q.parties) {
         let factor = Q['adjustmentFactors_' + party] || 1.0; // Default to 1.0 if not set
@@ -414,6 +417,7 @@ if (new_party_sum > 0) {
     }
     console.log(Q.spd_r)
 }
+} // end of the old seat calculation
 if (Q.election_boycott) {
     Q.dnef_votes += Q.spd_votes;
     Q.spd_votes = 0;
@@ -574,6 +578,13 @@ if (Q.cnblp_votes) Q.cnblp_r = Math.round(Q.cnblp_votes * Q.adjustmentFactors_ot
 if (Q.wp_votes) Q.wp_r = Math.round(Q.wp_votes * Q.adjustmentFactors_other * 10) / 10;
 if (Q.csvd_votes) Q.csvd_r = Math.round(Q.csvd_votes * Q.adjustmentFactors_other * 10) / 10;
 if (Q.aspd_votes) Q.aspd_r = Math.round(Q.aspd_votes * Q.adjustmentFactors_other * 10) / 10;
+if (Q.weimar_seats_used) {
+    // Small parties' seats straight from the seat law
+    Q.cnblp_r = Q.ws_cnblp_r;
+    Q.wp_r = Q.ws_wp_r;
+    Q.csvd_r = Q.csvd_formed ? Q.ws_csvd_r : 0;
+    Q.aspd_r = Q.ws_aspd_r;
+}
 
 if (Q.dnef_formed) {
     Q.cnblp_r = 0;
@@ -588,6 +599,7 @@ if (Q.electoral_threshold > 1) {
 Q.true_other_r = Q.other_r - Q.cnblp_r - Q.wp_r - Q.csvd_r - Q.aspd_r;
 if (!Q.csvd_formed && !Q.aspd_other) Q.true_other_r += Q.csvd_r;
 if (!Q.aspd_other) Q.true_other_r += Q.aspd_r;
+if (Q.weimar_seats_used) Q.true_other_r = Math.max(0, Math.round(Q.true_other_r * 10) / 10);
 
 if (!Q.bavaria_spd) Q.bvp_votes = Q.z_votes*0.2;
 if (Q.bavaria_spd) Q.bvp_votes = Q.z_votes*0.1;
@@ -600,11 +612,15 @@ if (Q.bvp_votes > 3.6 && !Q.cvp_formed) {
 } else if (Q.bvp_votes > 3.9 && Q.cvp_formed) {
     Q.bvp_votes = 3.9;
 }
+if (!Q.z_dnef && Q.weimar_seats_used) {
+    Q.bvp_r = Math.min(Q.ws_bvp_r, Q.z_r);   // BVP seats straight from the seat law
+} else {
 if (!Q.z_dnef) Q.bvp_r = Q.bvp_votes*1.05;
 if (Q.bvp_r > 3.7 && !Q.cvp_formed) {
     Q.bvp_r = 3.7;
 } else if (Q.bvp_r > 4.0 && Q.cvp_formed) {
     Q.bvp_r = 4.0;
+}
 }
 
 if (!Q.z_dnef) Q.bvp_r = parseFloat(Q.bvp_r.toFixed(1));
@@ -1767,6 +1783,8 @@ if (window && d3) {
         d3.select("#party_support_history").datum(Q.party_support_records).call(lines_2);
     }
 }
+// Results / Map / Constituencies tabs (weimar_results_ui.js)
+if (typeof weimarResultsTabs === 'function') weimarResultsTabs(Q);
 !}
 go-to: achievement_check_e
 
