@@ -1,12 +1,11 @@
 // Weimar Reichstag seats from the game's voter groups.
-// 1. Each party's national vote is spread over 1,062 districts by who lives there (voter groups) and the
-//    party's regional pull (Germany to Save district data). The NSDAP has no regional pull of its own:
-//    its map follows its voter groups.
-// 2. Constituency corrections cover what voter groups can't express. The 1928 set (exact for 1928) fades
-//    into the post-1930 set (1930 + 1932, half strength) as the NSDAP grows from 3% to 18%.
-// 3. Others is split into the real small parties: Landvolk/farmers (rural), Economic Party (middle class),
+// 1. Each party's national vote is spread over 1,062 districts by who lives there (1925 census, in the game's
+//    voter groups) and the party's regional pull, fitted on the real county results (Falter & Hänisch, GESIS
+//    ZA8013): a 1928 pull that fades into a post-1930 pull (1930/1932/1933) as the NSDAP grows from 3% to 25%.
+//    National totals always equal the game's vote shares.
+// 2. Others is split into the real small parties: Landvolk/farmers (rural), Economic Party (middle class),
 //    CSVD (workers, once formed); the rest by each constituency's 1928 make-up.
-// 4. Seats follow the Reichswahlgesetz: 60,000 votes per seat in each constituency, remainders pooled in
+// 3. Seats follow the Reichswahlgesetz: 60,000 votes per seat in each constituency, remainders pooled in
 //    constituency associations, then the Reich list (capped at the party's regional seats).
 //    Joint lists pool their remainders.
 (function (root) {
@@ -14,13 +13,13 @@
     var QUOTA = 60000;
     var BAV_CONS = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55;
     var OTHER_PARTS = [
-        { id: 'R', classes: ['rural'], aff: function (a) { return a.cnbl !== undefined ? a.cnbl : (a.rlb !== undefined ? a.rlb : 1); } },
-        { id: 'M', classes: ['new_middle', 'old_middle'], aff: function (a) { return a.wp !== undefined ? a.wp : 1; } },
-        { id: 'W', classes: ['workers'], aff: function (a) { return a.vrp !== undefined ? a.vrp : 1; } },
-        { id: 'X', classes: ['unemployed', 'catholics'], aff: function (a) { return a.vrp !== undefined ? a.vrp : 1; } }
+        { id: 'R', classes: ['rural'] },
+        { id: 'M', classes: ['new_middle', 'old_middle'] },
+        { id: 'W', classes: ['workers'] },
+        { id: 'X', classes: ['unemployed', 'catholics'] }
     ];
 
-    // Which historical parties a game party takes its map from (regional pull and corrections).
+    // Which historical parties a game party takes its regional pull from.
     function geoKeys(p, f) {
         switch (p) {
             case 'spd': return ['spd'];
@@ -44,17 +43,9 @@
         return n ? s / n : 1;
     }
 
-    // Corrections for this election: 1928 set fading into the post-1930 set as the NSDAP grows.
-    function blendFactors(data, nsdapShare) {
-        var w = Math.max(0, Math.min(1, ((nsdapShare || 0) - 3) / 15)), out = {};
-        Object.keys(data.cf28).forEach(function (c) {
-            out[c] = {};
-            Object.keys(data.cf28[c]).forEach(function (k) {
-                out[c][k] = Math.exp((1 - w) * Math.log(data.cf28[c][k]) + w * Math.log(data.cfPost[c][k]));
-            });
-        });
-        return out;
-    }
+    // How far the map has moved from the 1928 pattern to the post-1930 one: 0 while the NSDAP is at 3% or less,
+    // 1 from 25% (the county results put 1930, at 18%, about two-thirds of the way).
+    function eraWeight(nsdapShare) { return Math.max(0, Math.min(1, ((nsdapShare || 0) - 3) / 22)); }
 
     // Spread national shares over districts; returns votes per constituency per list.
     function project(data, inp) {
@@ -73,26 +64,25 @@
                 OTHER_PARTS.forEach(function (part, k) {
                     if (contrib[k] <= 0) return;
                     lists.push({ id: 'other_' + part.id, share: share * contrib[k] / tot, keys: ['other'],
-                        support: CLASSES.map(function (c, ci) { return part.classes.indexOf(c) >= 0 ? (sup[ci] || 0) : 0; }),
-                        aff: function (d) { return part.aff(d.a); } });
+                        support: CLASSES.map(function (c, ci) { return part.classes.indexOf(c) >= 0 ? (sup[ci] || 0) : 0; }) });
                 });
             } else {
                 var keys = geoKeys(p, inp.flags || {});
-                lists.push({ id: p, share: share, keys: keys, support: sup,
-                    aff: function (d) { return mean(keys, function (k) { return d.a[k]; }); } });
+                lists.push({ id: p, share: share, keys: keys, support: sup });
             }
         });
         var ts = lists.reduce(function (s, l) { return s + l.share; }, 0);
         lists.forEach(function (l) { l.share = l.share / ts * 100; });
-        var cf = inp.factors;
+        var w = eraWeight(inp.national.nsdap), slot = {};
+        (data.parties || []).forEach(function (p, i) { slot[p] = i; });
         var base = ids.map(function (id) {
-            var d = districts[id], dv = d.p.reduce(function (s, part) { return s + part[1]; }, 0) || 1;
-            var cw = CLASSES.map(function (c) { return c === 'unemployed' ? unemp : (d.w[c] || 0) * (100 - unemp) / 100; });
+            var d = districts[id];
+            // the game's own weighting: four occupation groups (adding up to 100), plus the unemployed and the Catholics on top
+            var cw = CLASSES.map(function (c) { return c === 'unemployed' ? unemp : (d.w[c] || 0); });
+            var pull = d.pull28.map(function (x, i) { return Math.exp((1 - w) * Math.log(x) + w * Math.log(d.pullPost[i])); });
             return lists.map(function (l) {
                 var pts = 0; for (var c = 0; c < 6; c++) pts += cw[c] * l.support[c] / 100;
-                var k = 0;
-                d.p.forEach(function (part) { var f = cf[part[0]]; k += (f ? mean(l.keys, function (key) { return f[key]; }) : 1) * part[1] / dv; });
-                return pts * l.aff(d) * k;
+                return pts * mean(l.keys, function (key) { return slot[key] === undefined ? undefined : pull[slot[key]]; });
             });
         });
         // Fit so the national totals come out exactly as the game's vote shares.
@@ -206,7 +196,6 @@
     //        totalVotes, flags:{year, cvp_formed, dnvp_dvp_formed, csvd_formed, aspd_other}, ineligible:{list:1},
     //        connections:{list:group} }
     function allocate(data, inp) {
-        inp.factors = blendFactors(data, inp.national.nsdap);
         var cons = project(data, inp);
         splitOthers(data, cons, inp.flags || {});
         splitCatholic(cons);
