@@ -7,9 +7,9 @@
         other: '#a0a0a0', sapd: '#9B2233', srpd: '#F4A460', dnf: '#003755', kvp: '#0087DC', lvp: '#FFCC00', dnef: '#BFC8CC' };
     // Minor parties inside Others (list id, label, map colour). Landvolk, WP and ASPD follow the game's colours
     // (a shade deeper for the map); the CSVD uses the game's Christian-Social purple so it isn't confused with the BVP.
-    var MINOR = [['agr_cnblp', 'Landvolk', '#3FAE85'], ['wp', 'Economic Party', '#9C7B4C'], ['csvd', 'CSVD', '#6D5298'],
-        ['agr_dbp', "Farmers' Party (DBP)", '#7A8B2A'], ['agr_rlb', 'Landbund', '#8DBB45'], ['agr_slv', 'Saxon Landvolk', '#5FA37E'],
-        ['dhp', 'Guelphs (DHP)', '#1F6B45'], ['vrp', 'VRP', '#C2185B'], ['aspd', 'ASPD', '#fe9e00'], ['tiny', 'Splinter lists', '#a0a0a0']];
+    var MINOR = [['agr_cnblp', 'CNBLP', '#3FAE85'], ['wp', 'WP', '#9C7B4C'], ['csvd', 'CSVD', '#6D5298'],
+        ['agr_dbp', 'DBP', '#7A8B2A'], ['agr_rlb', 'WBWB', '#8DBB45'], ['agr_slv', 'SLV', '#5FA37E'],
+        ['dhp', 'DHP', '#1F6B45'], ['vrp', 'VRP', '#C2185B'], ['aspd', 'ASPD', '#fe9e00'], ['tiny', 'Splinter lists', '#a0a0a0']];
     var MINOR_IDS = MINOR.map(function (m) { return m[0]; });
     var BAV = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55;
     var SVG_NS = 'http://www.w3.org/2000/svg';

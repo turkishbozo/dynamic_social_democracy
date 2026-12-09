@@ -1644,7 +1644,7 @@ Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 2;
 Q['catholics_z'] = (Q['catholics_z'] || 0) - 3;
 Q['catholics_spd'] = (Q['catholics_spd'] || 0) - 3;
 Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) + 6;
-OtherLists.add(Q, ['agr_rlb'], { rural: -(6) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { rural: -(6) });
 Q['pro_republic'] = (Q['pro_republic'] || 0) - 6;
 !}
 go-to: election_menu
@@ -1660,11 +1660,11 @@ Q['wurttemberg_right'] = 1;
 Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
 Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
-OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { rural: (4) });
 Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
 Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 3;
 Q['catholics_z'] = (Q['catholics_z'] || 0) + 2;
-OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { catholics: (1) });
 !}
 go-to: election_menu
 
@@ -1679,12 +1679,12 @@ Q['wurttemberg_republican'] = 1;
 Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
 Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
-OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { rural: (4) });
 Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2;
 Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
 Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 3;
 Q['catholics_z'] = (Q['catholics_z'] || 0) + 2;
-OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { catholics: (1) });
 Q['catholics_srpd'] = (Q['catholics_srpd'] || 0) + 1;
 !}
 go-to: election_menu
@@ -1714,7 +1714,7 @@ Q['wurttemberg_weimar'] = 1;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
 Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + 2;
 Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + 2;
-OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { rural: (4) });
 Q['z_relation'] = (Q['z_relation'] || 0) + 3;
 Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 3;
 Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 3;
@@ -1722,7 +1722,7 @@ Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
 Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 2;
 Q['catholics_spd'] = (Q['catholics_spd'] || 0) + 2;
 Q['catholics_z'] = (Q['catholics_z'] || 0) + 1;
-OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { catholics: (1) });
 Q['sa_strength'] = (Q['sa_strength'] || 0) - 25;
 !}
 go-to: election_menu
@@ -1747,7 +1747,7 @@ Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2;
 Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 2;
 Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 2;
 Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 2;
-OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp'], { rural: (4) });
 Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 3;
 Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 3;
 Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;

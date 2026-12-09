@@ -992,8 +992,8 @@ Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 1;
 Q['workers_spd'] = (Q['workers_spd'] || 0) - 1;
  if ((!(((Q['lvp_formed'] || 0)) !== 0)) ) { Q['workers_ddp'] = (Q['workers_ddp'] || 0) + 1; } 
  if ((((Q['lvp_formed'] || 0)) !== 0) ) { Q['workers_lvp'] = (Q['workers_lvp'] || 0) + 1; } 
- if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (1) }); } 
- if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (1) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { rural: (1) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { old_middle: (1) }); } 
  if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 1; } 
  if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 1; } 
 Q['saxony_toleration'] = 0;
@@ -1147,9 +1147,9 @@ Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
 Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2; } 
- if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { rural: (2) }); } 
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2; } 
- if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { old_middle: (2) }); } 
 Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
 Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2; } 
@@ -1172,9 +1172,9 @@ Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
 Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2; } 
- if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { rural: (2) }); } 
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2; } 
- if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { old_middle: (2) }); } 
 Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
 Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
  if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2; } 
@@ -1199,9 +1199,9 @@ Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
  if ((((Q['dnf_formed'] || 0)) !== 0) ) { Q['rural_dnf'] = (Q['rural_dnf'] || 0) - 2; } 
  if ((((Q['dnf_formed'] || 0)) !== 0) ) { Q['old_middle_dnf'] = (Q['old_middle_dnf'] || 0) - 2; } 
 Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2;
-OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { rural: (2) });
 Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2;
-OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) });
+OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { old_middle: (2) });
 Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
 Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
  if ((((Q['kvp_formed'] || 0)) !== 0) ) { Q['workers_kvp'] = (Q['workers_kvp'] || 0) - 2; } 
@@ -1326,8 +1326,8 @@ Q['saxony_right_2'] = 1;
 Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
 Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
 Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
- if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
- if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { rural: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'wp'], { old_middle: (2) }); } 
  if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 2; } 
  if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; } 
 Q['saxony_toleration'] = 0;

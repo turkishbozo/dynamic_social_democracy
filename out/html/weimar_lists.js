@@ -14,6 +14,7 @@ var OtherLists = (function () {
         if (l === 'csvd') return !!Q.csvd_formed && !Q.stegerwald_path;
         if (l === 'aspd') return !!Q.aspd_other;
         if (l === 'agr_cnblp') return !Q.landvolk_gone;
+        if (l === 'agr_slv') return !Q.slv_folded && !Q.landvolk_gone;   // ran on the Landvolk list from 1930
         return true;
     }
 
@@ -115,6 +116,13 @@ var OtherLists = (function () {
     // Splinter lists: drain slowly towards a floor, whatever happens.
     function monthly(Q) {
         mix(Q);
+        // From 1930 the Saxon Landvolk runs on the Landvolk (CNBLP) list: its voters join it for good.
+        if ((Q.year || 0) >= 1930 && !Q.slv_folded) {
+            var f = amounts(Q);
+            if (!Q.landvolk_gone) GROUPS.forEach(function (g, i) { f.agr_cnblp[i] += f.agr_slv[i]; f.agr_slv[i] = 0; });
+            store(Q, f);
+            Q.slv_folded = 1;
+        }
         var low = Q.vrp_inflation_low === undefined ? START_INFLATION : Q.vrp_inflation_low;
         var infl = Q.inflation || 0;
         if (infl < low) {
