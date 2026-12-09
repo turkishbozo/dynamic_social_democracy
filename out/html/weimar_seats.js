@@ -26,7 +26,7 @@
         switch (p) {
             case 'spd': return ['spd'];
             case 'kpd': return ['kpd'];
-            case 'z': return f.cvp_formed ? ['z', 'dnvp'] : ['z'];
+            case 'z': return ['z'];   // a CVP's gains beyond the old Centre are mapped separately (inp.zSplit)
             case 'ddp': return ['ddp'];
             case 'dvp': return ['dvp'];
             case 'dnvp': return ['dnvp'];
@@ -97,6 +97,29 @@
                     lists.push({ id: l, share: share * contrib[k] / tot, own: (data.lists || []).indexOf(l), keys: LIST_KEYS[l] || [],
                         support: CLASSES.map(function (c, ci) { return (sup[ci] || 0) * (mix[l][ci] || 0); }) });
                 });
+            } else if (p === 'z' && inp.zSplit) {
+                // CVP (Stegerwald's reform, the rename, or a merger). Bavaria keeps exactly the BVP vote a plain Centre would get
+                // (no CVP in Bavaria). Elsewhere, support up to the Centre's 1928 level in each voter group keeps the Centre's map,
+                // and support above it is mapped like the parties it came from (zSplit.keys; none: by the voter mix only).
+                var plain = project(data, Object.assign({}, inp, { zSplit: null, wantDistricts: false }));
+                var bav = 0, all = 0;
+                Object.keys(plain).forEach(function (c) {
+                    Object.keys(plain[c]).forEach(function (l) { all += plain[c][l]; if (l === 'z' && BAVARIA[c]) bav += plain[c][l]; });
+                });
+                var bavShare = all > 0 ? bav / all * 100 : 0, rest = Math.max(0, share - bavShare);
+                var start = inp.zSplit.start;
+                var core = sup.map(function (s, ci) { return Math.min(s, start[ci]); });
+                var gain = sup.map(function (s, ci) { return Math.max(0, s - start[ci]); });
+                var wc = 0, wg = 0;   // the two parts' weight outside Bavaria
+                ids.forEach(function (id) {
+                    var d = districts[id]; if (BAVARIA[d.p[0][0]]) return;
+                    CLASSES.forEach(function (c, ci) { var x = d.v * (c === 'unemployed' ? unemp : (d.w[c] || 0)); wc += x * core[ci]; wg += x * gain[ci]; });
+                });
+                if (bavShare > 0) lists.push({ id: 'z_bav', share: bavShare, keys: ['z'], support: sup, region: 'bavaria' });
+                if (rest > 0 && wc + wg > 0) {
+                    if (wc > 0) lists.push({ id: 'z', share: rest * wc / (wc + wg), keys: ['z'], support: core, region: 'not_bavaria' });
+                    if (wg > 0) lists.push({ id: 'z_ext', share: rest * wg / (wc + wg), keys: inp.zSplit.keys || [], support: gain, region: 'not_bavaria' });
+                }
             } else {
                 var keys = geoKeys(p, inp.flags || {});
                 lists.push({ id: p, share: share, keys: keys, support: sup });
@@ -124,6 +147,7 @@
                     if (l.id === 'agr_dbp' && (inp.flags || {}).dbp_north_gone && !BAVARIA[d.p[0][0]]) return 0;   // only the Bavarian League is left
                     return pts * (d.lp[l.own] || 0);
                 }
+                if (l.region && (l.region === 'bavaria') !== !!BAVARIA[d.p[0][0]]) return 0;   // CVP split: Bavaria / the rest
                 return pts * mean(l.keys, function (key) { return slot[key] === undefined ? undefined : pull[slot[key]]; });
             });
         });
@@ -144,7 +168,7 @@
         if (inp.wantDistricts) {   // district vote shares (%) for the results map
             inp.districtShares = {};
             ids.forEach(function (id, di) {
-                var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) { var to = (inp.merge || {})[l.id] || l.id; o[to] = (o[to] || 0) + shares[di][k] * 100; } });
+                var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) { var to = (l.id === 'z_ext' || l.id === 'z_bav') ? 'z' : ((inp.merge || {})[l.id] || l.id); o[to] = (o[to] || 0) + shares[di][k] * 100; } });
                 inp.districtShares[id] = o;
             });
         }
@@ -255,6 +279,7 @@
         var cons = project(data, inp);
         if (!data.lists) splitOthers(data, cons, inp.flags || {});
         mergeLists(cons, inp.merge);
+        mergeLists(cons, { z_ext: 'z', z_bav: 'z' });   // the CVP's parts are one list
         splitCatholic(cons);
         var inel = { tiny: 1 }; Object.keys(inp.ineligible || {}).forEach(function (l) { inel[l] = 1; });
         var r = weimar(cons, data.assoc, inel, inp.connections);

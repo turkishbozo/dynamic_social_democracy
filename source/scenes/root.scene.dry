@@ -141,6 +141,7 @@ Q.z_leader = "Marx";
 Q.z_ideology = "Right";
 Q.cvp_ideology = "Moderate";
 Q.stegerwald_path = 0;
+Q.z_interconfessional = 0;   // set by Stegerwald's reform of the Centre (seat map: CVP gains spread beyond the Centre's regions)
 Q.nsdap_leader = "Hitler";
 Q.nsdap_chancellor = "Hitler";
 

@@ -43,8 +43,18 @@ function weimarGameSeats(Q) {
         var cw = {}; WeimarSeats.CLASSES.forEach(function (c) { cw[c] = Q[c] || 0; });
         // the NSDAP's regional switch follows its highest share so far (monthly polls and elections), so it never moves back
         Q.nsdap_map_peak = Math.max(Q.nsdap_map_peak || 0, national.nsdap || 0);
+        // CVP: once the Centre has gone through Stegerwald's reform, been renamed CVP, or merged with other parties, its support
+        // above the Centre's 1928 level is mapped like where it came from (DNVP/KVP or DVP; otherwise the voter mix only).
+        var zSplit = null;
+        if (Q.z_interconfessional || Q.z_party_name === 'CVP' || Q.cvp_formed || Q.cvp_dvp_formed || Q.cvp_kvp_formed) {
+            var zKeys = [];
+            if (Q.cvp_formed || Q.cvp_kvp_formed) zKeys.push('dnvp');
+            if (Q.cvp_dvp_formed || (Q.cvp_formed && Q.dnvp_dvp_formed)) zKeys.push('dvp');
+            zSplit = { start: [5, 10, 6, 5, 1, 49], keys: zKeys };   // workers, new middle, old middle, rural, unemployed, Catholics
+        }
         var inputs = {
             nsdapPeak: Q.nsdap_map_peak,
+            zSplit: zSplit,
             national: national, support: support, classWeights: cw, unemployment: Q.unemployed || 0, totalVotes: totalVotes,
             flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other, dbp_north_gone: Q.dbp_north_gone },
             ineligible: ineligible, connections: conn,
