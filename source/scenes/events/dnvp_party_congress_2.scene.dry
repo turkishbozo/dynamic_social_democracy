@@ -36,14 +36,18 @@ Q['dnvp_historical_1929'] = 1;
  if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['csvd_stegerwald'] = 1; } 
 Q['dnvp_r'] = (Q['dnvp_r'] || 0) - 2;
 Q['other_r'] = (Q['other_r'] || 0) + 2;
-Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 3;
- if ((!(((Q['stegerwald_path'] || 0)) !== 0)) ) { OtherLists.add(Q, ['csvd'], { workers: (3) }); } 
- if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['workers_z'] = (Q['workers_z'] || 0) + 3; } 
-Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 3;
-Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 1;
- if ((!(((Q['stegerwald_path'] || 0)) !== 0)) ) { OtherLists.add(Q, ['csvd'], { new_middle: (3) }); } 
- if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['new_middle_z'] = (Q['new_middle_z'] || 0) + 3; } 
-OtherLists.add(Q, ['csvd'], { old_middle: (1) });
+if ((Q['stegerwald_path'] || 0) !== 0) {
+    // Stegerwald's Zentrum takes in the Christian Socials
+    Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 3; Q['workers_z'] = (Q['workers_z'] || 0) + 3;
+    Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 3; Q['new_middle_z'] = (Q['new_middle_z'] || 0) + 3;
+    Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 1; OtherLists.add(Q, ['csvd'], { old_middle: (1) });
+} else {
+    // The CSVD: mainly middle-class, with the Christian trade unions behind it (about 2.5% of the vote, as in 1930)
+    Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 4;
+    Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 8;
+    Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 5;
+    OtherLists.add(Q, ['csvd'], { workers: 4, new_middle: 8, old_middle: 5 });
+}
 Q['pro_republic'] = (Q['pro_republic'] || 0) - 3;
 Q['dvp_right'] = (Q['dvp_right'] || 0) + 1;
 Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
