@@ -41,7 +41,10 @@ function weimarGameSeats(Q) {
         var VOTES = { 1928: 30753247, 1929: 32800000, 1930: 34956471, 1931: 36000000, 1932: 36882964 };
         var totalVotes = VOTES[Q.year] || (Q.year < 1928 ? VOTES[1928] : 39343331);
         var cw = {}; WeimarSeats.CLASSES.forEach(function (c) { cw[c] = Q[c] || 0; });
+        // the NSDAP's regional switch follows its highest share so far (monthly polls and elections), so it never moves back
+        Q.nsdap_map_peak = Math.max(Q.nsdap_map_peak || 0, national.nsdap || 0);
         var inputs = {
+            nsdapPeak: Q.nsdap_map_peak,
             national: national, support: support, classWeights: cw, unemployment: Q.unemployed || 0, totalVotes: totalVotes,
             flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other, dbp_north_gone: Q.dbp_north_gone },
             ineligible: ineligible, connections: conn,

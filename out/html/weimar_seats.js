@@ -45,9 +45,35 @@
         return n ? s / n : 1;
     }
 
-    // How far the map has moved from the 1928 pattern to the post-1930 one: 0 while the NSDAP is at 3% or less,
-    // 1 from 25% (the county results put 1930, at 18%, about two-thirds of the way).
-    function eraWeight(nsdapShare) { return Math.max(0, Math.min(1, ((nsdapShare || 0) - 3) / 22)); }
+    // How far the map has moved from the 1928 pattern to the post-1930 one, by the NSDAP's national share
+    // (its highest so far, so the switch never moves back). Two speeds for the NSDAP's own map:
+    //  - areas catching up (East Prussia, Pomerania, Silesia...): half done at 8%, 75% at 18%, complete at 22%;
+    //    the other parties' maps follow this curve too;
+    //  - the 1928 head start fading (Franconia, Palatinate, Chemnitz-Zwickau...): half done at 8%, complete at 18%.
+    // Sources: Prussian provincial elections of Nov 1929 (about 60% switched at roughly 5-8% nationally),
+    // the 1930 Reichstag election, and Franconia's head start being gone by 1930 in both its Catholic and Protestant parts.
+    function piecewise(points, n) {
+        if (n <= points[0][0]) return 0;
+        for (var k = 1; k < points.length; k++) {
+            if (n <= points[k][0]) { var a = points[k - 1], b = points[k]; return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); }
+        }
+        return 1;
+    }
+    function eraWeight(nsdapShare) { return piecewise([[3, 0], [8, 0.5], [18, 0.75], [22, 1]], nsdapShare || 0); }
+    function headStartWeight(nsdapShare) { return piecewise([[3, 0], [8, 0.5], [18, 1]], nsdapShare || 0); }
+    // Average NSDAP change between the two maps (vote-weighted), so "catching up" and "head start" are measured against the country
+    var meanShiftCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+    function meanNsdapShift(data, ni) {
+        if (meanShiftCache && meanShiftCache.has(data)) return meanShiftCache.get(data);
+        var sw = 0, sd = 0;
+        Object.keys(data.districts).forEach(function (id) {
+            var d = data.districts[id];
+            sw += d.v; sd += d.v * (Math.log(Math.max(d.pullPost[ni], 1e-9)) - Math.log(Math.max(d.pull28[ni], 1e-9)));
+        });
+        var m = sw ? sd / sw : 0;
+        if (meanShiftCache) meanShiftCache.set(data, m);
+        return m;
+    }
 
     // Spread national shares over districts; returns votes per constituency per list.
     function project(data, inp) {
@@ -78,13 +104,20 @@
         });
         var ts = lists.reduce(function (s, l) { return s + l.share; }, 0);
         lists.forEach(function (l) { l.share = l.share / ts * 100; });
-        var w = eraWeight(inp.national.nsdap), slot = {};
+        var nsdapLevel = Math.max(inp.national.nsdap || 0, inp.nsdapPeak || 0);
+        var w = eraWeight(nsdapLevel), wHead = headStartWeight(nsdapLevel), slot = {};
         (data.parties || []).forEach(function (p, i) { slot[p] = i; });
+        var ni = slot.nsdap, meanShift = ni === undefined ? 0 : meanNsdapShift(data, ni);
         var base = ids.map(function (id) {
             var d = districts[id];
             // the game's own weighting: four occupation groups (adding up to 100), plus the unemployed and the Catholics on top
             var cw = CLASSES.map(function (c) { return c === 'unemployed' ? unemp : (d.w[c] || 0); });
-            var pull = d.pull28.map(function (x, i) { return Math.exp((1 - w) * Math.log(Math.max(x, 1e-9)) + w * Math.log(Math.max(d.pullPost[i], 1e-9))); });
+            var pull = d.pull28.map(function (x, i) {
+                var a = Math.log(Math.max(x, 1e-9)), b = Math.log(Math.max(d.pullPost[i], 1e-9));
+                if (i !== ni) return Math.exp((1 - w) * a + w * b);
+                var shift = b - a - meanShift;   // > 0: catching up; < 0: losing its 1928 head start
+                return Math.exp(a + w * meanShift + (shift > 0 ? w : wHead) * shift);
+            });
             return lists.map(function (l) {
                 var pts = 0; for (var c = 0; c < 6; c++) pts += cw[c] * l.support[c] / 100;
                 if (l.own !== undefined && l.own >= 0) {

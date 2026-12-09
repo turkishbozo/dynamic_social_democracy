@@ -14,6 +14,9 @@ if (Q.in_social_liberal_coalition && Q.secularized && Q.abortion_rights && Q.wom
     this.achieve('kulturkampf')
 }
 
+// Highest NSDAP poll share so far: the seat map's regional switch follows this, so it never moves back
+if ((Q.nsdap_votes || 0) > (Q.nsdap_map_peak || 0)) Q.nsdap_map_peak = Q.nsdap_votes;
+
 const q = dendryUI.dendryEngine.state.qualities;
 const dynamicMode = q.dynamic_mode;
 const historicalMode = q.historical_mode;
