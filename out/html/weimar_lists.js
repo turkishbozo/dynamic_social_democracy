@@ -23,6 +23,10 @@ var OtherLists = (function () {
             var start = (typeof WEIMAR_SEATS_DATA !== 'undefined' && WEIMAR_SEATS_DATA.otherMix28) || {};
             Q.other_mix = {};
             LISTS.forEach(function (l) { Q.other_mix[l] = (start[l] || [0, 0, 0, 0, 0, 0]).slice(); });
+            GROUPS.forEach(function (g, i) {   // the stored shares are rounded: make each group add up to exactly 1
+                var s = 0; LISTS.forEach(function (l) { s += Q.other_mix[l][i]; });
+                if (s > 0) LISTS.forEach(function (l) { Q.other_mix[l][i] /= s; });
+            });
         }
         return Q.other_mix;
     }
@@ -88,6 +92,42 @@ var OtherLists = (function () {
         scale(Q, 'agr_dbp', 0.9);
         Q.dbp_north_gone = 1;
     }
+    // Multiply a list's slice of Others by f in every voter group. The difference goes to (or comes from) the other running
+    // lists in that group, in proportion to what each holds, so the Others rows and the main parties do not change.
+    function reshare(Q, l, f) {
+        var a = amounts(Q);
+        GROUPS.forEach(function (g, i) {
+            var rest = LISTS.filter(function (k) { return k !== l && exists(Q, k) && a[k][i] > 0; });
+            var held = rest.reduce(function (s, k) { return s + a[k][i]; }, 0);
+            if (held <= 0) return;
+            var d = Math.min(a[l][i] * (f - 1), held);
+            a[l][i] += d;
+            rest.forEach(function (k) { a[k][i] -= d * a[k][i] / held; });
+        });
+        store(Q, a);
+    }
+    var START_INFLATION = 2.9;      // the game's inflation in May 1928
+    var VRP_LOSS_PER_POINT = 0.15;  // VRP voters lost for each point inflation falls to a new low
+    var TINY_FLOOR = 0.15;          // splinter lists settle at 15% of their 1928 strength...
+    var TINY_DRAIN = 0.045;         // ...losing 4.5% a month of what they have above that
+    // Run once a month.
+    // VRP (savers ruined by the 1923 inflation): loses voters each time inflation falls to a new low; never wins them back.
+    // Splinter lists: drain slowly towards a floor, whatever happens.
+    function monthly(Q) {
+        mix(Q);
+        var low = Q.vrp_inflation_low === undefined ? START_INFLATION : Q.vrp_inflation_low;
+        var infl = Q.inflation || 0;
+        if (infl < low) {
+            reshare(Q, 'vrp', Math.pow(1 - VRP_LOSS_PER_POINT, low - infl));
+            Q.vrp_inflation_low = infl;
+        }
+        var left = Q.tiny_left === undefined ? 1 : Q.tiny_left;
+        if (left > TINY_FLOOR) {
+            var next = TINY_FLOOR + (left - TINY_FLOOR) * (1 - TINY_DRAIN);
+            reshare(Q, 'tiny', next / left);
+            Q.tiny_left = next;
+        }
+    }
     // Lists that run as one list: list -> the list it joined.
     function merges(Q) {
         if (Q.landvolk_gone) return null;
@@ -99,5 +139,5 @@ var OtherLists = (function () {
         }
         return null;
     }
-    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges };
+    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges, reshare: reshare, monthly: monthly };
 })();
