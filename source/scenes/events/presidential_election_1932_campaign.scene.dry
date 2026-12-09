@@ -345,7 +345,19 @@ The finances of the Hindenburg campaign are in disarray. Influential industriali
 title: Gunther Gereke has miraculously presented millions of Reichsmarks from an unknown source.
 view-if: bruning_time or chancellor == "Goerdeler"
 max-visits: 1
-on-arrival: hindenburg_funds += 3; new_middle_kvp += 2; old_middle_kvp += 2; rural_kvp += 4; new_middle_dnvp += 2 if dnvp_ideology == "Moderate"; old_middle_dnvp += 2 if dnvp_ideology == "Moderate"; rural_dnvp += 4 if dnvp_ideology == "Moderate"; rural_other += 4 if not kvp_formed; rural_nsdap -= 4 if rural_nsdap_normalized >= 35; pro_republic += 3; embezzle_1 = 1
+on-arrival: {!
+Q['hindenburg_funds'] = (Q['hindenburg_funds'] || 0) + 3;
+Q['new_middle_kvp'] = (Q['new_middle_kvp'] || 0) + 2;
+Q['old_middle_kvp'] = (Q['old_middle_kvp'] || 0) + 2;
+Q['rural_kvp'] = (Q['rural_kvp'] || 0) + 4;
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 4; } 
+ if ((!(((Q['kvp_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp'], { rural: (4) }); } 
+ if (((Q['rural_nsdap_normalized'] || 0) >= 35) ) { Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 4; } 
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['embezzle_1'] = 1;
+!}
 go-to: embezzlement_options
 
 Gunther Gereke, [? if dnvp_ideology == "Moderate": <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Radical": <span style="color: #7FCEB1;">**CNBLP**</span>?] member responsible for raising funds for the Hindenburg campaign, has managed to secure and disburse seven million marks to the campaign—though some of these funds have been diverted to his own party. The volume of private and corporate donations alone would have been insufficient to cover the campaign's expenses, making it evident that state financing played a role.
@@ -368,7 +380,19 @@ All present agreed that a decisive victory for Hindenburg and a campaign free fr
 title: We will use the state to finance Hindenburg's reelection.
 view-if: spd_in_government and not bruning_time
 max-visits: 1
-on-arrival: hindenburg_funds += 3; new_middle_kvp += 2; old_middle_kvp += 2; rural_kvp += 4; new_middle_dnvp += 2 if dnvp_ideology == "Moderate"; old_middle_dnvp += 2 if dnvp_ideology == "Moderate"; rural_dnvp += 4 if dnvp_ideology == "Moderate"; rural_other += 4 if not kvp_formed; rural_nsdap -= 4 if rural_nsdap_normalized >= 35; pro_republic += 3; embezzle_1 = 1
+on-arrival: {!
+Q['hindenburg_funds'] = (Q['hindenburg_funds'] || 0) + 3;
+Q['new_middle_kvp'] = (Q['new_middle_kvp'] || 0) + 2;
+Q['old_middle_kvp'] = (Q['old_middle_kvp'] || 0) + 2;
+Q['rural_kvp'] = (Q['rural_kvp'] || 0) + 4;
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 4; } 
+ if ((!(((Q['kvp_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp'], { rural: (4) }); } 
+ if (((Q['rural_nsdap_normalized'] || 0) >= 35) ) { Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 4; } 
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['embezzle_1'] = 1;
+!}
 go-to: embezzlement_options
 
 We have contacted Gunther Gereke, [? if dnvp_ideology == "Moderate": <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Radical": <span style="color: #7FCEB1;">**CNBLP**</span>?] member responsible for raising funds for the Hindenburg campaign, and provided him with a sizable donation to secure and disburse five million marks to the campaign—though some of these funds have been diverted to his own party. This development has pleased both Schleicher and Hindenburg himself, who never expected us to prioritize state funds for a political campaign over feeding children. Not that the public will ever find out.
@@ -378,7 +402,26 @@ title: Our government in Prussia will distribute funds to pro-Hindenburg organiz
 subtitle: This would involve financing the bourgeois parties.
 view-if: spd_prussia and not bruning_time
 max-visits: 1
-on-arrival: hindenburg_funds += 1; ddp_relation += 5; z_relation += 5; lvp_relation += 5; ddp_left += 1; pro_republic += 3; new_middle_ddp += 3; old_middle_ddp += 3; new_middle_dvp += 3 if dvp_ideology != "Right"; old_middle_dvp += 3 if dvp_ideology != "Right"; new_middle_lvp += 3; old_middle_lvp += 3; new_middle_nsdap -= 3 if new_middle_nsdap_normalized >= 40; old_middle_nsdap -= 3 if new_middle_nsdap_normalized >= 40; rural_other += 3; rb_militancy += 0.06; sa_strength -= 50; embezzle_2 = 1
+on-arrival: {!
+Q['hindenburg_funds'] = (Q['hindenburg_funds'] || 0) + 1;
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 5;
+Q['z_relation'] = (Q['z_relation'] || 0) + 5;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 5;
+Q['ddp_left'] = (Q['ddp_left'] || 0) + 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 3;
+Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 3;
+ if ((Q['dvp_ideology'] != "Right") ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 3; } 
+ if ((Q['dvp_ideology'] != "Right") ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 3; } 
+Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 3;
+Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 3;
+ if (((Q['new_middle_nsdap_normalized'] || 0) >= 40) ) { Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 3; } 
+ if (((Q['new_middle_nsdap_normalized'] || 0) >= 40) ) { Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 3; } 
+OtherLists.add(Q, ['agr_dbp'], { rural: (3) });
+Q['rb_militancy'] = (Q['rb_militancy'] || 0) + 0.06;
+Q['sa_strength'] = (Q['sa_strength'] || 0) - 50;
+Q['embezzle_2'] = 1;
+!}
 go-to: embezzlement_options
 
 We have met with politicians from the [? if lvp_formed: <span style="color: #FFCC00;">LVP</span>?][? if not lvp_formed: <span style="color: #D3C24D;">[+ ddp_name +]</span>?], the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] Party, the Reichsbanner, and even some <span style="color: #000000;">rep</span><span style="color: #DD0000;">ubl</span><span style="color: #FFCC00;">ican</span> peasant unions. We have agreed to allocate Prussian state funds to their groups, strengthening the Hindenburg campaign among those excluded from the official committee while also improving our relationship with these factions.
@@ -595,11 +638,11 @@ if (Q.hindenburg_support) {
 if (Q.rlb_nazi) {
     Q.rlb_hindenburg = 0;
     Q.rural_nsdap += Q.rural_other*0.1;
-    Q.rural_other *= 0.9;
+    OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (0.9) });
     Q.rural_dnvp *= 0.9;
 } else if (!Q.rlb_nazi) {
     Q.rlb_hindenburg = 1;
-    Q.rural_other += 4;
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (4) });
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_dnvp += 2;
     } else {
@@ -698,7 +741,19 @@ The finances of the Hindenburg campaign are in disarray. Influential industriali
 title: Gunther Gereke has miraculously presented millions of Reichsmarks from an unknown source.
 view-if: bruning_time
 max-visits: 1
-on-arrival: hindenburg_funds += 3; new_middle_kvp += 2; old_middle_kvp += 2; rural_kvp += 4; new_middle_dnvp += 2 if dnvp_ideology == "Moderate"; old_middle_dnvp += 2 if dnvp_ideology == "Moderate"; rural_dnvp += 4 if dnvp_ideology == "Moderate"; rural_other += 4 if not kvp_formed; rural_nsdap -= 4 if rural_nsdap_normalized >= 35; pro_republic += 3; embezzle_1_op = 1
+on-arrival: {!
+Q['hindenburg_funds'] = (Q['hindenburg_funds'] || 0) + 3;
+Q['new_middle_kvp'] = (Q['new_middle_kvp'] || 0) + 2;
+Q['old_middle_kvp'] = (Q['old_middle_kvp'] || 0) + 2;
+Q['rural_kvp'] = (Q['rural_kvp'] || 0) + 4;
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 4; } 
+ if ((!(((Q['kvp_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_cnblp'], { rural: (4) }); } 
+ if (((Q['rural_nsdap_normalized'] || 0) >= 35) ) { Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 4; } 
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['embezzle_1_op'] = 1;
+!}
 go-to: embezzlement_options_op
 
 Gunther Gereke, [? if dnvp_ideology == "Moderate": <span style="color: #3E88B3;">**DNVP**</span>?][? if dnvp_ideology == "Radical": <span style="color: #7FCEB1;">**CNBLP**</span>?] member responsible for raising funds for the Hindenburg campaign, has managed to secure and disburse seven million marks to the campaign—though some of these funds have been diverted to his own party. The volume of private and corporate donations alone would have been insufficient to cover the campaign's expenses, making it evident that state financing, particularly from the Reichswehr, played a role.
@@ -864,11 +919,11 @@ if (Q.hindenburg_support) {
 if (Q.rlb_nazi) {
     Q.rlb_hindenburg = 0;
     Q.rural_nsdap += Q.rural_other*0.1;
-    Q.rural_other *= 0.9;
+    OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (0.9) });
     Q.rural_dnvp *= 0.9;
 } else if (!Q.rlb_nazi) {
     Q.rlb_hindenburg = 1;
-    Q.rural_other += 4;
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (4) });
     if (Q.dnvp_ideology == "Moderate") {
         Q.rural_dnvp += 2;
     } else {

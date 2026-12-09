@@ -29,7 +29,26 @@ The "unity of the no" against <span style="color: #9B0000;">Marxism</span> has b
 go-to: dnvpsplit if young_plan_signatures >= 10 and was_in_right_coalition == 0 and tariffs >= 0 and land_reform < 1 and not dvp_reform and not lvp_formed; hugenbergremoval if (young_plan_signatures < 10 and was_in_right_coalition == 0) or (young_plan_signatures < 10 and was_in_right_coalition == 1 and (tariffs >= 0 or land_reform <= 0 or lvp_formed)); completednvpsplit if young_plan_signatures >= 10 and (was_in_right_coalition == 1 or (tariffs < 0 or land_reform > 0 or dvp_reform = 1 or lvp_formed)) and not stegerwald_path; completednvpsplit_stegerwald if young_plan_signatures >= 10 and (was_in_right_coalition == 1 or (tariffs < 0 or land_reform > 0 or dvp_reform = 1 or lvp_formed)) and stegerwald_path
 
 @dnvpsplit
-on-arrival: dnvp_split = 1; dnvp_historical_1929 = 1; csvd_formed = 1 if not stegerwald_path; csvd_stegerwald = 1 if stegerwald_path; dnvp_r -= 2; other_r += 2; workers_dnvp -= 3; workers_other += 3 if not stegerwald_path; workers_z += 3 if stegerwald_path; new_middle_dnvp -= 3; old_middle_dnvp -= 1; new_middle_other += 3 if not stegerwald_path; new_middle_z += 3 if stegerwald_path; old_middle_other += 1; pro_republic -= 3; dvp_right += 1; ddp_right += 1; lvp_right += 1
+on-arrival: {!
+Q['dnvp_split'] = 1;
+Q['dnvp_historical_1929'] = 1;
+ if ((!(((Q['stegerwald_path'] || 0)) !== 0)) ) { Q['csvd_formed'] = 1; } 
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['csvd_stegerwald'] = 1; } 
+Q['dnvp_r'] = (Q['dnvp_r'] || 0) - 2;
+Q['other_r'] = (Q['other_r'] || 0) + 2;
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 3;
+ if ((!(((Q['stegerwald_path'] || 0)) !== 0)) ) { OtherLists.add(Q, ['csvd'], { workers: (3) }); } 
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['workers_z'] = (Q['workers_z'] || 0) + 3; } 
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 3;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 1;
+ if ((!(((Q['stegerwald_path'] || 0)) !== 0)) ) { OtherLists.add(Q, ['csvd'], { new_middle: (3) }); } 
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['new_middle_z'] = (Q['new_middle_z'] || 0) + 3; } 
+OtherLists.add(Q, ['csvd'], { old_middle: (1) });
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 3;
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 1;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
+Q['lvp_right'] = (Q['lvp_right'] || 0) + 1;
+!}
 face-image: img/CSVD.jpg
 
 The <span style="color: #6D5298;">Christian Socials</span> within the <span style="color: #3E88B3;">**DNVP**</span> have been wanting to separate themselves for a while now, the Young Plan referendum debacle has given them the pretext. During the vote on the "Freedom Law" in the Reichstag, they went against Westarp's compromise solution and denounced Hugenberg, causing him to expel the renegade deputies. They were soon joined in leaving the party by many members of the "Young Conservative" faction. 

@@ -27,7 +27,31 @@ Despite some dissent from the more <span style="color: #000000;">rep</span><span
 [? if stegerwald_path: As a result of Stegerwald capturing the <span style="color: #3E88B3;">**DNVP**</span>'s working-class voters, the party is refocusing to reach out to Catholics. ?]
 
 @christiansocial
-on-arrival: dnvp_leader = "Lambach"; workers_dnvp += 20; workers_dnvp += 5 if unions_independent; workers_spd -= 5; workers_kpd -= 2; z_workers -= 5 if stegerwald_path; labor_dissent += 10; old_middle_dnvp -= 5; old_middle_dnf += 5; new_middle_dnvp += 2; new_middle_other -= 2; workers_other -= 4; rural_dnvp -= 6; rural_dnf += 4; rural_dvp += 4; old_middle_dvp += 6; new_middle_dvp += 6; rural_lvp += 4; old_middle_lvp += 6; new_middle_lvp += 6; ddp_right += 1; dvp_right += 2; lvp_right += 2
+on-arrival: {!
+Q['dnvp_leader'] = "Lambach";
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) + 20;
+ if ((((Q['unions_independent'] || 0)) !== 0) ) { Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) + 5; } 
+Q['workers_spd'] = (Q['workers_spd'] || 0) - 5;
+Q['workers_kpd'] = (Q['workers_kpd'] || 0) - 2;
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['z_workers'] = (Q['z_workers'] || 0) - 5; } 
+Q['labor_dissent'] = (Q['labor_dissent'] || 0) + 10;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 5;
+Q['old_middle_dnf'] = (Q['old_middle_dnf'] || 0) + 5;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) + 2;
+OtherLists.add(Q, ['csvd'], { new_middle: -(2) });
+OtherLists.add(Q, ['csvd'], { workers: -(4) });
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) - 6;
+Q['rural_dnf'] = (Q['rural_dnf'] || 0) + 4;
+Q['rural_dvp'] = (Q['rural_dvp'] || 0) + 4;
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 6;
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 6;
+Q['rural_lvp'] = (Q['rural_lvp'] || 0) + 4;
+Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 6;
+Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 6;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 2;
+Q['lvp_right'] = (Q['lvp_right'] || 0) + 2;
+!}
 face-image: img/dnvpposter.jpg
 
 The exodus of workers from our support base has greatly strengthened the <span style="color: #6D5298;">Christian Socials</span> within the <span style="color: #3E88B3;">**DNVP**</span>, who seek to take advantage of our alienation of the trade unions. 
@@ -35,7 +59,25 @@ The exodus of workers from our support base has greatly strengthened the <span s
 Walther Lambach has been elected leader of the <span style="color: #3E88B3;">**DNVP**</span>, a trade union leader and the center of discourse within their party in the last congress. He claims a middle ground between socialism and capitalism, and to reconcile capital and labor, it remains to be seen how his leadership would impact the political landscape.
 
 @youngconservative
-on-arrival: dnvp_leader = "Treviranus"; true_christian_democracy = 1; rural_dnf += 3; old_middle_dnf += 3; rural_other -= 3; old_middle_other -= 3; new_middle_other -= 3; new_middle_dnvp += 3; workers_dnvp += 1; catholics_dnvp += 3; catholics_other -= 3; pro_republic += 5; dvp_left += 2; ddp_left += 1; lvp_left += 2; catholics_dnvp += 3 if stegerwald_path; catholics_other -= 3 if stegerwald_path
+on-arrival: {!
+Q['dnvp_leader'] = "Treviranus";
+Q['true_christian_democracy'] = 1;
+Q['rural_dnf'] = (Q['rural_dnf'] || 0) + 3;
+Q['old_middle_dnf'] = (Q['old_middle_dnf'] || 0) + 3;
+OtherLists.add(Q, ['csvd'], { rural: -(3) });
+OtherLists.add(Q, ['csvd'], { old_middle: -(3) });
+OtherLists.add(Q, ['csvd'], { new_middle: -(3) });
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) + 3;
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) + 1;
+Q['catholics_dnvp'] = (Q['catholics_dnvp'] || 0) + 3;
+OtherLists.add(Q, ['csvd'], { catholics: -(3) });
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 5;
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 2;
+Q['ddp_left'] = (Q['ddp_left'] || 0) + 1;
+Q['lvp_left'] = (Q['lvp_left'] || 0) + 2;
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { Q['catholics_dnvp'] = (Q['catholics_dnvp'] || 0) + 3; } 
+ if ((((Q['stegerwald_path'] || 0)) !== 0) ) { OtherLists.add(Q, ['csvd'], { catholics: -(3) }); }
+!}
 face-image: img/portraits/Treviranus.jpg
 
 The reluctance for the party around Hergt and Westarp to fully commit to a democratic party has been increasingly under fire from the <span style="color: #6D5298;">Christian Socials</span> and "Young Conservatives", and [? if young_plan_signatures < 10 and pro_republic_8 < 70: the failure for the referendum against the Young Plan to reach the signature threshold has tipped the balance in their favor?][? if weimar_ref_signatures < 30 and pro_republic_8 >= 70: the underperformance of the referendum for the revision of the <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> constitution has tipped the balance in their favor?][? if (was_in_center_right_coalition == 1 and pro_republic_8 >= 70 and pro_republic >= 70) and not (weimar_ref_signatures < 30 and pro_republic_8 >= 70) and not (young_plan_signatures < 10 and pro_republic_8 < 70): the national opinion increasingly shifting in favor of <span style="color: #000000;">rep</span><span style="color: #DD0000;">ub</span><span style="color: #FFCC00;">lic</span>?]. 

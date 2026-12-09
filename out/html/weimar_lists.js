@@ -1,0 +1,103 @@
+// The small parties inside Others.
+// The game keeps one Others row per voter group (Q.workers_other, Q.rural_other, ...). This file keeps, next to it,
+// each small list's share of that row (Q.other_mix: list -> 6 shares, in the order of OtherLists.GROUPS).
+// Any ordinary change to an Others row therefore moves every list in proportion within that voter group.
+// Events that concern one list call the functions below instead, so only that list gains or loses.
+var OtherLists = (function () {
+    var GROUPS = ['workers', 'new_middle', 'old_middle', 'rural', 'unemployed', 'catholics'];
+    var LISTS = ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'dhp', 'wp', 'vrp', 'csvd', 'aspd', 'tiny'];
+    var DBP_OUTSIDE_BAVARIA = 0.21;   // share of the Farmers' Party's 1928 vote cast outside Bavaria (incl. the Pfalz)
+
+    function list(x) { return typeof x === 'string' ? [x] : x; }
+    // Whether a list is running at the moment (the CSVD and ASPD have to be founded; the Landvolk can merge away).
+    function exists(Q, l) {
+        if (l === 'csvd') return !!Q.csvd_formed && !Q.stegerwald_path;
+        if (l === 'aspd') return !!Q.aspd_other;
+        if (l === 'agr_cnblp') return !Q.landvolk_gone;
+        return true;
+    }
+
+    // The mix, created from the real 1928 make-up the first time it is needed.
+    function mix(Q) {
+        if (!Q.other_mix) {
+            var start = (typeof WEIMAR_SEATS_DATA !== 'undefined' && WEIMAR_SEATS_DATA.otherMix28) || {};
+            Q.other_mix = {};
+            LISTS.forEach(function (l) { Q.other_mix[l] = (start[l] || [0, 0, 0, 0, 0, 0]).slice(); });
+        }
+        return Q.other_mix;
+    }
+    // Support points each list holds in each voter group right now.
+    function amounts(Q) {
+        var m = mix(Q), a = {};
+        LISTS.forEach(function (l) { a[l] = GROUPS.map(function (g, i) { return Math.max(0, Q[g + '_other'] || 0) * (m[l][i] || 0); }); });
+        return a;
+    }
+    // Write amounts back: the Others rows become the sums, the mix the shares.
+    function store(Q, a, groupsTouched) {
+        var m = mix(Q);
+        GROUPS.forEach(function (g, i) {
+            if (groupsTouched && groupsTouched.indexOf(g) < 0) return;
+            var tot = 0; LISTS.forEach(function (l) { tot += a[l][i]; });
+            if (tot > 0) LISTS.forEach(function (l) { m[l][i] = a[l][i] / tot; });
+            if ((Q[g + '_other'] || 0) >= 0) Q[g + '_other'] = tot;
+        });
+    }
+
+    // Add (or remove) support points in some voter groups, all of it going to the named list(s).
+    // Several lists share a change in proportion to what each holds in that group. A list cannot lose more than it has.
+    // If none of the named lists is running, the change is spread over all of Others as before.
+    function add(Q, lists, deltas) {
+        lists = list(lists).filter(function (l) { return exists(Q, l); });
+        if (!lists.length) lists = LISTS;
+        var a = amounts(Q), touched = [];
+        Object.keys(deltas).forEach(function (g) {
+            var i = GROUPS.indexOf(g), d = deltas[g]; if (i < 0 || !d) return; touched.push(g);
+            var held = lists.reduce(function (s, l) { return s + a[l][i]; }, 0);
+            if (d > 0) {
+                lists.forEach(function (l) { a[l][i] += held > 0 ? d * a[l][i] / held : d / lists.length; });
+            } else {
+                var take = Math.min(-d, held);
+                lists.forEach(function (l) { if (held > 0) a[l][i] -= take * a[l][i] / held; });
+            }
+        });
+        store(Q, a, touched);
+    }
+    // The same size of change as multiplying the whole Others row by f, taken from the named list(s) only.
+    function cut(Q, lists, factors) {
+        var d = {};
+        Object.keys(factors).forEach(function (g) { d[g] = -(1 - factors[g]) * Math.max(0, Q[g + '_other'] || 0); });
+        add(Q, lists, d);
+    }
+    // Multiply a list's own support by f in the given groups (all groups if none given).
+    function scale(Q, l, f, groups) {
+        var a = amounts(Q), touched = groups || GROUPS;
+        touched.forEach(function (g) { a[l][GROUPS.indexOf(g)] *= f; });
+        store(Q, a, touched);
+    }
+    // A list (or part of it) joins a main party: its voters move over.
+    function moveTo(Q, l, party, frac, groups) {
+        if (frac === undefined) frac = 1;
+        var a = amounts(Q), touched = groups || GROUPS;
+        touched.forEach(function (g) { var i = GROUPS.indexOf(g), x = a[l][i] * frac; Q[g + '_' + party] = (Q[g + '_' + party] || 0) + x; a[l][i] -= x; });
+        store(Q, a, touched);
+    }
+    // The Farmers' Party's northern wing defects to the DDP; only the Bavarian Peasants' League is left, and it loses 10%.
+    function dbpCollapse(Q) {
+        if (Q.dbp_north_gone) return;
+        moveTo(Q, 'agr_dbp', Q.lvp_formed ? 'lvp' : 'ddp', DBP_OUTSIDE_BAVARIA);
+        scale(Q, 'agr_dbp', 0.9);
+        Q.dbp_north_gone = 1;
+    }
+    // Lists that run as one list: list -> the list it joined.
+    function merges(Q) {
+        if (Q.landvolk_gone) return null;
+        if (Q.agr_merge === 'landbund') return { agr_cnblp: 'agr_rlb', agr_slv: 'agr_rlb' };
+        if (Q.agr_merge === 'shared') {
+            var m = { agr_rlb: 'agr_cnblp', agr_slv: 'agr_cnblp' };
+            if (Q.cnblp_dbp) m.agr_dbp = 'agr_cnblp';
+            return m;
+        }
+        return null;
+    }
+    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges };
+})();

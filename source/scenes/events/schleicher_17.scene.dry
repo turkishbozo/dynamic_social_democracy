@@ -74,13 +74,13 @@ if (!Q.kvp_formed) {
 
     Q.rural_kvp = 8;
     Q.rural_dnvp -= 6;
-    Q.rural_other -= 2;
+    OtherLists.add(Q, ['agr_cnblp'], { rural: -(2) });
 
     Q.unemployed_kvp = 0;
 
     Q.catholics_kvp = 4;
     Q.catholics_dnvp -= 3;
-    Q.catholics_other -= 1;
+    OtherLists.add(Q, ['agr_cnblp'], { catholics: -(1) });
 
     Q.kvp_r = Math.round((Q.other_r*0.2) * 10) / 10 ;
     Q.other_r = Math.round((Q.other_r - Q.kvp_r) * 10) / 10 ;

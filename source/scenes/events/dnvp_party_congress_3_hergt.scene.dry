@@ -29,7 +29,25 @@ Recently, discussions have emerged about a new referendum—one designed to unit
 @schiele
 choose-if: land_reform >= 1 or rural_spd_normalized >= 30 or rural_nsdap_normalized >= rural_dnvp_normalized
 unavailable-subtitle: There is no suitable pretext for a leadership change.
-on-arrival: dnvp_leader = "Schiele"; rural_dnvp += 6; rural_nsdap -= 3; rural_dnf -= 3; rural_dnvp += rural_other; rural_other = rural_other*0.2; new_middle_dnvp -= 3; new_middle_nsdap += 3; workers_dnvp -= 1; workers_nsdap += 1; catholics_dnvp += 7; catholics_other -= 2; catholics_z -= 5; z_relation -= 5; dnvp_r += other_r*0.3; other_r = other_r*0.7; dvp_right += 3; lvp_right += 2
+on-arrival: {!
+Q['dnvp_leader'] = "Schiele";
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 6;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 3;
+Q['rural_dnf'] = (Q['rural_dnf'] || 0) - 3;
+OtherLists.moveTo(Q, 'agr_cnblp', 'dnvp'); Q['landvolk_gone'] = 1;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 3;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) + 3;
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 1;
+Q['workers_nsdap'] = (Q['workers_nsdap'] || 0) + 1;
+Q['catholics_dnvp'] = (Q['catholics_dnvp'] || 0) + 7;
+Q['catholics_other'] = (Q['catholics_other'] || 0) - 2;
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 5;
+Q['z_relation'] = (Q['z_relation'] || 0) - 5;
+Q['dnvp_r'] = (Q['dnvp_r'] || 0) + ((Q['other_r'] || 0) * 0.3);
+Q['other_r'] = ((Q['other_r'] || 0) * 0.7);
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 3;
+Q['lvp_right'] = (Q['lvp_right'] || 0) + 2;
+!}
 face-image: img/portraits/schiele.jpg
 
 [? if land_reform >= 1 : Due to the land reform policies enacted by our[? if not spd_in_government:&nbsp;previous?] government, the <span style="color: #385A38;">agrarian</span> conservative elites have made it their strongest effort to rally the German right against them. This involves orchestrating a leadership change within the <span style="color: #3E88B3;">**DNVP**</span>, the primary political home of <span style="color: #385A38;">agrarian</span> conservatism. Oskar Hergt has been persuaded to resign, in favor of the president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>), Martin Schiele. They hope that by electing the most influential figure in the agricultural community, they can safeguard the relevance of organized agriculture within Germany. ?][? if rural_spd_normalized >= 30 and land_reform == 0 : With the <span style="color: #c00000;">**SPD**</span> making significant inroads among rural voters, the <span style="color: #3E88B3;">**DNVP**</span> and its <span style="color: #385A38;">agrarian</span> elites have persuaded Oskar Hergt to resign, passing the party's leadership to Martin Schiele, the president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>). They hope that the most influential figure in the agricultural community can stem the tide and maintain the historic bond between agriculture and German conservatism in the years ahead. ?][? if rural_nsdap_normalized >= rural_dnvp_normalized and rural_spd_normalized < 30 and land_reform == 0 : Due to the significant inroads made by the insurgent <span style="color: #7A3C00;">**NSDAP**</span> among their primary rural voter base, the <span style="color: #3E88B3;">**DNVP**</span> and its agrarian elites have persuaded Oskar Hergt to step down, passing the party’s leadership to Martin Schiele, president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>). They hope that the most influential figure in the agricultural community can stem the tide and maintain the historic bond between organized agriculture and German conservatism in the years ahead. ?]

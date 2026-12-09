@@ -64,9 +64,9 @@ Q.unemployed_kvp -= 4;
 Q.new_middle_kvp -= 2;
 
 if (Q.aspd_other) {
-    Q.workers_other -= 4; 
-    Q.unemployed_other -= 4;
-    Q.new_middle_other -= 2;
+    OtherLists.add(Q, ['aspd'], { workers: -(4) }); 
+    OtherLists.add(Q, ['aspd'], { unemployed: -(4) });
+    OtherLists.add(Q, ['aspd'], { new_middle: -(2) });
 }
 !}
 

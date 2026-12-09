@@ -3,15 +3,17 @@
 //    voter groups) and the party's regional pull, fitted on the real county results (Falter & Hänisch, GESIS
 //    ZA8013): a 1928 pull that fades into a post-1930 pull (1930/1932/1933) as the NSDAP grows from 3% to 25%.
 //    National totals always equal the game's vote shares.
-// 2. Others is split into the real small parties: Landvolk/farmers (rural), Economic Party (middle class),
-//    CSVD (workers, once formed); the rest by each constituency's 1928 make-up.
+// 2. Others is the sum of the real small lists (Landvolk, Landbund, Saxon Landvolk, Farmers' Party, Guelphs, WP,
+//    VRP, CSVD, ASPD, splinters). The game keeps each list's share of Others in every voter group (Q.other_mix);
+//    each list is spread with its own map, fitted on the same county results (the ASPD borrows the SPD's).
 // 3. Seats follow the Reichswahlgesetz: 60,000 votes per seat in each constituency, remainders pooled in
 //    constituency associations, then the Reich list (capped at the party's regional seats).
 //    Joint lists pool their remainders.
 (function (root) {
     var CLASSES = ['workers', 'new_middle', 'old_middle', 'rural', 'unemployed', 'catholics'];
     var QUOTA = 60000;
-    var BAV_CONS = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55;
+    var BAV_CONS = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55, BAVARIA = { 24: 1, 25: 1, 26: 1, 27: 1 };
+    var LIST_KEYS = { aspd: ['spd'] };   // lists with no map of their own borrow a main party's
     var OTHER_PARTS = [
         { id: 'R', classes: ['rural'] },
         { id: 'M', classes: ['new_middle', 'old_middle'] },
@@ -56,15 +58,18 @@
             var share = inp.national[p] || 0; if (share <= 0) return;
             var sup = inp.support[p] || CLASSES.map(function () { return 1; });
             if (p === 'other') {
-                var contrib = OTHER_PARTS.map(function (part) {
-                    return part.classes.reduce(function (s, c) { return s + (inp.classWeights[c] || 0) * (sup[CLASSES.indexOf(c)] || 0); }, 0);
+                // Others is the sum of the minor lists: each list holds a share of Others in every voter group
+                // (inp.otherMix, list -> 6 shares; the shares of all lists add up to 1 in each group).
+                var mix = inp.otherMix || data.otherMix28 || {};
+                var lids = Object.keys(mix), contrib = lids.map(function (l) {
+                    return CLASSES.reduce(function (s, c, ci) { return s + (inp.classWeights[c] || 0) * (sup[ci] || 0) * (mix[l][ci] || 0); }, 0);
                 });
                 var tot = contrib.reduce(function (a, b) { return a + b; }, 0);
                 if (tot <= 0) return;
-                OTHER_PARTS.forEach(function (part, k) {
+                lids.forEach(function (l, k) {
                     if (contrib[k] <= 0) return;
-                    lists.push({ id: 'other_' + part.id, share: share * contrib[k] / tot, keys: ['other'],
-                        support: CLASSES.map(function (c, ci) { return part.classes.indexOf(c) >= 0 ? (sup[ci] || 0) : 0; }) });
+                    lists.push({ id: l, share: share * contrib[k] / tot, own: (data.lists || []).indexOf(l), keys: LIST_KEYS[l] || [],
+                        support: CLASSES.map(function (c, ci) { return (sup[ci] || 0) * (mix[l][ci] || 0); }) });
                 });
             } else {
                 var keys = geoKeys(p, inp.flags || {});
@@ -82,6 +87,10 @@
             var pull = d.pull28.map(function (x, i) { return Math.exp((1 - w) * Math.log(Math.max(x, 1e-9)) + w * Math.log(Math.max(d.pullPost[i], 1e-9))); });
             return lists.map(function (l) {
                 var pts = 0; for (var c = 0; c < 6; c++) pts += cw[c] * l.support[c] / 100;
+                if (l.own !== undefined && l.own >= 0) {
+                    if (l.id === 'agr_dbp' && (inp.flags || {}).dbp_north_gone && !BAVARIA[d.p[0][0]]) return 0;   // only the Bavarian League is left
+                    return pts * (d.lp[l.own] || 0);
+                }
                 return pts * mean(l.keys, function (key) { return slot[key] === undefined ? undefined : pull[slot[key]]; });
             });
         });
@@ -101,7 +110,10 @@
         }
         if (inp.wantDistricts) {   // district vote shares (%) for the results map
             inp.districtShares = {};
-            ids.forEach(function (id, di) { var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) o[l.id] = shares[di][k] * 100; }); inp.districtShares[id] = o; });
+            ids.forEach(function (id, di) {
+                var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) { var to = (inp.merge || {})[l.id] || l.id; o[to] = (o[to] || 0) + shares[di][k] * 100; } });
+                inp.districtShares[id] = o;
+            });
         }
         var scale = inp.totalVotes / V, cons = {};
         ids.forEach(function (id, di) {
@@ -137,6 +149,17 @@
             OTHER_PARTS.forEach(function (p) { parts[p.id] = row['other_' + p.id] || 0; delete row['other_' + p.id]; });
             var lists = splitParts(data, c, parts, f);
             Object.keys(lists).forEach(function (l) { row[l] = (row[l] || 0) + lists[l]; });
+        });
+    }
+
+    // Lists that merged run as one list (inp.merge: list -> list it joined).
+    function mergeLists(cons, merge) {
+        if (!merge) return;
+        Object.keys(cons).forEach(function (c) {
+            Object.keys(merge).forEach(function (from) {
+                var to = merge[from]; if (!to || to === from || cons[c][from] === undefined) return;
+                cons[c][to] = (cons[c][to] || 0) + cons[c][from]; delete cons[c][from];
+            });
         });
     }
 
@@ -197,7 +220,8 @@
     //        connections:{list:group} }
     function allocate(data, inp) {
         var cons = project(data, inp);
-        splitOthers(data, cons, inp.flags || {});
+        if (!data.lists) splitOthers(data, cons, inp.flags || {});
+        mergeLists(cons, inp.merge);
         splitCatholic(cons);
         var inel = { tiny: 1 }; Object.keys(inp.ineligible || {}).forEach(function (l) { inel[l] = 1; });
         var r = weimar(cons, data.assoc, inel, inp.connections);
@@ -210,5 +234,5 @@
         return { pct: pct, seats: party, lists: r.seats, total: r.total, cons: cons, byCons: r.byCons, pooled: r.pooled, districts: inp.districtShares };
     }
 
-    root.WeimarSeats = { allocate: allocate, project: project, weimar: weimar, splitParts: splitParts, CLASSES: CLASSES };
+    root.WeimarSeats = { allocate: allocate, project: project, weimar: weimar, splitParts: splitParts, mergeLists: mergeLists, CLASSES: CLASSES };
 })(typeof window !== 'undefined' ? window : globalThis);

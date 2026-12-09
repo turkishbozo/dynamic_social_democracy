@@ -789,11 +789,11 @@ if (Q.hindenburg_run) {
     if (Q.rlb_nazi) {
         Q.rlb_hindenburg = 0;
         Q.rural_nsdap += Q.rural_other * 0.1;
-        Q.rural_other *= 0.9;
+        OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (0.9) });
         Q.rural_dnvp *= 0.9;
     } else if (!Q.rlb_nazi) {
         Q.rlb_hindenburg = 1;
-        Q.rural_other += 4;
+        OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (4) });
         if (Q.dnvp_ideology == "Moderate") {
             Q.rural_dnvp += 2;
         } else {

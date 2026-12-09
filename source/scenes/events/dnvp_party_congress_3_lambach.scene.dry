@@ -86,7 +86,28 @@ At the same time, Westarp is careful not to alienate the <span style="color: #6D
 @schiele
 choose-if: schiele_trigger
 unavailable-subtitle: The <span style="color: #385A38;">agrarian</span> wing believes Westarp can help heal the divided party.
-on-arrival: dnvp_leader = "Schiele"; pro_republic -= 5; rural_dnvp += 12; rural_nsdap -= 4; rural_dnf -= 4; rural_dvp -= 2; rural_dnvp += rural_other; rural_other = rural_other*0.3; new_middle_dnvp -= 4; new_middle_spd += 2; new_middle_ddp += 1; new_middle_nsdap += 1; workers_dnvp -= 10; workers_spd += 6; workers_nsdap += 4; catholics_dnvp += 3; catholics_other -= 1; catholics_z -= 2; z_relation -= 3; dnvp_r += other_r*0.3; other_r = other_r*0.7
+on-arrival: {!
+Q['dnvp_leader'] = "Schiele";
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 5;
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 12;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 4;
+Q['rural_dnf'] = (Q['rural_dnf'] || 0) - 4;
+Q['rural_dvp'] = (Q['rural_dvp'] || 0) - 2;
+OtherLists.moveTo(Q, 'agr_cnblp', 'dnvp'); Q['landvolk_gone'] = 1;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 4;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + 2;
+Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) + 1;
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 10;
+Q['workers_spd'] = (Q['workers_spd'] || 0) + 6;
+Q['workers_nsdap'] = (Q['workers_nsdap'] || 0) + 4;
+Q['catholics_dnvp'] = (Q['catholics_dnvp'] || 0) + 3;
+Q['catholics_other'] = (Q['catholics_other'] || 0) - 1;
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 2;
+Q['z_relation'] = (Q['z_relation'] || 0) - 3;
+Q['dnvp_r'] = (Q['dnvp_r'] || 0) + ((Q['other_r'] || 0) * 0.3);
+Q['other_r'] = ((Q['other_r'] || 0) * 0.7);
+!}
 face-image: img/portraits/schiele.jpg
 
 [? if land_reform >= 1 : Due to the land reform policies enacted by our[? if not spd_in_government:&nbsp;previous?] government, the <span style="color: #385A38;">agrarian</span> conservative elites have made it their strongest effort to rally the German right against them. To this end, they have elected Martin Schiele, president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>), as chairman of the <span style="color: #3E88B3;">**DNVP**</span>. By electing the most influential figure in the agricultural community, the party aims to safeguard the role of organized agriculture in Germany, and to restore the tarnished reputation the party has incurred under Lambach. ?][? if rural_spd_normalized >= 30 and land_reform == 0 : With the <span style="color: #c00000;">**SPD**</span> making significant inroads among rural voters, the <span style="color: #3E88B3;">**DNVP**</span> and its <span style="color: #385A38;">agrarian</span> elites have elected the president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>), Martin Schiele, to the chairmanship of the <span style="color: #3E88B3;">**DNVP**</span>. By electing the most influential figure in the agricultural community, they aim to safeguard the role of organized agriculture in Germany, and to restore the tarnished reputation the party has incurred under Lambach. ?][? if rural_nsdap_normalized >= (rural_dnvp_normalized + 10) and rural_spd_normalized < 30 and land_reform == 0 : The significant inroads made by the insurgent <span style="color: #7A3C00;">**NSDAP**</span> among their primary rural voter base under Lambach's tenure has deeply unsettled the party's <span style="color: #385A38;">agrarian</span> conservatives. In response, they have elected the president of the <span style="color: #006400;">National Rural League</span> (<span style="color: #006400;">RLB</span>), Martin Schiele, as the new party leader. They believe that appointing Schiele, the most influential figure in the agricultural community, will halt this trend and preserve the longstanding alliance between agriculture and German conservatism by restoring the party’s tarnished reputation among rural voters after Lambach’s tenure.?]The new agrarian focus of the <span style="color: #3E88B3;">**DNVP**</span> has alienated the working-class voters initially drawn to Lambach. In response, the <span style="color: #6D5298;">Christian Social</span> wing attempts to counteract this by successfully pressuring Schiele and Westarp to retain some of its worker-friendly provisions in its program.

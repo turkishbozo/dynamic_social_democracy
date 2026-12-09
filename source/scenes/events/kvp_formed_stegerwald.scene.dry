@@ -6,29 +6,29 @@ Q.parties_graph.push('kvp');
 
 Q.workers_kvp = 2;
 Q.workers_dnvp -= 2;
-Q.workers_other -= 1;
+OtherLists.add(Q, ['agr_cnblp', 'wp'], { workers: -(1) });
 Q.workers_z += 1;
 
 Q.new_middle_kvp = 5;
 Q.new_middle_dnvp -= 5;
-Q.new_middle_other -= 4;
+OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: -(4) });
 Q.new_middle_z += 3;
 
 Q.old_middle_kvp = 8;
 Q.old_middle_dnvp -= 4;
-Q.old_middle_other -= 6;
+OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: -(6) });
 Q.old_middle_z += 2;
 
 Q.rural_kvp = 10;
 Q.rural_dnvp -= 7;
-Q.rural_other -= 5;
+OtherLists.add(Q, ['agr_cnblp', 'wp'], { rural: -(5) });
 Q.rural_z += 2;
 
 Q.unemployed_kvp = 0;
 
 Q.catholics_kvp = 2;
 Q.catholics_dnvp -= 4;
-Q.catholics_other -= 2;
+OtherLists.add(Q, ['agr_cnblp', 'wp'], { catholics: -(2) });
 Q.catholics_z += 4
 
 Q.kvp_r = Math.round((Q.dnvp_r / 2 + 1) * 10) / 10;

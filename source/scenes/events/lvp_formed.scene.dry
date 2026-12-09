@@ -17,9 +17,9 @@ Q.unemployed_lvp = Q.unemployed_ddp + Q.unemployed_dvp
 Q.catholics_lvp = Q.catholics_ddp + Q.catholics_dvp
 
 if (Q.electoral_threshold < 5) {
-    Q.new_middle_other -= 4;
-    Q.old_middle_other -= 4;
-    Q.rural_other -= 2;
+    OtherLists.add(Q, ['wp'], { new_middle: -(4) });
+    OtherLists.add(Q, ['wp'], { old_middle: -(4) });
+    OtherLists.add(Q, ['wp'], { rural: -(2) });
     Q.new_middle_lvp += 4
     Q.old_middle_lvp += 4
     Q.rural_lvp += 4

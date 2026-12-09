@@ -28,7 +28,28 @@ if (Q.dvp_right > (Q.dvp_left*1.5) || (Q.dvp_right > (Q.dvp_left + 4))) {
 go-to: curtius if dvp_leader == "Curtius" and dvp_ideology != "Right"; luther if dvp_leader == "Luther" and dvp_ideology != "Right"; dingeldey if dvp_ideology == "Right"
 
 @curtius
-on-arrival: dvp_leader = "Curtius"; liberal_cooperation += 2; bourgeois_cooperation -= 1; dvp_left += 5; dvp_relation += 3; new_middle_dvp += 4; new_middle_nsdap -= 4; new_middle_other -= 4; catholics_dvp += 3; catholics_other -= 3; old_middle_dvp -= 2; old_middle_dnvp += 2; old_middle_kvp += 2 if kvp_formed; rural_dvp += 2; rural_dnvp += 2; rural_dnvp += 2 if dnvp_ideology == "Moderate"; rural_kvp += 2 if kvp_formed; pro_republic += (dvp_votes * 2); ddp_right += 3 if ddp_ideology != "Right"; ddp_relation += 5;
+on-arrival: {!
+Q['dvp_leader'] = "Curtius";
+Q['liberal_cooperation'] = (Q['liberal_cooperation'] || 0) + 2;
+Q['bourgeois_cooperation'] = (Q['bourgeois_cooperation'] || 0) - 1;
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 5;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + 3;
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 4;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 4;
+OtherLists.add(Q, ['wp'], { new_middle: -(4) });
+Q['catholics_dvp'] = (Q['catholics_dvp'] || 0) + 3;
+OtherLists.add(Q, ['wp'], { catholics: -(3) });
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) - 2;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2;
+ if ((((Q['kvp_formed'] || 0)) !== 0) ) { Q['old_middle_kvp'] = (Q['old_middle_kvp'] || 0) + 2; } 
+Q['rural_dvp'] = (Q['rural_dvp'] || 0) + 2;
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 2;
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 2; } 
+ if ((((Q['kvp_formed'] || 0)) !== 0) ) { Q['rural_kvp'] = (Q['rural_kvp'] || 0) + 2; } 
+Q['pro_republic'] = (Q['pro_republic'] || 0) + ((Q['dvp_votes'] || 0) * 2);
+ if ((Q['ddp_ideology'] != "Right") ) { Q['ddp_right'] = (Q['ddp_right'] || 0) + 3; } 
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 5;
+!}
 face-image: img/portraits/curtius.jpg
 
 Julius Curtius has once again won the vote to retain his position against the right wing of the <span style="color: #C0A054;">**DVP**</span>. The industrialists have lost their final battle, paving the way for the <span style="color: #C0A054;">**DVP**</span> to become a party Stresemann would be proud of—a genuinely liberal <span style="color: #C0A054;">German People's Party</span>, free from the obstruction of <span style="color: #808080;">reactionary</span> forces.

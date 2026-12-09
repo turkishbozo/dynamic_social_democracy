@@ -984,7 +984,30 @@ on-arrival: red_saxony = 1; z_relation -= 4; ddp_relation -= 4; dvp_relation -= 
 @continue_borko_saxony
 title: The bourgeois parties have retained their parliamentary majority.
 view-if: true_bourgeois_coalition_saxony >= 50 and saxony_right_2
-on-arrival: saxony_right_2 = 1; pro_republic += 1; rural_nsdap -= 1; old_middle_nsdap -= 1; workers_spd -= 1; workers_ddp += 1 if not lvp_formed; workers_lvp += 1 if lvp_formed; rural_other += 1 if dnvp_ideology == "Radical"; old_middle_other += 1 if dnvp_ideology == "Radical"; rural_dnvp += 1 if dnvp_ideology == "Moderate"; old_middle_dnvp += 1 if dnvp_ideology == "Moderate"; saxony_toleration = 0; saxony_groko = 0; red_saxony = 0; saxony_joever = 0; saxony_spd = 0; saxony_nsdap = 0; saxony_spd_splinter = 0; saxony_soclib = 0; saxony_nsdap_maj = 0; saxony_kpd = 0; saxony_spd_maj = 0
+on-arrival: {!
+Q['saxony_right_2'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 1;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 1;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 1;
+Q['workers_spd'] = (Q['workers_spd'] || 0) - 1;
+ if ((!(((Q['lvp_formed'] || 0)) !== 0)) ) { Q['workers_ddp'] = (Q['workers_ddp'] || 0) + 1; } 
+ if ((((Q['lvp_formed'] || 0)) !== 0) ) { Q['workers_lvp'] = (Q['workers_lvp'] || 0) + 1; } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (1) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (1) }); } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 1; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 1; } 
+Q['saxony_toleration'] = 0;
+Q['saxony_groko'] = 0;
+Q['red_saxony'] = 0;
+Q['saxony_joever'] = 0;
+Q['saxony_spd'] = 0;
+Q['saxony_nsdap'] = 0;
+Q['saxony_spd_splinter'] = 0;
+Q['saxony_soclib'] = 0;
+Q['saxony_nsdap_maj'] = 0;
+Q['saxony_kpd'] = 0;
+Q['saxony_spd_maj'] = 0;
+!}
 
 Once again, the bourgeois parties have secured a majority all on their own.
 
@@ -1117,7 +1140,24 @@ Our toleration agreement in Saxony continues.  Our party's remaining leftist ele
 title: A Moderate Coalition is formed!
 subtitle: The <span style="color: #fe9e00;">**ASPD**</span> no longer needs to rely on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 view-if: aspd_coalition_saxony >= 50 and not saxony_center and not aspd_dead
-on-arrival: saxony_center = 1; saxony_leader = "Heldt"; pro_republic += 2; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_srpd += 2 if srpd_formed; rural_other += 2 if not srpd_formed; old_middle_srpd += 2 if srpd_formed; old_middle_other += 2 if not srpd_formed; workers_dnvp -= 2; unemployed_dnvp -= 2; workers_srpd += 2 if srpd_formed; workers_other += 2 if not srpd_formed; unemployed_srpd += 2 if srpd_formed; unemployed_other += 2 if not srpd_formed; reformist_strength += 10 if not srpd_formed;
+on-arrival: {!
+Q['saxony_center'] = 1;
+Q['saxony_leader'] = "Heldt";
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
+Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { workers: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['unemployed_srpd'] = (Q['unemployed_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { unemployed: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { Q['reformist_strength'] = (Q['reformist_strength'] || 0) + 10; }
+!}
 
 The surprisingly good results for the bourgeois parties[? if aspd_saxony_elections_vote >= 4:&nbsp;and <span style="color: #fe9e00;">**ASPD**</span>?] have allowed them and Heldt to continue governing without need of further reliance on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 
@@ -1125,7 +1165,24 @@ The surprisingly good results for the bourgeois parties[? if aspd_saxony_electio
 title: The Moderate Coalition is maintained.
 subtitle: The <span style="color: #fe9e00;">**ASPD**</span>'s national-proletarian theory has proved surprisingly successful...
 view-if: aspd_coalition_saxony >= 50 and saxony_center and not aspd_dead
-on-arrival: saxony_center = 1; saxony_leader = "Heldt"; pro_republic += 2; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_srpd += 2 if srpd_formed; rural_other += 2 if not srpd_formed; old_middle_srpd += 2 if srpd_formed; old_middle_other += 2 if not srpd_formed; workers_dnvp -= 2; unemployed_dnvp -= 2; workers_srpd += 2 if srpd_formed; workers_other += 2 if not srpd_formed; unemployed_srpd += 2 if srpd_formed; unemployed_other += 2 if not srpd_formed; reformist_strength += 10 if not srpd_formed;
+on-arrival: {!
+Q['saxony_center'] = 1;
+Q['saxony_leader'] = "Heldt";
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
+Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { workers: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['unemployed_srpd'] = (Q['unemployed_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { unemployed: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { Q['reformist_strength'] = (Q['reformist_strength'] || 0) + 10; }
+!}
 
 The surprisingly good results for the bourgeois parties[? if aspd_saxony_elections_vote >= 4:&nbsp;and <span style="color: #fe9e00;">**ASPD**</span>?] have allowed them and Heldt to continue governing without need of further reliance on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 
@@ -1133,7 +1190,27 @@ The surprisingly good results for the bourgeois parties[? if aspd_saxony_electio
 title: A Republican Coalition is formed!
 subtitle: The <span style="color: #fe9e00;">**SRPD**</span> has negotiated a coalition of the bourgeois left and center.
 view-if: srpd_coalition_saxony >= 50 and srpd_formed and aspd_dead
-on-arrival: saxony_republican = 1; saxony_leader = "Heldt"; pro_republic += 3; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_dnf -= 2 if dnf_formed; old_middle_dnf -= 2 if dnf_formed; rural_srpd += 2; rural_other += 2; old_middle_srpd += 2; old_middle_other += 2; workers_dnvp -= 2; unemployed_dnvp -= 2; workers_kvp -= 2 if kvp_formed; unemployed_kvp -= 2 if kvp_formed; workers_srpd += 2; workers_other += 2; unemployed_srpd += 2; unemployed_other += 2;
+on-arrival: {!
+Q['saxony_republican'] = 1;
+Q['saxony_leader'] = "Heldt";
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((((Q['dnf_formed'] || 0)) !== 0) ) { Q['rural_dnf'] = (Q['rural_dnf'] || 0) - 2; } 
+ if ((((Q['dnf_formed'] || 0)) !== 0) ) { Q['old_middle_dnf'] = (Q['old_middle_dnf'] || 0) - 2; } 
+Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2;
+OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) });
+Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2;
+OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) });
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
+Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
+ if ((((Q['kvp_formed'] || 0)) !== 0) ) { Q['workers_kvp'] = (Q['workers_kvp'] || 0) - 2; } 
+ if ((((Q['kvp_formed'] || 0)) !== 0) ) { Q['unemployed_kvp'] = (Q['unemployed_kvp'] || 0) - 2; } 
+Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2;
+OtherLists.add(Q, ['aspd'], { workers: (2) });
+Q['unemployed_srpd'] = (Q['unemployed_srpd'] || 0) + 2;
+OtherLists.add(Q, ['aspd'], { unemployed: (2) });
+!}
 
 The surprisingly good results for the republican parties[? if srpd_saxony_elections_vote >= 4:&nbsp;and <span style="color: #fe9e00;">**SRPD**</span>?] have allowed them and Heldt to continue governing without need of further reliance on the anti-democratic parties.
 
@@ -1244,7 +1321,27 @@ Hopefully Strasser's tenure will prove short-lived.
 @true_bourgeois_coalition_saxony
 title: The bourgeois parties have garnered a majority to rule via parliament.
 view-if: true_bourgeois_coalition_saxony >= 50 and not saxony_right_2
-on-arrival: saxony_right_2 = 1; pro_republic += 2; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_other += 2 if dnvp_ideology == "Radical"; old_middle_other += 2 if dnvp_ideology == "Radical"; rural_dnvp += 2 if dnvp_ideology == "Moderate"; old_middle_dnvp += 2 if dnvp_ideology == "Moderate"; saxony_toleration = 0; saxony_groko = 0; red_saxony = 0; saxony_joever = 0; saxony_spd = 0; saxony_nsdap = 0; saxony_spd_splinter = 0; saxony_soclib = 0; saxony_nsdap_maj = 0; saxony_kpd = 0; saxony_spd_maj = 0
+on-arrival: {!
+Q['saxony_right_2'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; } 
+Q['saxony_toleration'] = 0;
+Q['saxony_groko'] = 0;
+Q['red_saxony'] = 0;
+Q['saxony_joever'] = 0;
+Q['saxony_spd'] = 0;
+Q['saxony_nsdap'] = 0;
+Q['saxony_spd_splinter'] = 0;
+Q['saxony_soclib'] = 0;
+Q['saxony_nsdap_maj'] = 0;
+Q['saxony_kpd'] = 0;
+Q['saxony_spd_maj'] = 0;
+!}
 
 Surprisingly, the bourgeois parties have secured a majority all on their own.
 

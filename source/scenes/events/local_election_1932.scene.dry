@@ -953,7 +953,15 @@ How the hell.
 title: The <span style="color: #A2D8E0;">**BVP**</span> coalitions with the <span style="color: #38C538;">Bavarian Peasants’ League</span> and various bourgeois parties.
 subtitle: The <span style="color: #A2D8E0;">BVP</span> will make amends with the <span style="color: #38C538;">farmers</span>.
 view-if: bourgeois_coalition_bavaria >= 50
-on-arrival: bavaria_bvp = 1; new_middle_nsdap -= 2; old_middle_nsdap -= 2; catholics_nsdap -= 2; rural_nsdap -= 3; rural_other += 3; pro_republic += 3
+on-arrival: {!
+Q['bavaria_bvp'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 3;
+OtherLists.add(Q, ['agr_dbp'], { rural: (3) });
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+!}
 go-to: election_menu
 
 The former incumbent coalition consisting of the <span style="color: #A2D8E0;">**BVP**</span>, <span style="color: #38C538;">Bavarian Peasants’ League</span>, and the various smaller bourgeois parties has continued. This show of stability will weaken the <span style="color: #7A3C00;">Nazis</span>.
@@ -964,7 +972,16 @@ Heinrich Held, the incumbent Minister-President and a pro-democratic member of t
 title: A Republican Coalition is formed!
 subtitle: The <span style="color: #A2D8E0;">BVP</span> will make amends with the <span style="color: #38C538;">farmers</span> in the name of republican unity.
 view-if: srpd_coalition_bavaria >= 50 and srpd_formed
-on-arrival: bavaria_rep = 1; new_middle_nsdap -= 2; old_middle_nsdap -= 2; catholics_nsdap -= 2; rural_nsdap -= 3; rural_other += 3; rural_srpd += 3; pro_republic += 4;
+on-arrival: {!
+Q['bavaria_rep'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 3;
+OtherLists.add(Q, ['agr_dbp'], { rural: (3) });
+Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 3;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 4;
+!}
 go-to: election_menu
 
 The <span style="color: #fe9e00;">**SRPD**</span> have negotiated a coalition consisting of themselves, the <span style="color: #A2D8E0;">**BVP**</span>, <span style="color: #38C538;">Bavarian Peasants’ League</span>, and the various smaller bourgeois parties. This show of stability will weaken the <span style="color: #7A3C00;">Nazis</span>.
@@ -986,7 +1003,27 @@ title: The <span style="color: #c00000;">**SPD**</span> will form a coalition go
 subtitle: The <span style="color: #38C538;">Bavarian Peasants’ League</span> had a falling out right? Let's utilize our contacts with their left wing. -1 resource
 unavailable-subtitle: [? if spd_coalition_bavaria < 50: <span style="color: #c00000;">SPD</span> + [? if not lvp_formed: <span style="color: #D3C24D;">[+ ddp_name +]</span>?][? if lvp_formed: <span style="color: #FFCC00;">LVP</span>?] + <span style="color: #38C538;">Bavarian Peasants’ League</span> [? if srpd_formed:&nbsp;+ <span style="color: #F4A460;">**SRPD**</span> ?] ([+ spd_coalition_bavaria +]%)  ?][? if resources < 1: - Not enough resources (need 1). ?]
 choose-if: spd_coalition_bavaria >= 50 and resources >= 1
-on-arrival: resources -= 1; bavaria_spd = 1; new_middle_nsdap -= 2; old_middle_nsdap -= 2; rural_nsdap -= 2; new_middle_z -= 2; old_middle_z -= 2; rural_z -= 2; new_middle_spd += 3; old_middle_spd += 3; rural_spd += 1; rural_other += 3; catholics_z -= 4; catholics_spd += 4; z_relation -= 5; pro_republic += 3; prussian_police_loyalty += 0.05; sa_strength -= 50; sa_strength -= 50 if sa_nationwide_ban;
+on-arrival: {!
+Q['resources'] = (Q['resources'] || 0) - 1;
+Q['bavaria_spd'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['new_middle_z'] = (Q['new_middle_z'] || 0) - 2;
+Q['old_middle_z'] = (Q['old_middle_z'] || 0) - 2;
+Q['rural_z'] = (Q['rural_z'] || 0) - 2;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + 3;
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + 3;
+Q['rural_spd'] = (Q['rural_spd'] || 0) + 1;
+OtherLists.add(Q, ['agr_dbp'], { rural: (3) });
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 4;
+Q['catholics_spd'] = (Q['catholics_spd'] || 0) + 4;
+Q['z_relation'] = (Q['z_relation'] || 0) - 5;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['prussian_police_loyalty'] = (Q['prussian_police_loyalty'] || 0) + 0.05;
+Q['sa_strength'] = (Q['sa_strength'] || 0) - 50;
+ if ((((Q['sa_nationwide_ban'] || 0)) !== 0) ) { Q['sa_strength'] = (Q['sa_strength'] || 0) - 50; }
+!}
 go-to: election_menu
 achievement: ampelkoalition
 
@@ -1594,7 +1631,22 @@ Despite the [? if z_party_name != "CVP": <span style="color: #000000;">Center Pa
 title: The <span style="color: #7A3C00;">**[+ nsdap_name +]**</span> wins a majority?
 subtitle: How did it come to this...?
 view-if: (nsdap_gov_r_wurttemberg + dnf_r_wurttemberg >= 50 and dnvp_ideology == "Moderate") or (nsdap_gov_r_wurttemberg + dnvp_r_wurttemberg >= 50 and dnvp_ideology == "Radical")
-on-arrival: wurttemberg_nsdap = 1; new_middle_nsdap += 4; old_middle_nsdap += 4; rural_nsdap += 4; new_middle_z -= 2; old_middle_z -= 2; rural_z -= 2; new_middle_dnvp -= 2; old_middle_dnvp -= 2; catholics_z -= 3; catholics_spd -= 3; catholics_nsdap += 6; rural_other -= 6; pro_republic -= 6
+on-arrival: {!
+Q['wurttemberg_nsdap'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) + 4;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) + 4;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) + 4;
+Q['new_middle_z'] = (Q['new_middle_z'] || 0) - 2;
+Q['old_middle_z'] = (Q['old_middle_z'] || 0) - 2;
+Q['rural_z'] = (Q['rural_z'] || 0) - 2;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 2;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 2;
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 3;
+Q['catholics_spd'] = (Q['catholics_spd'] || 0) - 3;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) + 6;
+OtherLists.add(Q, ['agr_rlb'], { rural: -(6) });
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 6;
+!}
 go-to: election_menu
 
 Damn that's crazy. Look dude I don't know what to write for this.
@@ -1603,7 +1655,17 @@ Damn that's crazy. Look dude I don't know what to write for this.
 title: The [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] coalitions with the <span style="color: #006400;">**WBWB**</span>, the <span style="color: #FFCC00;">liberals</span>, and other minor bourgeois parties.
 subtitle: This is the incumbent coalition.
 view-if: bourgeois_coalition_wurttemberg >= 50
-on-arrival: wurttemberg_right = 1; new_middle_nsdap -= 2; old_middle_nsdap -= 2; rural_nsdap -= 2; rural_other += 4; pro_republic += 2; catholics_nsdap -= 3; catholics_z += 2; catholics_other += 1;
+on-arrival: {!
+Q['wurttemberg_right'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 3;
+Q['catholics_z'] = (Q['catholics_z'] || 0) + 2;
+OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+!}
 go-to: election_menu
 
 The incumbent coalition consisting of the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?],[? if not cvp_formed:&nbsp;<span style="color: #3E88B3;">**DNVP**</span>,?] <span style="color: #FFCC00;">liberals</span> and toleration from the <span style="color: #006400;">**WBWB**</span> has won another majority. The continuation of the stable leadership over Württemberg will weaken the <span style="color: #7A3C00;">Nazis</span>.
@@ -1612,7 +1674,19 @@ The incumbent coalition consisting of the [? if z_party_name != "CVP": <span sty
 title: A Republican Coalition is formed!
 subtitle: The <span style="color: #fe9e00;">**SRPD**</span> has coalitions with the [? if z_party_name != "CVP": <span style="color: #000000;">Center</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?], the <span style="color: #006400;">**WBWB**</span>, the <span style="color: #FFCC00;">liberals</span>, and other minor bourgeois parties.
 view-if: srpd_coalition_wurttemberg >= 50 and srpd_formed
-on-arrival: wurttemberg_republican = 1; new_middle_nsdap -= 2; old_middle_nsdap -= 2; rural_nsdap -= 2; rural_other += 4; rural_srpd += 2; pro_republic += 3; catholics_nsdap -= 3; catholics_z += 2; catholics_other += 1; catholics_srpd += 1;
+on-arrival: {!
+Q['wurttemberg_republican'] = 1;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 3;
+Q['catholics_z'] = (Q['catholics_z'] || 0) + 2;
+OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+Q['catholics_srpd'] = (Q['catholics_srpd'] || 0) + 1;
+!}
 go-to: election_menu
 
 Thanks to the rise of the <span style="color: #fe9e00;">**SRPD**</span> in local politics, the bourgeois parties are no longer reliant on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
@@ -1634,7 +1708,23 @@ subtitle: We have somehow convinced the [? if z_party_name != "CVP": <span style
 unavailable-subtitle: [? if z_relation < 60: We need higher relations with the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?]. ?][? if (ddp_relation < 40 and not lvp_formed) or (lvp_relation < 40 and lvp_formed): We need higher relations with the [? if not lvp_formed: <span style="color: #D3C24D;">[+ ddp_name +]</span>?][? if lvp_formed: <span style="color: #FFCC00;">LVP</span>?]. ?]
 view-if: spd_coalition_wurttemberg >= 50 and not cvp_formed
 choose-if: z_relation >= 60 and ((ddp_relation >= 40 and not lvp_formed) or (lvp_relation >= 40 and lvp_formed))
-on-arrival: wurttemberg_spd = 1; wurttemberg_weimar = 1; rural_nsdap -= 2; new_middle_spd += 2; old_middle_spd += 2; rural_other += 4; z_relation += 3; ddp_relation += 3; lvp_relation += 3; pro_republic += 3; catholics_nsdap -= 2; catholics_spd += 2; catholics_z += 1; catholics_other += 1; sa_strength -= 25
+on-arrival: {!
+Q['wurttemberg_spd'] = 1;
+Q['wurttemberg_weimar'] = 1;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + 2;
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + 2;
+OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+Q['z_relation'] = (Q['z_relation'] || 0) + 3;
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 3;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 3;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['catholics_nsdap'] = (Q['catholics_nsdap'] || 0) - 2;
+Q['catholics_spd'] = (Q['catholics_spd'] || 0) + 2;
+Q['catholics_z'] = (Q['catholics_z'] || 0) + 1;
+OtherLists.add(Q, ['agr_rlb'], { catholics: (1) });
+Q['sa_strength'] = (Q['sa_strength'] || 0) - 25;
+!}
 go-to: election_menu
 
 Despite the [? if z_party_name != "CVP": <span style="color: #000000;">Center Party</span>?][? if z_party_name == "CVP": <span style="color: #000000;">**CVP**</span>?] in Württemberg being historically hostile, we've managed to convince them to form a majority <span style="color: #000000;">We</span><span style="color: #DD0000;">im</span><span style="color: #FFCC00;">ar</span> Coalition. We will now focus on eliminating the <span style="color: #3E88B3;">nationalist</span> and anti-democratic biases in the police force.
@@ -1647,7 +1737,22 @@ subtitle: We have bypassed the <span style="color: #000000;">**[+ z_party_name +
 unavailable-subtitle:[? if (ddp_relation < 55 and not lvp_formed) or (lvp_relation < 65 and lvp_formed): We need higher relations with the [? if not lvp_formed: <span style="color: #D3C24D;">[+ ddp_name +]</span>?][? if lvp_formed: <span style="color: #FFCC00;">LVP</span>?]. ?]
 view-if: spd_coalition_wurttemberg >= 50 and cvp_formed
 choose-if: (ddp_relation >= 55 and not lvp_formed) or (lvp_relation >= 65 and lvp_formed)
-on-arrival: wurttemberg_spd = 1; wurttemberg_weimar = 1; rural_nsdap -= 2; new_middle_spd += 2; old_middle_spd += 2; new_middle_ddp += 2; old_middle_ddp += 2; new_middle_lvp += 2; old_middle_lvp += 2; rural_other += 4; ddp_relation += 3; lvp_relation += 3; pro_republic += 3; sa_strength -= 25
+on-arrival: {!
+Q['wurttemberg_spd'] = 1;
+Q['wurttemberg_weimar'] = 1;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + 2;
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + 2;
+Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2;
+Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 2;
+Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 2;
+Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 2;
+OtherLists.add(Q, ['agr_rlb'], { rural: (4) });
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + 3;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 3;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['sa_strength'] = (Q['sa_strength'] || 0) - 25;
+!}
 go-to: election_menu
 
 With the formation of the <span style="color: #000000;">**[+ z_party_name +]**</span>, combined with the state <span style="color: #000000;">Center Party</span>'s longstanding hostility toward our participation in government, a coalition with them is entirely out of the question. The trend of <span style="color: #c00000;">Social</span>-[? if not lvp_formed: <span style="color: #D3C24D;">Liberal</span>?][? if lvp_formed: <span style="color: #FFCC00;">Liberal</span>?] coalitions has thus continued—for now, it remains the only viable path for us to enter government without relying on the <span style="color: #700000;">**Communists**</span>.

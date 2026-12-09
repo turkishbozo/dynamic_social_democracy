@@ -21,7 +21,8 @@ function weimarGameSeats(Q) {
         // Joint lists: connected lists pool their leftover votes.
         var join = function (lists, group) { lists.forEach(function (l) { conn[l] = group; }); };
         if (Q.year <= 1929) join(['agr_cnblp', 'dhp'], 'landvolk');                 // CNBLP and Guelphs (1928 joint list)
-        if (Q.kvp_cnblp_sister) join(['kvp', 'agr_cnblp'], 'kvp_landvolk');
+        var merge = typeof OtherLists !== 'undefined' ? OtherLists.merges(Q) : null;
+        if (Q.kvp_cnblp_sister) join(['kvp', (merge && merge.agr_cnblp) || 'agr_cnblp'], 'kvp_landvolk');
         if (Q.bourgeois_list) join(['dvp'].concat(Q.bourgeois_list_kvp ? ['kvp'] : []).concat(Q.bourgeois_list_ddp ? ['ddp'] : []), 'bourgeois');
         if (Q.hugenberg_dvp) join(['dvp', 'dnvp'], 'dnvp_dvp');
         if (Q.ddp_alliance || Q.ddp_alliance_glaze) join(['ddp', 'spd'], 'spd_ddp');
@@ -42,8 +43,9 @@ function weimarGameSeats(Q) {
         var cw = {}; WeimarSeats.CLASSES.forEach(function (c) { cw[c] = Q[c] || 0; });
         var inputs = {
             national: national, support: support, classWeights: cw, unemployment: Q.unemployed || 0, totalVotes: totalVotes,
-            flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other },
-            ineligible: ineligible, connections: conn
+            flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other, dbp_north_gone: Q.dbp_north_gone },
+            ineligible: ineligible, connections: conn,
+            otherMix: typeof OtherLists !== 'undefined' ? OtherLists.mix(Q) : undefined, merge: merge
         };
         var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, JSON.parse(JSON.stringify(inputs)));
         if (!r.total) return false;

@@ -343,7 +343,27 @@ title: Günther Gereke, formerly of the <span style="color: #3E88B3;">DNVP</span
 subtitle: Gereke has significant influence over the agricultural and industrial establishment, being a key member of the <span style="color: #006400;">RLB</span> and a founder of another rural association. - <span style="color: #3E88B3;">National Conservative</span> and <span style="color: #385A38;">Agrarian</span> Wing
 unavailable-subtitle: A new face, but associated too much with the Westarp elements on the right-wing. - <span style="color: #3E88B3;">National Conservative</span> and <span style="color: #385A38;">Agrarian</span> Wing
 choose-if: gereke_unlock
-on-arrival: z_relation -= 15; cvp_right += 5; nationalism += 5; pro_republic -= 5; new_middle_z += 3; old_middle_z += 6; rural_z += 12; rural_other *= 0.3; rural_dnf -= 3; old_middle_dnf -= 5; new_middle_dnf -= 3; catholics_z -= 6; catholics_spd += 6; z_r += other_r*0.3; other_r = other_r*0.7; cvp_leader = "Gereke"; cvp_ideology = "Right"; old_middle_z = 25 if old_middle_z < 25; rural_z = 25 if rural_z < 25
+on-arrival: {!
+Q['z_relation'] = (Q['z_relation'] || 0) - 15;
+Q['cvp_right'] = (Q['cvp_right'] || 0) + 5;
+Q['nationalism'] = (Q['nationalism'] || 0) + 5;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 5;
+Q['new_middle_z'] = (Q['new_middle_z'] || 0) + 3;
+Q['old_middle_z'] = (Q['old_middle_z'] || 0) + 6;
+Q['rural_z'] = (Q['rural_z'] || 0) + 12;
+OtherLists.moveTo(Q, 'agr_cnblp', 'z'); Q['landvolk_gone'] = 1;
+Q['rural_dnf'] = (Q['rural_dnf'] || 0) - 3;
+Q['old_middle_dnf'] = (Q['old_middle_dnf'] || 0) - 5;
+Q['new_middle_dnf'] = (Q['new_middle_dnf'] || 0) - 3;
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 6;
+Q['catholics_spd'] = (Q['catholics_spd'] || 0) + 6;
+Q['z_r'] = (Q['z_r'] || 0) + ((Q['other_r'] || 0) * 0.3);
+Q['other_r'] = ((Q['other_r'] || 0) * 0.7);
+Q['cvp_leader'] = "Gereke";
+Q['cvp_ideology'] = "Right";
+ if (((Q['old_middle_z'] || 0) < 25) ) { Q['old_middle_z'] = 25; } 
+ if (((Q['rural_z'] || 0) < 25) ) { Q['rural_z'] = 25; }
+!}
 face-image: img/portraits/gereke.jpg
 
 Günther Gereke, a lawyer and prominent politician from rural Germany, has been elected as the new leader of the <span style="color: #000000;">**[+ z_party_name +]**</span>. What makes him notable is that he is an <span style="color: #385A38;">agrarian</span> politician from west of the Elbe River, a leading reformist economic theorist, and someone with close ties to General Kurt von Schleicher. He bears similarities to Treviranus, though he is far less dogmatic in his beliefs.

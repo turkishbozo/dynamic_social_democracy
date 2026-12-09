@@ -28,7 +28,30 @@ if (Q.dvp_right > (Q.dvp_left*1.5) || (Q.dvp_right > (Q.dvp_left + 4))) {
 go-to: left if dvp_ideology == "Left" or (dvp_left - dvp_right >= 3); right if dvp_ideology == "Right" or (dvp_right - dvp_left >= 3); left_conflict if not ((dvp_ideology == "Left" or (dvp_left - dvp_right >= 3)) and not (dvp_ideology == "Right" or (dvp_right - dvp_left >= 3)))
 
 @left
-on-arrival: dvp_left += 10; dvp_relation += 10; liberal_cooperation += 3; workers_dvp += 1; workers_other -= 1; new_middle_dvp += 8; new_middle_dnvp -= 2; new_middle_other -= 6; old_middle_dvp += 4; old_middle_dnvp -= 2; old_middle_other -= 2; rural_dvp += 4; rural_dnvp -= 2; rural_other -= 2; catholics_other -= 2; catholics_z -= 2; catholics_dvp += 4; dvp_coalition_dissent -= 2; dvp_reform = 1; pro_republic += 5; ddp_left += 2; ddp_cohesion += 2
+on-arrival: {!
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 10;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + 10;
+Q['liberal_cooperation'] = (Q['liberal_cooperation'] || 0) + 3;
+Q['workers_dvp'] = (Q['workers_dvp'] || 0) + 1;
+OtherLists.add(Q, ['wp'], { workers: -(1) });
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 8;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 2;
+OtherLists.add(Q, ['wp'], { new_middle: -(6) });
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 4;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 2;
+OtherLists.add(Q, ['wp'], { old_middle: -(2) });
+Q['rural_dvp'] = (Q['rural_dvp'] || 0) + 4;
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) - 2;
+OtherLists.add(Q, ['wp'], { rural: -(2) });
+OtherLists.add(Q, ['wp'], { catholics: -(2) });
+Q['catholics_z'] = (Q['catholics_z'] || 0) - 2;
+Q['catholics_dvp'] = (Q['catholics_dvp'] || 0) + 4;
+Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) - 2;
+Q['dvp_reform'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 5;
+Q['ddp_left'] = (Q['ddp_left'] || 0) + 2;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) + 2;
+!}
 face-image: img/portraits/Stresemann.jpg
 
 Stresemann rallies what's left of the <span style="color: #C0A054;">**DVP**</span> that aren't bought out by industry into adopting the proposed reform, not without any fierce opposition from the other half of the party. With the loss of the <span style="color: #3E88B3;">**DNVP**</span> from the grasp of industry to the antagonistic Hugenberg, they begrudgingly remain behind the <span style="color: #C0A054;">**DVP**</span> for now. The party also attracts those who are against Hugenberg's leadership.
@@ -36,7 +59,29 @@ Stresemann rallies what's left of the <span style="color: #C0A054;">**DVP**</spa
 We have noticed an improvement in relations with the <span style="color: #C0A054;">**DVP**</span>, and them moving away from the radical right. The <span style="color: #D3C24D;">**[+ ddp_name +]**</span> has also voiced approval to the actions of the congress and have opened up talks for further cooperation. This also has a ripple effect within the <span style="color: #D3C24D;">**[+ ddp_name +]**</span>, shifting them leftwards.
 
 @left_conflict
-on-arrival: dvp_left += 5; dvp_relation += 5; liberal_cooperation += 2; workers_dvp += 1; workers_other -= 1; new_middle_dvp += 3; new_middle_dnvp -= 1; new_middle_other -= 2; old_middle_dvp += 4; old_middle_dnvp -= 2; old_middle_other -= 2; rural_dvp += 2; rural_dnvp -= 1; rural_other -= 1; catholics_other -= 2; catholics_dvp += 2; dvp_coalition_dissent -= 1; dvp_reform = 1; pro_republic += 3; ddp_cohesion += 1; ddp_left += 1
+on-arrival: {!
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 5;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + 5;
+Q['liberal_cooperation'] = (Q['liberal_cooperation'] || 0) + 2;
+Q['workers_dvp'] = (Q['workers_dvp'] || 0) + 1;
+OtherLists.add(Q, ['wp'], { workers: -(1) });
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 3;
+Q['new_middle_dnvp'] = (Q['new_middle_dnvp'] || 0) - 1;
+OtherLists.add(Q, ['wp'], { new_middle: -(2) });
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 4;
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 2;
+OtherLists.add(Q, ['wp'], { old_middle: -(2) });
+Q['rural_dvp'] = (Q['rural_dvp'] || 0) + 2;
+Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) - 1;
+OtherLists.add(Q, ['wp'], { rural: -(1) });
+OtherLists.add(Q, ['wp'], { catholics: -(2) });
+Q['catholics_dvp'] = (Q['catholics_dvp'] || 0) + 2;
+Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) - 1;
+Q['dvp_reform'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 3;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) + 1;
+Q['ddp_left'] = (Q['ddp_left'] || 0) + 1;
+!}
 face-image: img/portraits/Stresemann.jpg
 
 Stresemann and the left-wing of the <span style="color: #C0A054;">**DVP**</span> pushed through the reform by an extremely narrow margin, only achieved by Stresemann's threats to resign if it were not to pass. Half of the party's Reichstag delegation is tied to industry, which are now without much influence within the <span style="color: #C0A054;">**DVP**</span>, and even the <span style="color: #3E88B3;">**DNVP**</span> with Hugenberg's leadership. They are now in open conflict with the left-wing of the <span style="color: #C0A054;">**DVP**</span> and are withholding their financial contributions.
@@ -44,7 +89,17 @@ Stresemann and the left-wing of the <span style="color: #C0A054;">**DVP**</span>
 We have noticed a small improvement in relations with the <span style="color: #C0A054;">**DVP**</span>, and them moving away from the radical right. The <span style="color: #D3C24D;">**[+ ddp_name +]**</span> has also voiced approval to the actions of the congress and have opened up talks for further cooperation. This also has a ripple effect within the <span style="color: #D3C24D;">**[+ ddp_name +]**</span>, shifting them leftwards.
 
 @right
-on-arrival: dvp_right += 5; dvp_relation -= 5; old_middle_other += 2; new_middle_other += 2; dvp_coalition_dissent += 1; dvp_reform = 0; pro_republic -= 2; ddp_cohesion -= 1; ddp_right += 1
+on-arrival: {!
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 5;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) - 5;
+OtherLists.add(Q, ['wp'], { old_middle: (2) });
+OtherLists.add(Q, ['wp'], { new_middle: (2) });
+Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) + 1;
+Q['dvp_reform'] = 0;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 2;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) - 1;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
+!}
 face-image: img/portraits/ernst_scholz.jpg
 
 Stresemann has faced a resounding defeat at the hands of the right-wing industrial interests inside the <span style="color: #C0A054;">**DVP**</span>. They have capitalized on this defeat by restricting the powers of the party chairmanship under Stresemann towards the more conservative Reichstag delegation led by Ernst Scholz, the lead figure on the right-wing. 

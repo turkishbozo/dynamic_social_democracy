@@ -85,8 +85,7 @@ if (Q.total_dnef_bonus) {
 Q.workers_other *= 0.8;
 Q.workers_dnef += Q.workers_other*0.2;
 if (Q.csvd_formed) {
-    Q.workers_dnef += Q.workers_other*0.6;
-    Q.workers_other *= 0.4;
+    OtherLists.moveTo(Q, 'csvd', 'dnef', 1, ['workers']);   // the CSVD's workers join the DNEF
 }
 Q.new_middle_dnef += Q.new_middle_other*0.8;
 Q.new_middle_other *= 0.2;

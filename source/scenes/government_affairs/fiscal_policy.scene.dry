@@ -35,7 +35,41 @@ Lower-income tax rates: [+ lower_tax_rates : taxation +]
 @raise_progressive
 subtitle: This does not change overall revenue. [? if lower_tax_rates < -5 : Lower-class tax rates are too low to cut anymore. ?] [? if upper_tax_rates > 5 : Upper-class tax rates are too high to increase. ?]
 choose-if: lower_tax_rates >= -5 and upper_tax_rates <= 5
-on-arrival: workers_spd += 6*(1-dissent); old_middle_spd -= 3; new_middle_spd -= 3 if new_middle_conscious == 0; new_middle_spd -= 2 if new_middle_conscious == 1; new_middle_ddp -= 1 if (in_grand_coalition or in_weimar_coalition); old_middle_ddp -= 1 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp -= 1 if in_weimar_coalition; old_middle_ddp -= 1 if in_weimar_coalition; new_middle_dvp -= 2 if in_grand_coalition; old_middle_dvp -= 2 if in_grand_coalition; new_middle_lvp -= 4 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp -= 4 if (in_grand_coalition or in_weimar_coalition); new_middle_other += 3 if (in_grand_coalition or in_weimar_coalition); old_middle_other += 3 if (in_grand_coalition or in_weimar_coalition); dvp_coalition_dissent += 1; lvp_coalition_dissent += 1; dvp_relation -= 4; lvp_relation -= 3; ddp_relation -= 2 if ddp_ideology != "Left"; finance_goal_completed += 1; upper_tax_rates += 1; lower_tax_rates -= 1; capital_strike_progress += 1; capital_strike_progress += 1 if upper_tax_rates > 1; capital_strike_progress += 1 if upper_tax_rates > 3; new_middle_spd -= 2 if upper_tax_rates > 1; old_middle_spd -= 2 if upper_tax_rates > 1; dvp_right += 1; ddp_left += 0.5; ddp_cohesion -= 0.5; lvp_right += 1; finance_goal_spd += 1; goal_spd_cancel_peoples += 1
+on-arrival: {!
+Q['workers_spd'] = (Q['workers_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 3;
+ if (((Q['new_middle_conscious'] || 0) == 0) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 3; } 
+ if (((Q['new_middle_conscious'] || 0) == 1) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 1; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) - 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) - 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: (3) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: (3) }); } 
+Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) + 1;
+Q['lvp_coalition_dissent'] = (Q['lvp_coalition_dissent'] || 0) + 1;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) - 4;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) - 3;
+ if ((Q['ddp_ideology'] != "Left") ) { Q['ddp_relation'] = (Q['ddp_relation'] || 0) - 2; } 
+Q['finance_goal_completed'] = (Q['finance_goal_completed'] || 0) + 1;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) + 1;
+Q['lower_tax_rates'] = (Q['lower_tax_rates'] || 0) - 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1;
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+ if (((Q['upper_tax_rates'] || 0) > 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 2; } 
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 2; } 
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 1;
+Q['ddp_left'] = (Q['ddp_left'] || 0) + 0.5;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) - 0.5;
+Q['lvp_right'] = (Q['lvp_right'] || 0) + 1;
+Q['finance_goal_spd'] = (Q['finance_goal_spd'] || 0) + 1;
+Q['goal_spd_cancel_peoples'] = (Q['goal_spd_cancel_peoples'] || 0) + 1;
+!}
 
 Making the tax system more progressive is popular among our base, but it upsets our bourgeois coalition partners, as well as our minimal number of bourgeois voters. [? if in_grand_coalition or in_weimar_coalition: Furthermore, the liberals in our governing coalition will also face backlash from their support base for participating in the government that increases their own taxes. ?]
 
@@ -43,7 +77,50 @@ Making the tax system more progressive is popular among our base, but it upsets 
 subtitle: +2 budget
 unavailable-subtitle: Tax rates are already too high.
 choose-if: upper_tax_rates <= 5
-on-arrival: upper_tax_rates += 1; capital_strike_progress += 1; capital_strike_progress += 1 if upper_tax_rates > 1; capital_strike_progress += 1 if upper_tax_rates > 3; workers_spd += 4*(1-dissent); old_middle_spd -= 4; new_middle_spd -= 4 if new_middle_conscious == 0; new_middle_spd -= 2 if new_middle_conscious == 1; new_middle_ddp -= 1 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp -= 1 if in_weimar_coalition; old_middle_ddp -= 1 if (in_grand_coalition or in_weimar_coalition); old_middle_ddp -= 1 if in_weimar_coalition; new_middle_dvp -= 2 if in_grand_coalition; old_middle_dvp -= 2 if in_grand_coalition; new_middle_lvp -= 4 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp -= 4 if (in_grand_coalition or in_weimar_coalition); new_middle_other += 3 if (in_grand_coalition or in_weimar_coalition); old_middle_other += 3 if (in_grand_coalition or in_weimar_coalition); dvp_coalition_dissent += 1; lvp_coalition_dissent += 1; ddp_coalition_dissent += 1 if capital_strike_progress >= 5; dvp_coalition_dissent += 1 if capital_strike_progress >= 5; lvp_coalition_dissent += 1 if capital_strike_progress >= 5; z_coalition_dissent += 1 if capital_strike_progress >= 5; budget += 2; dvp_relation -= 4; unemployed += 1; finance_goal_completed += 1; inflation -= 0.6; dvp_right += 1; lvp_right += 1; ddp_relation -= 4; ddp_right += 1; ddp_cohesion -= 0.5; lvp_relation -= 4; finance_goal_spd += 1; goal_spd_cancel_peoples += 1; economic_growth -= 0.4; new_middle_spd -= 2 if upper_tax_rates > 1; old_middle_spd -= 2 if upper_tax_rates > 1; left_dissent -= 3; labor_dissent -= 3
+on-arrival: {!
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1;
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+ if (((Q['upper_tax_rates'] || 0) > 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+Q['workers_spd'] = (Q['workers_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 4;
+ if (((Q['new_middle_conscious'] || 0) == 0) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 4; } 
+ if (((Q['new_middle_conscious'] || 0) == 1) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 1; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 1; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) - 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) - 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: (3) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: (3) }); } 
+Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) + 1;
+Q['lvp_coalition_dissent'] = (Q['lvp_coalition_dissent'] || 0) + 1;
+ if (((Q['capital_strike_progress'] || 0) >= 5) ) { Q['ddp_coalition_dissent'] = (Q['ddp_coalition_dissent'] || 0) + 1; } 
+ if (((Q['capital_strike_progress'] || 0) >= 5) ) { Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) + 1; } 
+ if (((Q['capital_strike_progress'] || 0) >= 5) ) { Q['lvp_coalition_dissent'] = (Q['lvp_coalition_dissent'] || 0) + 1; } 
+ if (((Q['capital_strike_progress'] || 0) >= 5) ) { Q['z_coalition_dissent'] = (Q['z_coalition_dissent'] || 0) + 1; } 
+Q['budget'] = (Q['budget'] || 0) + 2;
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) - 4;
+Q['unemployed'] = (Q['unemployed'] || 0) + 1;
+Q['finance_goal_completed'] = (Q['finance_goal_completed'] || 0) + 1;
+Q['inflation'] = (Q['inflation'] || 0) - 0.6;
+Q['dvp_right'] = (Q['dvp_right'] || 0) + 1;
+Q['lvp_right'] = (Q['lvp_right'] || 0) + 1;
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) - 4;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) - 0.5;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) - 4;
+Q['finance_goal_spd'] = (Q['finance_goal_spd'] || 0) + 1;
+Q['goal_spd_cancel_peoples'] = (Q['goal_spd_cancel_peoples'] || 0) + 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.4;
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 2; } 
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 2; } 
+Q['left_dissent'] = (Q['left_dissent'] || 0) - 3;
+Q['labor_dissent'] = (Q['labor_dissent'] || 0) - 3;
+!}
 
 Raising taxes on the rich is popular among our base, but it alienates the bourgeoisie. Increasing taxes also decreases economic demand, which may lead to more unemployment. [? if in_grand_coalition or in_weimar_coalition: Furthermore, the liberals in our governing coalition will also face backlash from their support base for participating in the government that increases their own taxes. ?]
 
@@ -62,7 +139,39 @@ We have raised taxes for the poor and working class. This hurts our support amon
 subtitle: -3 budget
 unavailable-subtitle: -3 budget - [? if upper_tax_rates < -5 or lower_tax_rates < -5 : Tax rates are already too low. ?]
 choose-if: budget >= 3 and upper_tax_rates >= -5 and lower_tax_rates >= -5
-on-arrival: budget -= 3; upper_tax_rates -= 1; lower_tax_rates -= 1; new_middle_spd += 5*(1-dissent); old_middle_spd += 4*(1-dissent); workers_spd += 3*(1-dissent); new_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; old_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; new_middle_dvp += 4 if in_grand_coalition; old_middle_dvp += 4 if in_grand_coalition; new_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); new_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); old_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); dvp_relation += 5*(1-dissent); z_relation += 5*(1-dissent); ddp_relation += 5*(1-dissent); lvp_relation += 5*(1-dissent); unemployed -= 1.5 if unemployed >= 5; capital_strike_progress -= 1 if upper_tax_rates < 0; inflation += 1; dvp_left += 2; ddp_cohesion += 1; lvp_left += 1; finance_goal_spd += 1; finance_goal_spd_peoples += 1; economic_growth += 0.6;
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 3;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) - 1;
+Q['lower_tax_rates'] = (Q['lower_tax_rates'] || 0) - 1;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['workers_spd'] = (Q['workers_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 4; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: -(4) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: -(4) }); } 
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['z_relation'] = (Q['z_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if (((Q['unemployed'] || 0) >= 5) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 1.5; } 
+ if (((Q['upper_tax_rates'] || 0) < 0) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['inflation'] = (Q['inflation'] || 0) + 1;
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 2;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) + 1;
+Q['lvp_left'] = (Q['lvp_left'] || 0) + 1;
+Q['finance_goal_spd'] = (Q['finance_goal_spd'] || 0) + 1;
+Q['finance_goal_spd_peoples'] = (Q['finance_goal_spd_peoples'] || 0) + 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.6;
+!}
 
 Cutting taxes benefits most the rich and middle-class, who pay more taxes than the working class. Our coalition partners are happy at our orthodox economic course. [? if in_grand_coalition or in_weimar_coalition: Furthermore, the liberals within our governing coalition will benefit from their participation in the government. This will help dispel the notion that they fail to adequately represent the interests of the middle class while in power. ?]
 
@@ -81,7 +190,39 @@ title: Cut income taxes for the rich.
 subtitle: -2 budget
 unavailable-subtitle: -2 budget - [? if upper_tax_rates < -5: Tax rates are already too low. ?]
 choose-if: budget >= 2 and upper_tax_rates >= -5
-on-arrival: budget -= 2; upper_tax_rates -= 1; new_middle_spd += 5*(1-dissent); old_middle_spd += 4*(1-dissent); new_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; old_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; new_middle_dvp += 4 if in_grand_coalition; old_middle_dvp += 4 if in_grand_coalition; new_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); new_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); old_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); dvp_relation += 4*(1-dissent); lvp_relation += 4*(1-dissent); z_relation += 4*(1-dissent); ddp_relation += 4*(1-dissent); unemployed -= 0.7 if unemployed >= 5; capital_strike_progress -= 1 if upper_tax_rates < 0; inflation += 0.6; economic_growth += 0.4; finance_goal_spd_peoples += 1; labor_dissent += 5; left_dissent += 5; dvp_left += 3; ddp_cohesion -= 1; ddp_right += 1; lvp_left += 2
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 2;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) - 1;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 4; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: -(4) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: -(4) }); } 
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['z_relation'] = (Q['z_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['ddp_relation'] = (Q['ddp_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+ if (((Q['unemployed'] || 0) >= 5) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.7; } 
+ if (((Q['upper_tax_rates'] || 0) < 0) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['inflation'] = (Q['inflation'] || 0) + 0.6;
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.4;
+Q['finance_goal_spd_peoples'] = (Q['finance_goal_spd_peoples'] || 0) + 1;
+Q['labor_dissent'] = (Q['labor_dissent'] || 0) + 5;
+Q['left_dissent'] = (Q['left_dissent'] || 0) + 5;
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 3;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) - 1;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 1;
+Q['lvp_left'] = (Q['lvp_left'] || 0) + 2;
+!}
 
 We have reduced income and property taxes for the rich and middle class. The bourgeois parties approve of this orthodox economic course. [? if in_grand_coalition or in_weimar_coalition: Furthermore, the liberals within our governing coalition will benefit from their participation in the government. This will help dispel the notion that they fail to adequately represent the interests of the middle class while in power. ?]
 
@@ -90,7 +231,35 @@ We have reduced income and property taxes for the rich and middle class. The bou
 subtitle: +3 budget
 unavailable-subtitle: Tax rates are already too high.
 choose-if: upper_tax_rates <= 5 and lower_tax_rates <= 5
-on-arrival: budget += 3; new_middle_spd -= 4; old_middle_spd -= 4; workers_spd -= 4; new_middle_ddp -= 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp -= 2 if in_weimar_coalition; old_middle_ddp -= 2 if (in_grand_coalition or in_weimar_coalition); old_middle_ddp -= 2 if in_weimar_coalition; new_middle_dvp -= 4 if in_grand_coalition; old_middle_dvp -= 4 if in_grand_coalition; new_middle_lvp -= 6 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp -= 6 if (in_grand_coalition or in_weimar_coalition); new_middle_other += 5 if (in_grand_coalition or in_weimar_coalition); old_middle_other += 5 if (in_grand_coalition or in_weimar_coalition); unemployed += 2; kpd_coalition_dissent += 1; lower_tax_rates += 1; upper_tax_rates += 1; capital_strike_progress += 1 if upper_tax_rates > 1; capital_strike_progress += 1 if upper_tax_rates > 2; workers_spd -= 5 if lower_tax_rates > 1; inflation -= 1.1; goal_spd_cancel += 1; goal_spd_cancel_peoples += 1; economic_growth -= 0.6; new_middle_spd -= 2 if upper_tax_rates > 1; old_middle_spd -= 2 if upper_tax_rates > 1
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) + 3;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 4;
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 4;
+Q['workers_spd'] = (Q['workers_spd'] || 0) - 4;
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 4; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) - 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) - 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) - 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: (5) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: (5) }); } 
+Q['unemployed'] = (Q['unemployed'] || 0) + 2;
+Q['kpd_coalition_dissent'] = (Q['kpd_coalition_dissent'] || 0) + 1;
+Q['lower_tax_rates'] = (Q['lower_tax_rates'] || 0) + 1;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) + 1;
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+ if (((Q['upper_tax_rates'] || 0) > 2) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; } 
+ if (((Q['lower_tax_rates'] || 0) > 1) ) { Q['workers_spd'] = (Q['workers_spd'] || 0) - 5; } 
+Q['inflation'] = (Q['inflation'] || 0) - 1.1;
+Q['goal_spd_cancel'] = (Q['goal_spd_cancel'] || 0) + 1;
+Q['goal_spd_cancel_peoples'] = (Q['goal_spd_cancel_peoples'] || 0) + 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.6;
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) - 2; } 
+ if (((Q['upper_tax_rates'] || 0) > 1) ) { Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) - 2; }
+!}
 
 Raising taxes hurts our support among all those who pay taxes. [? if in_grand_coalition or in_weimar_coalition : However, our coalition partners are more supportive of the idea of "shared sacrifice" than simply taxing the rich. ?] Increasing taxes also decreases economic demand, which may lead to more unemployment. [? if in_grand_coalition or in_weimar_coalition: The liberals in our governing coalition will also face backlash from their support base for participating in the government that increases their own taxes. ?]
 
@@ -98,7 +267,44 @@ Raising taxes hurts our support among all those who pay taxes. [? if in_grand_co
 title: Lower taxes on the rich, while increasing consumption taxes (which affect the working class more).
 subtitle: This does not change overall revenue. [? if upper_tax_rates < -5 : Rich tax rates are too low to cut anymore. ?] [? if lower_tax_rates > 5 : Lower-class tax rates are too high to increase. ?]
 choose-if: lower_tax_rates <= 5 and upper_tax_rates >= -5
-on-arrival: workers_spd -= 6; new_middle_spd += 5*(1-dissent); old_middle_spd += 5*(1-dissent); new_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; old_middle_ddp += 2 if (in_grand_coalition or in_weimar_coalition); new_middle_ddp += 2 if in_weimar_coalition; new_middle_dvp -= 2 if in_weimar_coalition; new_middle_dvp += 4 if in_grand_coalition; old_middle_dvp += 4 if in_grand_coalition; new_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); old_middle_lvp += 6 if (in_grand_coalition or in_weimar_coalition); new_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); old_middle_other -= 4 if (in_grand_coalition or in_weimar_coalition); dvp_relation += 5; lvp_relation += 5; z_relation += 4; z_coalition_dissent -= 1 if z_coalition_dissent > 0; ddp_coalition_dissent -= 1 if ddp_coalition_dissent > 0; dvp_coalition_dissent -= 1 if dvp_coalition_dissent > 0; lvp_coalition_dissent -= 1 if lvp_coalition_dissent > 0; kpd_coalition_dissent += 1; upper_tax_rates -= 1; lower_tax_rates += 1; workers_spd -= 5 if lower_tax_rates >= 2; capital_strike_progress -= 1 if upper_tax_rates < 0; dvp_left += 3; ddp_cohesion -= 1; ddp_right += 2; lvp_left += 2; workers_nsdap += 2; goal_spd_cancel += 1; finance_goal_spd_peoples += 1; labor_dissent += 10; left_dissent += 10
+on-arrival: {!
+Q['workers_spd'] = (Q['workers_spd'] || 0) - 6;
+Q['new_middle_spd'] = (Q['new_middle_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['old_middle_spd'] = (Q['old_middle_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_ddp'] = (Q['old_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_ddp'] = (Q['new_middle_ddp'] || 0) + 2; } 
+ if ((((Q['in_weimar_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) - 2; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 4; } 
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 4; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['new_middle_lvp'] = (Q['new_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { Q['old_middle_lvp'] = (Q['old_middle_lvp'] || 0) + 6; } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { new_middle: -(4) }); } 
+ if ((((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0))) ) { OtherLists.add(Q, ['wp'], { old_middle: -(4) }); } 
+Q['dvp_relation'] = (Q['dvp_relation'] || 0) + 5;
+Q['lvp_relation'] = (Q['lvp_relation'] || 0) + 5;
+Q['z_relation'] = (Q['z_relation'] || 0) + 4;
+ if (((Q['z_coalition_dissent'] || 0) > 0) ) { Q['z_coalition_dissent'] = (Q['z_coalition_dissent'] || 0) - 1; } 
+ if (((Q['ddp_coalition_dissent'] || 0) > 0) ) { Q['ddp_coalition_dissent'] = (Q['ddp_coalition_dissent'] || 0) - 1; } 
+ if (((Q['dvp_coalition_dissent'] || 0) > 0) ) { Q['dvp_coalition_dissent'] = (Q['dvp_coalition_dissent'] || 0) - 1; } 
+ if (((Q['lvp_coalition_dissent'] || 0) > 0) ) { Q['lvp_coalition_dissent'] = (Q['lvp_coalition_dissent'] || 0) - 1; } 
+Q['kpd_coalition_dissent'] = (Q['kpd_coalition_dissent'] || 0) + 1;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) - 1;
+Q['lower_tax_rates'] = (Q['lower_tax_rates'] || 0) + 1;
+ if (((Q['lower_tax_rates'] || 0) >= 2) ) { Q['workers_spd'] = (Q['workers_spd'] || 0) - 5; } 
+ if (((Q['upper_tax_rates'] || 0) < 0) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['dvp_left'] = (Q['dvp_left'] || 0) + 3;
+Q['ddp_cohesion'] = (Q['ddp_cohesion'] || 0) - 1;
+Q['ddp_right'] = (Q['ddp_right'] || 0) + 2;
+Q['lvp_left'] = (Q['lvp_left'] || 0) + 2;
+Q['workers_nsdap'] = (Q['workers_nsdap'] || 0) + 2;
+Q['goal_spd_cancel'] = (Q['goal_spd_cancel'] || 0) + 1;
+Q['finance_goal_spd_peoples'] = (Q['finance_goal_spd_peoples'] || 0) + 1;
+Q['labor_dissent'] = (Q['labor_dissent'] || 0) + 10;
+Q['left_dissent'] = (Q['left_dissent'] || 0) + 10;
+!}
 
 Our regressive taxation policy benefits the rich while hurting the poor and working-class. Our bourgeois coalition partners approve of this orthodox economic course. [? if in_grand_coalition or in_weimar_coalition: Furthermore, the liberals within our governing coalition will benefit from their participation in the government. This will help dispel the notion that they fail to adequately represent the interests of the middle class while in power. ?]
 

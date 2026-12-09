@@ -709,7 +709,14 @@ subtitle: We will offer our toleration to them, to prevent their dependence on t
 unavailable-subtitle: The bourgeois would rather work with <span style="color: #7A3C00;">Nazis</span> than accept our toleration.
 choose-if: toleration_possible
 view-if: bourgeois_coalition_thuringia < 50
-on-arrival: thuringia_right = 1; pro_republic -= 1; rural_nsdap += 2; old_middle_nsdap += 2; rural_other -= 2; old_middle_dnvp -= 2
+on-arrival: {!
+Q['thuringia_right'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 1;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) + 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) + 2;
+OtherLists.add(Q, ['agr_cnblp'], { rural: -(2) });
+Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) - 2;
+!}
 
 Surprisingly, through our reconciliation with the bourgeois parties, they have accepted our toleration to prevent the <span style="color: #7A3C00;">**NSDAP**</span> from entering government. However, this provides valuable propaganda for the <span style="color: #7A3C00;">Nazis</span>, who gain support at the expense of the <span style="color: #3E88B3;">**DNVP**</span> and <span style="color: #7FCEB1;">**CNBLP**</span>, who are now tainted by their association with us.
 
@@ -730,7 +737,14 @@ With control of the Education Ministry, Frick appoints racial researchers and kn
 title: The incumbent center-right coalition continues governing.
 subtitle: The incumbent coalition holds a majority, one without the <span style="color: #7A3C00;">**NSDAP**</span>.
 view-if: bourgeois_coalition_thuringia >= 50
-on-arrival: thuringia_right = 1; new_middle_dvp += 2; old_middle_dvp += 2; new_middle_other += 2; old_middle_other += 2; rural_other += 2
+on-arrival: {!
+Q['thuringia_right'] = 1;
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 2;
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 2;
+OtherLists.add(Q, ['agr_cnblp'], { new_middle: (2) });
+OtherLists.add(Q, ['agr_cnblp'], { old_middle: (2) });
+OtherLists.add(Q, ['agr_cnblp'], { rural: (2) });
+!}
 
 Unexpectedly, the parties involved in the incumbent government have gained votes, and now no longer require the votes of the <span style="color: #7A3C00;">**NSDAP**</span>. The continuation of the stable leadership over Thuringia will weaken the <span style="color: #7A3C00;">Nazis</span>.
 
@@ -738,7 +752,19 @@ Unexpectedly, the parties involved in the incumbent government have gained votes
 title: A Republican Coalition is formed!
 subtitle: The <span style="color: #fe9e00;">**SRPD**</span> has negotiated a coalition of the bourgeois left and center.
 view-if: srpd_coalition_thuringia >= 50 and srpd_formed
-on-arrival: thuringia_republican = 1; pro_republic += 1; new_middle_dvp += 2; old_middle_dvp += 2; new_middle_other += 2; old_middle_other += 2; rural_other += 2; workers_srpd += 2; rural_nsdap -= 2; new_middle_nsdap -= 2; old_middle_nsdap -= 2;
+on-arrival: {!
+Q['thuringia_republican'] = 1;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 1;
+Q['new_middle_dvp'] = (Q['new_middle_dvp'] || 0) + 2;
+Q['old_middle_dvp'] = (Q['old_middle_dvp'] || 0) + 2;
+OtherLists.add(Q, ['agr_cnblp'], { new_middle: (2) });
+OtherLists.add(Q, ['agr_cnblp'], { old_middle: (2) });
+OtherLists.add(Q, ['agr_cnblp'], { rural: (2) });
+Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['new_middle_nsdap'] = (Q['new_middle_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+!}
 
 Thanks to the rise of the <span style="color: #fe9e00;">**SRPD**</span> in local politics, the bourgeois parties are no longer reliant on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 

@@ -32,16 +32,14 @@
         var inp = JSON.parse(JSON.stringify(Q.ws_last_inputs)); inp.wantDistricts = true;
         var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inp), dist = {};
         Object.keys(r.districts).forEach(function (id) {
-            var c = WEIMAR_SEATS_DATA.districts[id].p[0][0], sh = {}, parts = {};
+            var c = WEIMAR_SEATS_DATA.districts[id].p[0][0], sh = {};
             Object.keys(r.districts[id]).forEach(function (l) {
                 var v = r.districts[id][l], p = l;
-                if (l.indexOf('other_') === 0) { parts[l.slice(6)] = v; return; }
+                if (MINOR_IDS.indexOf(l) >= 0) { sh[l] = (sh[l] || 0) + v; sh.other = (sh.other || 0) + v; return; }   // a small list inside Others
                 if (p === 'z' && BAV[c]) p = 'bvp';
                 if (p === 'z' && +c === PFALZ) { sh.bvp = (sh.bvp || 0) + v * PFALZ_BVP; v *= 1 - PFALZ_BVP; }
                 sh[p] = (sh[p] || 0) + v;
             });
-            var minors = WeimarSeats.splitParts(WEIMAR_SEATS_DATA, c, parts, inp.flags || {});
-            Object.keys(minors).forEach(function (l) { sh[l] = (sh[l] || 0) + minors[l]; sh.other = (sh.other || 0) + minors[l]; });
             dist[id] = { shares: sh, c: c };
         });
         Object.keys(dist).forEach(function (id) {

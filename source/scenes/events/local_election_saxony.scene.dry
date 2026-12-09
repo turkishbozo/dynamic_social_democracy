@@ -791,7 +791,17 @@ Despite the unsavory qualities of the <span style="color: #fe9e00;">**ASPD**</sp
 title: The incumbent Heldt III cabinet will continue.
 subtitle: They are able to retain their majority. Surprising.
 view-if: true_bourgeois_coalition_saxony >= 50
-on-arrival: saxony_right = 1; saxony_leader = "Heldt"; pro_republic += 1; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_other += 2 if dnvp_ideology == "Radical"; old_middle_other += 2 if dnvp_ideology == "Radical"; rural_dnvp += 2 if dnvp_ideology == "Moderate"; old_middle_dnvp += 2 if dnvp_ideology == "Moderate"
+on-arrival: {!
+Q['saxony_right'] = 1;
+Q['saxony_leader'] = "Heldt";
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 1;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Radical") ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['rural_dnvp'] = (Q['rural_dnvp'] || 0) + 2; } 
+ if ((Q['dnvp_ideology'] == "Moderate") ) { Q['old_middle_dnvp'] = (Q['old_middle_dnvp'] || 0) + 2; }
+!}
 
 The surprisingly good results for the incumbent coalition[? if aspd_saxony_elections_vote >= 4:&nbsp;and <span style="color: #fe9e00;">**ASPD**</span>?] have allowed them and Heldt to continue governing. The <span style="color: #7A3C00;">**NSDAP**</span> is discouraged by this defeat, as they had hoped to use their gains to influence the government.
 
@@ -809,7 +819,24 @@ Despite the exclusion of many supporting parties from the cabinet in favor of no
 title: A Moderate Coalition is formed!
 subtitle: The <span style="color: #fe9e00;">**ASPD**</span> no longer needs to rely on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 view-if: aspd_coalition_saxony >= 50
-on-arrival: saxony_center = 1; saxony_leader = "Heldt"; pro_republic += 2; rural_nsdap -= 2; old_middle_nsdap -= 2; rural_srpd += 2 if srpd_formed; rural_other += 2 if not srpd_formed; old_middle_srpd += 2 if srpd_formed; old_middle_other += 2 if not srpd_formed; workers_dnvp -= 2; unemployed_dnvp -= 2; workers_srpd += 2 if srpd_formed; workers_other += 2 if not srpd_formed; unemployed_srpd += 2 if srpd_formed; unemployed_other += 2 if not srpd_formed; reformist_strength += 10 if not srpd_formed;
+on-arrival: {!
+Q['saxony_center'] = 1;
+Q['saxony_leader'] = "Heldt";
+Q['pro_republic'] = (Q['pro_republic'] || 0) + 2;
+Q['rural_nsdap'] = (Q['rural_nsdap'] || 0) - 2;
+Q['old_middle_nsdap'] = (Q['old_middle_nsdap'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['rural_srpd'] = (Q['rural_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { rural: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['old_middle_srpd'] = (Q['old_middle_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['agr_slv', 'wp'], { old_middle: (2) }); } 
+Q['workers_dnvp'] = (Q['workers_dnvp'] || 0) - 2;
+Q['unemployed_dnvp'] = (Q['unemployed_dnvp'] || 0) - 2;
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['workers_srpd'] = (Q['workers_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { workers: (2) }); } 
+ if ((((Q['srpd_formed'] || 0)) !== 0) ) { Q['unemployed_srpd'] = (Q['unemployed_srpd'] || 0) + 2; } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { OtherLists.add(Q, ['aspd'], { unemployed: (2) }); } 
+ if ((!(((Q['srpd_formed'] || 0)) !== 0)) ) { Q['reformist_strength'] = (Q['reformist_strength'] || 0) + 10; }
+!}
 
 The unbelievably good results for the bourgeois parties[? if aspd_saxony_elections_vote >= 8:&nbsp;and <span style="color: #fe9e00;">**ASPD**</span>?] have allowed them and Heldt to continue governing without need of further reliance on the <span style="color: #7A3C00;">far</span>-<span style="color: #3E88B3;">right</span>.
 

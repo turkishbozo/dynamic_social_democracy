@@ -1786,9 +1786,9 @@ if ((Q.month_actions >= 1 && !Q.rubicon) || (Q.month_actions >= 4 && Q.rubicon))
             Q.new_middle_srpd -= 3/12;
         }
         if (Q.dnvp_ideology == "Radical" && Q.z_leader !== "Stegerwald") {
-            Q.new_middle_other += 4/12;
-            Q.old_middle_other += 4/12;
-            Q.rural_other += 4/12;
+            OtherLists.add(Q, ['agr_cnblp', 'csvd'], { new_middle: (4/12) });
+            OtherLists.add(Q, ['agr_cnblp', 'csvd'], { old_middle: (4/12) });
+            OtherLists.add(Q, ['agr_cnblp', 'csvd'], { rural: (4/12) });
             Q.rural_dnvp -= 2/12;
             Q.new_middle_dnvp -= 2/12;
             Q.old_middle_dnvp -= 2/12;
@@ -3192,8 +3192,8 @@ if (Q.year == 1929 && Q.month == 3) {
 }
 
 if (Q.year == 1929 && Q.month == 10 && !Q.lvp_formed) {
-    Q.new_middle_other += 2;
-    Q.old_middle_other += 2;
+    OtherLists.add(Q, ['wp'], { new_middle: (2) });
+    OtherLists.add(Q, ['wp'], { old_middle: (2) });
     Q.vnr_formed = 1;
 }
 
@@ -3202,8 +3202,8 @@ if (Q.year == 1929 && Q.month == 8 && Q.ddp_cohesion >= 12.5 && !Q.lvp_formed) {
     Q.liberal_cooperation += 3;
     Q.new_middle_ddp += 4;
     Q.old_middle_ddp += 4;
-    Q.new_middle_other -= 4;
-    Q.old_middle_other -= 4;
+    OtherLists.add(Q, ['wp'], { new_middle: -(4) });
+    OtherLists.add(Q, ['wp'], { old_middle: -(4) });
     Q.catholics_ddp += 1;
     Q.workers_ddp -= 1;
     Q.ddp_right += 2;
@@ -3213,8 +3213,8 @@ if (Q.year == 1929 && Q.month == 8 && Q.ddp_cohesion >= 12.5 && !Q.lvp_formed) {
 
 if (Q.year == 1929 && Q.month == 8 && Q.ddp_cohesion < 12.5 && !Q.lvp_formed) {
     Q.stolper_program_adopted = 0;
-    Q.new_middle_other += 2;
-    Q.old_middle_other += 2;
+    OtherLists.add(Q, ['wp'], { new_middle: (2) });
+    OtherLists.add(Q, ['wp'], { old_middle: (2) });
     Q.ddp_cohesion -= 1;
 }
 
@@ -3328,16 +3328,16 @@ if (Q.year >= 1930 && Q.year < 1933 && Q.next_election_time - Q.time == 1 && !Q.
     Q.old_middle_ddp += 1;
     Q.new_middle_dvp += 1;
     Q.old_middle_dvp += 1;
-    Q.new_middle_other -= 1;
-    Q.old_middle_other -= 1;
+    OtherLists.add(Q, ['wp'], { new_middle: -(1) });
+    OtherLists.add(Q, ['wp'], { old_middle: -(1) });
     Q.liberal_list_trigger = 1;
 } else if (Q.year >= 1930 && Q.year < 1933 && Q.next_election_time - Q.time == 1 && !Q.lvp_formed && Q.liberal_cooperation >= 5 && !Q.liberal_list_trigger && Q.dvp_exist) {
     Q.new_middle_ddp += 3;
     Q.old_middle_ddp += 3;
     Q.new_middle_dvp += 3;
     Q.old_middle_dvp += 3;
-    Q.new_middle_other -= 1;
-    Q.old_middle_other -= 1;
+    OtherLists.add(Q, ['wp'], { new_middle: -(1) });
+    OtherLists.add(Q, ['wp'], { old_middle: -(1) });
     Q.new_middle_nsdap -= 1;
     Q.old_middle_nsdap -= 1;
     Q.liberal_list_trigger = 1;
@@ -3346,19 +3346,24 @@ if (Q.year >= 1930 && Q.year < 1933 && Q.next_election_time - Q.time == 1 && !Q.
 if (Q.dnvp_split_2_timer == 1 && Q.bourgeois_cooperation >= 7) {
     Q.bourgeois_cooperation += 2;
     Q.kvp_cnblp_sister = 1;
-    Q.rural_other += 6;
+    OtherLists.add(Q, ['agr_cnblp', 'csvd'], { rural: (6) });
     Q.rural_dnvp -= 3;
     Q.rural_nsdap -= 3;
 } else if (Q.dnvp_split_2_timer == 1 && Q.bourgeois_cooperation < 7) {
     Q.bourgeois_cooperation += 1;
-    Q.rural_other += 2;
+    OtherLists.add(Q, ['agr_cnblp'], { rural: (2) });
 }
 
 if (Q.dnvp_split_2_timer == 2 && !Q.kvp_cnblp_sister && Q.bourgeois_cooperation >= 5) {
-    Q.rural_other += 3;
+    OtherLists.add(Q, ['agr_cnblp'], { rural: (3) });
     Q.rural_nsdap -= 3;
     Q.cnblp_dbp = 1;
     Q.bourgeois_cooperation += 1;
+}
+// Agrarian lists merging: with the KVP sister list the CNBLP and the RLB become the Landbund; otherwise the RLB's
+// regional affiliates run on a shared agrarian list with the CNBLP (the German Peasants' Party joins it if cnblp_dbp).
+if (Q.dnvp_split_2_timer == 2 && !Q.agr_merge && !Q.landvolk_gone) {
+    Q.agr_merge = Q.kvp_cnblp_sister ? 'landbund' : 'shared';
 }
 
 if ((((Q.ddp_factionless && !Q.bourgeois_parliament && !Q.bourgeois_parliament_ddp && !Q.liberal_parliament && Q.ddp_r >= 3 && !Q.lvp_formed && Q.flavour_10_effect_trigger == 1 && Q.flavour_10_trigger_time == Q.time - 1) || (Q.ddp_factionless && !Q.bourgeois_parliament && !Q.bourgeois_parliament_ddp && !Q.liberal_parliament && Q.ddp_r < 3 && !Q.lvp_formed && Q.flavour_11_effect_trigger == 1 && Q.flavour_11_trigger_time == Q.time - 1)) && (Q.dvp_leader != "Scholz" || !Q.dstp_formed)) && Q.dvp_exist) {
@@ -3424,10 +3429,10 @@ if (Q.year >= 1930 && Q.total_bruning_time >= 8 && !Q.kvp_cnblp_sister && !(Q.sr
     if (Q.budget < 0 && Q.reparations > -2) Q.eastern_aid_deficit = 1;
     if (Q.budget < 0 && Q.reparations > -2) Q.bruning_coalition_dissent += 1;
     Q.rural_dnvp += 3;
-    Q.rural_other += 2;
+    OtherLists.add(Q, ['agr_cnblp'], { rural: (2) });
     Q.rural_nsdap -= 5;
     if (!Q.eastern_aid_deficit) Q.rural_dnvp += 2;
-    if (!Q.eastern_aid_deficit) Q.rural_other += 2;
+    if (!Q.eastern_aid_deficit) OtherLists.add(Q, ['agr_cnblp'], { rural: (2) });
     if (!Q.eastern_aid_deficit) Q.rural_nsdap -= 4;
     if (!Q.eastern_aid_deficit) Q.new_middle_dvp += 2;
     if (!Q.eastern_aid_deficit) Q.old_middle_dvp += 4;
@@ -3445,14 +3450,14 @@ if (Q.year >= 1930 && Q.total_bruning_time >= 11 && !Q.eastern_aid) {
     Q.eastern_aid = 1;
     Q.rural_nsdap -= 3;
     Q.rural_dnvp += 2;
-    Q.rural_other += 1;
+    OtherLists.add(Q, ['agr_cnblp'], { rural: (1) });
     Q.economic_growth += 0.5;
     Q.inflation += 0.2;
 }
 
 // total rural death cuz nation shifts right, cnblp voters defect as well
 if (Q.cnblp_defect_pt2_time == Q.time && Q.cnblp_defect == 1) {
-    Q.rural_other *= 0.65;
+    OtherLists.cut(Q, ['agr_cnblp'], { rural: (0.65) });
     Q.nsdap_r += Q.other_r*0.05;
     Q.other_r *= 0.95;
     Q.cnblp_defect = 2;
@@ -3461,13 +3466,13 @@ if (Q.cnblp_defect_pt2_time == Q.time && Q.cnblp_defect == 1) {
 
 if (Q.total_bruning_time >= 7 && !Q.in_center_right_coalition && !(Q.srpd_in_government && !Q.spd_in_government) && !Q.in_right_coalition && !Q.bourgeois_parliament && !Q.bourgeois_parliament_no_liberals && !Q.spd_toleration_right && Q.year >= 1930 && !Q.kvp_cnblp_sister && Q.dnvp_ideology == "Radical" && Q.chancellor == "Brüning") {
     Q.rlb_nazi = 1;
-    Q.rural_other *= 0.85;
+    OtherLists.cut(Q, ['agr_cnblp', 'agr_rlb'], { rural: (0.85) });
 }
 
 if (Q.year >= 1930 && Q.ddp_factionless) {
     Q.ddp_factionless_time += 1;
     if (Q.ddp_factionless_time == 2) {
-        Q.rural_other *= 0.85;
+        OtherLists.dbpCollapse(Q);   // the northern wing goes to the DDP; the Bavarian League loses 10%
     }
 }
 
@@ -3488,30 +3493,30 @@ if (Q.wp_conflict_time == 2) {
     Q.wp_defect = 1;
     Q.bourgeois_cooperation -= 3;
     Q.new_middle_nsdap += Q.new_middle_other*0.2;
-    Q.new_middle_other *= 0.7;
+    OtherLists.cut(Q, ['wp'], { new_middle: (0.7) });
     Q.old_middle_nsdap += Q.old_middle_other*0.2;
-    Q.old_middle_other *= 0.7;
+    OtherLists.cut(Q, ['wp'], { old_middle: (0.7) });
 } else if (Q.wp_conflict_alt_time == 2) {
     Q.new_middle_nsdap += Q.new_middle_other*0.1;
-    Q.new_middle_other *= 0.15;
+    OtherLists.cut(Q, ['wp'], { new_middle: (0.15) });
     Q.old_middle_nsdap += Q.old_middle_other*0.1;
-    Q.old_middle_other *= 0.15;
+    OtherLists.cut(Q, ['wp'], { old_middle: (0.15) });
     Q.bruning_coalition_dissent += 1;
 }
 
 if (Q.wp_conflict_time == 8) {
     Q.new_middle_nsdap += Q.new_middle_other*0.1;
-    Q.new_middle_other *= 0.8;
+    OtherLists.cut(Q, ['wp'], { new_middle: (0.8) });
     Q.old_middle_nsdap += Q.old_middle_other*0.1;
-    Q.old_middle_other *= 0.8;
+    OtherLists.cut(Q, ['wp'], { old_middle: (0.8) });
     Q.new_middle_ddp += 1;
     Q.old_middle_ddp += 2;
     Q.ddp_right += 1;
 } else if (Q.wp_conflict_alt_time == 8) {
     Q.new_middle_nsdap += Q.new_middle_other*0.1;
-    Q.new_middle_other *= 0.8;
+    OtherLists.cut(Q, ['wp'], { new_middle: (0.8) });
     Q.old_middle_nsdap += Q.old_middle_other*0.1;
-    Q.old_middle_other *= 0.8;
+    OtherLists.cut(Q, ['wp'], { old_middle: (0.8) });
 }
 
 if (Q.year == 1931 && Q.month == 4 && Q.dvp_leader == "Dingeldey" && !Q.lvp_formed) {
@@ -3694,9 +3699,9 @@ if (Q.bourgeois_negotiations_elections_1930_timer == 2 && Q.bourgeois_negotiatio
 } else if (Q.bourgeois_negotiations_elections_1930_timer == 2 && Q.bourgeois_negotiations_1930_done && (Q.dnvp_split_2 || Q.kvp_formed) && !Q.bourgeois_parliament && (Q.bourgeois_cooperation < 8 && !Q.kvp_cnblp_sister) && Q.lvp_formed) {
     Q.bourgeois_cooperation -= 2;
     Q.bourgeois_parliament = 0;
-    Q.rural_other -= 2;
-    Q.new_middle_other -= 2;
-    Q.old_middle_other -= 2;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { rural: -(2) });
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: -(2) });
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: -(2) });
     Q.bourgeois_negotiations_fail_elections_kvp = 1;
 }
 
@@ -3727,21 +3732,21 @@ if (Q.bourgeois_merger_kvp_trigger) {
     
     Q.new_middle_kvp = 15;
     Q.new_middle_dnvp -= 3;
-    Q.new_middle_other -= 12;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: -(12) });
     
     Q.old_middle_kvp = 16;
     Q.old_middle_dnvp -= 4;
-    Q.old_middle_other -= 12;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: -(12) });
     
     Q.rural_kvp = 14;
     Q.rural_dnvp -= 2;
-    Q.rural_other -= 12;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { rural: -(12) });
     
     Q.unemployed_kvp = 0;
     
     Q.catholics_kvp = 4;
     Q.catholics_dnvp -= 1;
-    Q.catholics_other -= 3;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { catholics: -(3) });
     
     Q.kvp_r = Math.round((Q.other_r*0.4) * 10) / 10 ;
     Q.other_r = Math.round((Q.other_r - Q.kvp_r) * 10) / 10 ;
@@ -3777,9 +3782,9 @@ if (Q.bourgeois_negotiations_1930_timer == 5 && Q.bourgeois_negotiations_electio
     Q.new_middle_dvp += 1;
     Q.old_middle_dvp += 1;
     Q.rural_dvp += 1;
-    Q.new_middle_other += 2;
-    Q.old_middle_other += 2;
-    Q.rural_other += 1;
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { new_middle: (2) });
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { old_middle: (2) });
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { rural: (1) });
     Q.liberal_cooperation += 1;
     Q.bourgeois_cooperation += 1;
 } else if (Q.bourgeois_negotiations_1930_timer == 5 && Q.bourgeois_negotiations_election_soon && Q.lvp_formed) {
@@ -3789,9 +3794,9 @@ if (Q.bourgeois_negotiations_1930_timer == 5 && Q.bourgeois_negotiations_electio
     Q.new_middle_lvp += 2;
     Q.old_middle_lvp += 2;
     Q.rural_lvp += 1;
-    Q.new_middle_other += 2;
-    Q.old_middle_other += 2;
-    Q.rural_other += 1;
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { new_middle: (2) });
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { old_middle: (2) });
+    OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'wp'], { rural: (1) });
     Q.bourgeois_cooperation += 1;
 }
 
@@ -3850,8 +3855,8 @@ if (Q.bourgeois_negotiations_1930_timer == 2 && Q.bourgeois_parliament && !Q.bou
     Q.bourgeois_parliament_kvp = 0;
     Q.new_middle_kvp -= 3; 
     Q.old_middle_kvp -= 3;
-    Q.new_middle_other += 3;
-    Q.old_middle_other += 3;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: (3) });
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: (3) });
     if (!Q.lvp_formed) {
         Q.new_middle_dvp += 3;
         Q.old_middle_dvp += 3;
@@ -3864,8 +3869,8 @@ if (Q.bourgeois_negotiations_1930_timer == 3 && Q.bourgeois_parliament_trigger_e
     Q.bourgeois_parliament_kvp = 0;
     Q.new_middle_kvp -= 3; 
     Q.old_middle_kvp -= 3;
-    Q.new_middle_other += 3;
-    Q.old_middle_other += 3;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: (3) });
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: (3) });
     if (!Q.lvp_formed) {
         Q.new_middle_dvp += 3;
         Q.old_middle_dvp += 3;
@@ -3944,11 +3949,11 @@ if ((Q.lvp_formed && Q.lvp_timer_2_trigger) || (Q.lvp_formed && Q.lvp_votes < 8)
 }
 
 if (Q.kvp_cnblp_sister) {
-    Q.new_middle_other += 5/12;
-    Q.old_middle_other += 5/12;
+    OtherLists.add(Q, ['agr_cnblp', 'agr_rlb'], { new_middle: (5/12) });
+    OtherLists.add(Q, ['agr_cnblp', 'agr_rlb'], { old_middle: (5/12) });
     Q.new_middle_nsdap -= 5/12;
     Q.old_middle_nsdap -= 5/12;
-    Q.rural_other += 3/12;
+    OtherLists.add(Q, ['agr_cnblp', 'agr_rlb'], { rural: (3/12) });
     Q.rural_nsdap -= 3/12;
 }
 
@@ -3960,25 +3965,25 @@ if (Q.year == 1930 && Q.month == 1 && Q.dnvp_historical_1929 && (Q.peoples_party
 
     Q.workers_kvp = 5;
     Q.workers_dnvp -= 1;
-    Q.workers_other -= 3;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { workers: -(3) });
     
     Q.new_middle_kvp = 10;
     Q.new_middle_dnvp -= 3;
-    Q.new_middle_other -= 7;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { new_middle: -(7) });
     
     Q.old_middle_kvp = 12;
     Q.old_middle_dnvp -= 4;
-    Q.old_middle_other -= 8;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { old_middle: -(8) });
     
     Q.rural_kvp = 8;
     Q.rural_dnvp -= 2;
-    Q.rural_other -= 6;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { rural: -(6) });
     
     Q.unemployed_kvp = 0;
     
     Q.catholics_kvp = 4;
     Q.catholics_dnvp -= 1;
-    Q.catholics_other -= 3;
+    OtherLists.add(Q, ['agr_cnblp', 'wp'], { catholics: -(3) });
     
     Q.kvp_r = Math.round((Q.other_r*0.2) * 10) / 10 ;
     Q.other_r = Math.round((Q.other_r - Q.kvp_r) * 10) / 10 ;
