@@ -44,6 +44,12 @@ var saxony_adjustment_factors = {
     kvp: 1.3,
     dnf: 0.3
 };
+// Votes come from the seat system's projection for Saxony's districts (WeimarStates); the factors above then only add
+// the scene's event tweaks, relative to these starting values. Falls back to the old national-vote calculation.
+var saxony_base = Object.assign({}, saxony_adjustment_factors);
+var ws_has = typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'saxony');
+var ws_vote = function (p) { return ws_has ? WeimarStates.vote(Q, 'saxony', p, saxony_adjustment_factors[p], saxony_base[p]) : (Q[p + '_votes'] || 0) * saxony_adjustment_factors[p]; };
+var ws_share = function (g, fallback) { return ws_has ? WeimarStates.otherShare(Q, 'saxony', g, (Q.csvd_formed ? ['farm', 'wp', 'vrp', 'csvd'] : ['farm', 'wp', 'vrp']), fallback) : fallback; };
 
 Q.spd_r_saxony = 0;
 Q.aspd_r_saxony = 0;
@@ -81,37 +87,37 @@ Q.dnf_saxony_elections_vote = 0;
 if (Q.new_middle_spd_normalized + Q.old_middle_spd_normalized >= 30) saxony_adjustment_factors.spd += 0.1;
 if (Q.new_middle_spd_normalized + Q.old_middle_spd_normalized < 30) saxony_adjustment_factors.srpd += 0.1;
 if (Q.workers_spd_normalized >= 70) saxony_adjustment_factors.spd += 0.1;
-Q.spd_saxony_elections_vote = Q.spd_votes*saxony_adjustment_factors.spd;
-Q.sapd_saxony_elections_vote = Q.sapd_votes*saxony_adjustment_factors.sapd;
-Q.srpd_saxony_elections_vote = Q.srpd_votes*saxony_adjustment_factors.srpd;
-Q.kpd_saxony_elections_vote = Q.kpd_votes*saxony_adjustment_factors.kpd;
+Q.spd_saxony_elections_vote = ws_vote('spd');
+Q.sapd_saxony_elections_vote = ws_vote('sapd');
+Q.srpd_saxony_elections_vote = ws_vote('srpd');
+Q.kpd_saxony_elections_vote = ws_vote('kpd');
 if (Q.stolper_program_adopted) saxony_adjustment_factors.ddp += 0.2;
 if (!Q.vnr_formed) saxony_adjustment_factors.ddp += 0.1;
-Q.ddp_saxony_elections_vote = Q.ddp_votes*saxony_adjustment_factors.ddp;
-Q.lvp_saxony_elections_vote = Q.lvp_votes*saxony_adjustment_factors.lvp;
-if (!Q.stegerwald_path) Q.z_saxony_elections_vote = Q.z_votes*saxony_adjustment_factors.z;
-if (Q.stegerwald_path) Q.z_saxony_elections_vote = Q.z_votes * 0.8;
+Q.ddp_saxony_elections_vote = ws_vote('ddp');
+Q.lvp_saxony_elections_vote = ws_vote('lvp');
+if (!Q.stegerwald_path) Q.z_saxony_elections_vote = ws_vote('z');
+if (Q.stegerwald_path) Q.z_saxony_elections_vote = ws_has ? WeimarStates.vote(Q, 'saxony', 'z', 1, 1) : Q.z_votes * 0.8;
 if (Q.dvp_ideology != "Right" || Q.dvp_leader != "Scholz") saxony_adjustment_factors.dvp += 0.1;
 if (Q.dvp_votes >= 6) saxony_adjustment_factors.dvp -= 0.1;
 if (Q.dvp_votes >= 7) saxony_adjustment_factors.dvp -= 0.1;
 if (Q.dvp_votes >= 8) saxony_adjustment_factors.dvp -= 0.1;
-Q.dvp_saxony_elections_vote = Q.dvp_votes*saxony_adjustment_factors.dvp;
+Q.dvp_saxony_elections_vote = ws_vote('dvp');
 if (Q.dnvp_ideology == "Moderate") saxony_adjustment_factors.dnvp += 0.3;
-Q.dnvp_saxony_elections_vote = Q.dnvp_votes*saxony_adjustment_factors.dnvp;
-Q.nsdap_saxony_elections_vote = Q.nsdap_votes*saxony_adjustment_factors.nsdap;
+Q.dnvp_saxony_elections_vote = ws_vote('dnvp');
+Q.nsdap_saxony_elections_vote = ws_vote('nsdap');
 if (Q.stolper_program_adopted) saxony_adjustment_factors.other -= 0.05;
 if (!Q.vnr_formed) saxony_adjustment_factors.other -= 0.1;
 if (!Q.csvd_formed) saxony_adjustment_factors.other -= 0.1;
 if (Q.dnvp_ideology == "Moderate") saxony_adjustment_factors.other -= 0.1;
-Q.other_saxony_elections_vote = Q.other_votes*saxony_adjustment_factors.other;
+Q.other_saxony_elections_vote = ws_vote('other');
 if (Q.dnvp_dvp_formed) {
     // FKP: blend this state's DVP multiplier with its conservative partner's (KVP, or a Moderate DNVP).
     let dvp_share = (Q.fkp_dvp_share != undefined) ? Q.fkp_dvp_share : 0.4;
     let partner_factor = Q.fkp_from_kvp ? saxony_adjustment_factors.kvp : saxony_adjustment_factors.dnvp;
     saxony_adjustment_factors.kvp = dvp_share*saxony_adjustment_factors.dvp + (1 - dvp_share)*partner_factor;
 }
-Q.kvp_saxony_elections_vote = Q.kvp_votes*saxony_adjustment_factors.kvp;
-Q.dnf_saxony_elections_vote = Q.dnf_votes*saxony_adjustment_factors.dnf;
+Q.kvp_saxony_elections_vote = ws_vote('kvp');
+Q.dnf_saxony_elections_vote = ws_vote('dnf');
 
 Q.total_votes_saxony = Q.spd_saxony_elections_vote + Q.sapd_saxony_elections_vote + Q.srpd_saxony_elections_vote + Q.kpd_saxony_elections_vote + Q.ddp_saxony_elections_vote + Q.lvp_saxony_elections_vote + Q.z_saxony_elections_vote + Q.dvp_saxony_elections_vote + Q.dnvp_saxony_elections_vote + Q.nsdap_saxony_elections_vote + Q.other_saxony_elections_vote + Q.kvp_saxony_elections_vote + Q.dnf_saxony_elections_vote;
 
@@ -130,7 +136,7 @@ if (Q.total_votes_saxony > 0) {
     Q.kvp_saxony_elections_vote = (Q.kvp_saxony_elections_vote / Q.total_votes_saxony) * 100;
     Q.dnf_saxony_elections_vote = (Q.dnf_saxony_elections_vote / Q.total_votes_saxony) * 100;
     let target = 33.37;
-    Q.spd_saxony_elections_vote = Math.round((Q.spd_saxony_elections_vote + (target - Q.spd_saxony_elections_vote) * 0.35) * 10) / 10;
+    Q.spd_saxony_elections_vote = Math.round((Q.spd_saxony_elections_vote + (target - Q.spd_saxony_elections_vote) * (ws_has ? 0 : 0.35)) * 10) / 10;
     Q.total_votes_saxony = Q.spd_saxony_elections_vote + Q.sapd_saxony_elections_vote + Q.srpd_saxony_elections_vote + Q.kpd_saxony_elections_vote + Q.ddp_saxony_elections_vote + Q.lvp_saxony_elections_vote + Q.z_saxony_elections_vote + Q.dvp_saxony_elections_vote + Q.dnvp_saxony_elections_vote + Q.nsdap_saxony_elections_vote + Q.other_saxony_elections_vote + Q.kvp_saxony_elections_vote + Q.dnf_saxony_elections_vote;
     Q.spd_saxony_elections_vote = (Q.spd_saxony_elections_vote / Q.total_votes_saxony) * 100;
     Q.sapd_saxony_elections_vote = (Q.sapd_saxony_elections_vote / Q.total_votes_saxony) * 100;
@@ -288,14 +294,14 @@ Q.aspd_r_saxony = Q.spd_r_saxony*aspd_share + Q.srpd_r_saxony*aspd_srpd_share;
 Q.spd_saxony_elections_vote = Q.spd_saxony_elections_vote*spd_share + Q.srpd_saxony_elections_vote*spd_srpd_share;
 Q.spd_r_saxony = Q.spd_r_saxony*spd_share + Q.srpd_r_saxony*spd_srpd_share;
 
-let farm_share = 0.22;
+let farm_share = ws_share('farm', 0.22);
 if (Q.dnvp_ideology == "Moderate") farm_share -= 0.1;
-let wp_share = 0.52;
+let wp_share = ws_share('wp', 0.52);
 if (Q.stolper_program_adopted) wp_share -= 0.05;
 if (Q.dvp_ideology != "Right" && Q.dvp_leader != "Scholz") wp_share -= 0.1;
-let csvd_share = 0.11;
+let csvd_share = ws_share('csvd', 0.11);
 if (!Q.csvd_formed) csvd_share = 0;
-let vrp_share = 0.08;
+let vrp_share = ws_share('vrp', 0.08);
 if (Q.stolper_program_adopted) vrp_share -= 0.05;
 let vnr_share = 0.07;
 if (!Q.vnr_formed) vnr_share = 0;

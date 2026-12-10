@@ -1,11 +1,10 @@
 // Connects the Weimar seat system (weimar_seats.js + weimar_seats_data.js) to the game's Reichstag election.
 // Sets Q[party + '_r'] (seat %) for every party in Q.parties and the small-party/BVP breakdown.
 // Returns false (and changes nothing) if the seat system isn't available, so the old calculation runs instead.
-function weimarGameSeats(Q) {
-    Q.weimar_seats_used = 0;
-    if (typeof WeimarSeats === 'undefined' || typeof WEIMAR_SEATS_DATA === 'undefined') return false;
-    try {
-        var OTHER_LISTS = ['agr_cnblp', 'agr_dbp', 'agr_rlb', 'agr_slv', 'wp', 'vrp', 'dhp', 'csvd', 'aspd'];
+var WEIMAR_OTHER_LISTS = ['agr_cnblp', 'agr_dbp', 'agr_rlb', 'agr_slv', 'wp', 'vrp', 'dhp', 'csvd', 'aspd'];
+// The seat system's inputs from the game state (national votes, support by voter group, joint lists, map switches).
+function weimarSeatInputs(Q) {
+        var OTHER_LISTS = WEIMAR_OTHER_LISTS;
         var national = {}, support = {}, ineligible = {}, conn = {};
         Q.parties.forEach(function (party) {
             national[party] = Math.max(0, Q[party + '_votes'] || 0);
@@ -60,6 +59,14 @@ function weimarGameSeats(Q) {
             ineligible: ineligible, connections: conn,
             otherMix: typeof OtherLists !== 'undefined' ? OtherLists.mix(Q) : undefined, merge: merge
         };
+        return { inputs: inputs, ineligible: ineligible };
+}
+function weimarGameSeats(Q) {
+    Q.weimar_seats_used = 0;
+    if (typeof WeimarSeats === 'undefined' || typeof WEIMAR_SEATS_DATA === 'undefined') return false;
+    try {
+        var OTHER_LISTS = WEIMAR_OTHER_LISTS;
+        var inputs = weimarSeatInputs(Q).inputs;
         var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, JSON.parse(JSON.stringify(inputs)));
         if (!r.total) return false;
         // Seat shares, rounded to one decimal and summing to 100
@@ -109,3 +116,71 @@ function weimarGameSeats(Q) {
         return false;
     }
 }
+
+
+// State (Landtag) elections: the seat system's projection for the districts of a state, with the same national numbers
+// and regional patterns as the Reichstag map, times a small Landtag factor per party (how that state's Landtag votes differed
+// from its Reichstag votes historically). Event tweaks in the scenes still apply on top, relative to the scene's own factors.
+var WeimarStates = (function () {
+    var STATES = {
+        // Saxony = Reichstag constituencies 28-30 exactly. Landtag factors: 1929 Landtag vs 1928 Reichstag and 1930 Landtag vs
+        // 1930 Reichstag, within Saxony (NSDAP left at 1: it grew between the dates; DDP from 1929 only: 1930 is muddled by the VNR;
+        // KPD at 1 because the scenes take the KPO out of it afterwards; splinter lists hardly ran in Landtag elections; WP 1.37
+        // historically, set to 1.25 because the game's monthly splinter drain already hands it some of their voters).
+        saxony: {
+            cons: [28, 29, 30],
+            landtag: { spd: 1.0, sapd: 1.0, srpd: 1.0, kpd: 1.0, ddp: 0.8, tiny: 0.15, lvp: 1.0, z: 1.0, dvp: 1.26, dnvp: 0.88, kvp: 0.88, dnf: 0.88,
+                nsdap: 1.0, dnef: 1.0, wp: 1.25, agr_cnblp: 1.06, agr_slv: 1.06, agr_rlb: 1.06, agr_dbp: 1.06, vrp: 0.81, csvd: 0.87 }
+        }
+    };
+    var OTHER_GROUPS = { farm: ['agr_cnblp', 'agr_slv', 'agr_rlb', 'agr_dbp'], wp: ['wp'], vrp: ['vrp'], csvd: ['csvd'] };
+    var cache = {};
+    function project(Q, state) {
+        var key = state + ':' + Q.time + ':' + Q.year + ':' + Q.month;
+        if (cache.key === key) return cache.value;
+        var out = null;
+        try {
+            if (typeof WeimarSeats !== 'undefined' && typeof WEIMAR_SEATS_DATA !== 'undefined' && STATES[state]) {
+                var inputs = weimarSeatInputs(Q).inputs;
+                inputs = JSON.parse(JSON.stringify(inputs)); inputs.wantDistricts = true;
+                var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inputs), inState = {}, v = {}, tot = 0;
+                STATES[state].cons.forEach(function (c) { inState[c] = 1; });
+                Object.keys(r.districts || {}).forEach(function (id) {
+                    var d = WEIMAR_SEATS_DATA.districts[id]; if (!d || !inState[d.p[0][0]]) return;
+                    Object.keys(r.districts[id]).forEach(function (l) { var x = r.districts[id][l] * d.v; v[l] = (v[l] || 0) + x; tot += x; });
+                });
+                if (tot > 0) { out = {}; Object.keys(v).forEach(function (l) { out[l] = v[l] / tot * 100; }); }
+            }
+        } catch (e) { if (typeof console !== 'undefined') console.log('State projection failed, using the old calculation:', e); out = null; }
+        cache = { key: key, value: out };
+        return out;
+    }
+    function lt(state, l) { var f = STATES[state].landtag[l]; return f === undefined ? 1 : f; }
+    function otherLists(p) { return Object.keys(p).filter(function (l) { return WEIMAR_OTHER_LISTS.indexOf(l) >= 0 || l === 'tiny'; }); }
+    return {
+        has: function (Q, state) { return !!project(Q, state); },
+        // A party's vote in the state, before the scene rescales everything to 100%. factor: the scene's factor after its event
+        // tweaks; base: the same factor before them (so a tweak keeps its relative size). A party the scene doesn't run (base 0) gets 0.
+        vote: function (Q, state, party, factor, base) {
+            var p = project(Q, state);
+            if (!p) return (Q[party + '_votes'] || 0) * factor;
+            if (!base) return factor ? (Q[party + '_votes'] || 0) * factor : 0;
+            var rel = factor / base;
+            if (party === 'z') rel = 1;   // the projection decides the Centre/CVP (the scene's Stegerwald tweaks were stand-ins for its spread)
+            if (party === 'other') return otherLists(p).reduce(function (s, l) { return s + p[l] * lt(state, l); }, 0) * rel;
+            var l = lt(state, party);
+            if (party === 'kvp' && Q.dnvp_dvp_formed) {   // FKP: its map already blends DVP and its conservative partner
+                var dvpShare = Q.fkp_dvp_share != undefined ? Q.fkp_dvp_share : 0.4;
+                l = dvpShare * lt(state, 'dvp') + (1 - dvpShare) * lt(state, Q.fkp_from_kvp ? 'kvp' : 'dnvp'); rel = 1;
+            }
+            return (p[party] || 0) * l * rel;
+        },
+        // How the state's Others split between the groups the scene shows (farmers, WP, VRP, CSVD), from the projection.
+        otherShare: function (Q, state, group, groups, fallback) {
+            var p = project(Q, state); if (!p) return fallback;
+            var amt = function (g) { return (OTHER_GROUPS[g] || []).reduce(function (s, l) { return s + (p[l] || 0) * lt(state, l); }, 0); };
+            var tot = groups.reduce(function (s, g) { return s + amt(g); }, 0);
+            return tot > 0 ? amt(group) / tot : fallback;
+        }
+    };
+})();
