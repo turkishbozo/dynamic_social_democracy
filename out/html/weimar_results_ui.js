@@ -57,7 +57,10 @@
         });
         var pooled = {}; Object.keys(r.pooled || {}).forEach(function (l) { var p = toParty(l); pooled[p] = (pooled[p] || 0) + r.pooled[l]; });
         var natMinor = {}; Object.keys(r.cons).forEach(function (c) { MINOR_IDS.forEach(function (l) { if (r.cons[c][l] > 0) natMinor[l] = (natMinor[l] || 0) + r.cons[c][l]; }); });
-        return { districts: dist, cons: cons, pooled: pooled, total: r.total, minors: natMinor };
+        var natVotes = {}, natTot = 0, national = {};   // national vote shares, for the big ring of the vote-share view
+        Object.keys(r.cons).forEach(function (c) { Object.keys(r.cons[c]).forEach(function (l) { natVotes[l] = (natVotes[l] || 0) + r.cons[c][l]; natTot += r.cons[c][l]; }); });
+        Object.keys(natVotes).forEach(function (l) { national[l] = natVotes[l] / natTot * 100; if (MINOR_IDS.indexOf(l) >= 0) national.other = (national.other || 0) + national[l]; });
+        return { districts: dist, cons: cons, pooled: pooled, total: r.total, minors: natMinor, national: national };
     }
     function consWinner(cc) {
         return Object.keys(cc.shares).filter(function (k) { return k !== 'other'; }).sort(function (a, b) { return cc.shares[b] - cc.shares[a]; })[0];
@@ -89,7 +92,8 @@
         var controls = el('div', 'display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0.5em 0;');
         var select = el('select', 'font-size:0.9em;max-width:100%;');
         var addOpt = function (parent, v, t) { var opt = el('option', '', t); opt.value = v; parent.appendChild(opt); };
-        addOpt(select, 'seats', 'Seats won in each constituency'); addOpt(select, 'winner', 'Leading party');
+        addOpt(select, 'seats', 'Seats won in each constituency'); addOpt(select, 'votes', 'Vote share in each constituency');
+        addOpt(select, 'winner', 'Leading party');
         var gMain = document.createElement('optgroup'); gMain.label = 'Party vote share'; select.appendChild(gMain);
         parties.filter(function (p) { return !p.minor; }).forEach(function (p) { addOpt(gMain, p.id, p.label); });
         var gMinor = document.createElement('optgroup'); gMinor.label = 'Minor parties'; select.appendChild(gMinor);
@@ -146,6 +150,16 @@
             if (!target || !target.closest) return;
             detail.innerHTML = '';
             var ring = target.closest('[data-ws-cons]');
+            if (ring && select.value === 'votes') {   // vote-share ring: that constituency's (or the country's) votes, then its seats
+                var vid = ring.getAttribute('data-ws-cons'), vm = WEIMAR_MAP.markers.filter(function (x) { return x.id === vid; })[0];
+                var vsh = vid === 'national' ? R.national : (R.cons[vid] || {}).shares || {}, vseats = markerSeats(vid);
+                var vn = Object.keys(vseats).reduce(function (s, k) { return s + vseats[k]; }, 0);
+                detail.appendChild(el('div', 'font-weight:bold;', vid === 'national' ? 'Germany' : vm.labels[0].text));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', 'Vote share' + (vid === 'national' ? ' nationally' : ' in this constituency')));
+                detail.appendChild(bars(vsh, 100, false));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;margin-top:0.5em;', vn + (vid === 'national' ? ' seats in the Reichstag' : ' seats won directly in this constituency (60,000 votes each)')));
+                detail.appendChild(bars(vseats, vn, true)); return;
+            }
             if (ring) {
                 var id = ring.getAttribute('data-ws-cons'), seats = id === 'national' ? R.pooled : (R.cons[id] || {}).seats || {};
                 var n = Object.keys(seats).reduce(function (s, k) { return s + seats[k]; }, 0);
@@ -155,17 +169,17 @@
                 detail.appendChild(bars(seats, n, true)); return;
             }
             var path = target.closest('[data-district]');
-            if (path && select.value === 'seats') {   // constituency area: its vote shares
+            if (path && (select.value === 'seats' || select.value === 'votes')) {   // constituency area: its vote shares
                 var cid = WEIMAR_SEATS_DATA.districts[path.getAttribute('data-district')].p[0][0], cc = R.cons[cid];
                 var mk = WEIMAR_MAP.markers.filter(function (x) { return x.id === String(cid); })[0];
                 if (!cc || !mk) return;
                 var w = consWinner(cc);
                 detail.appendChild(el('div', 'font-weight:bold;', mk.labels[0].text));
-                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', (byId[w] || { label: w }).label + ' leads with ' + (cc.shares[w] || 0).toFixed(1) + '% · tap its ring for the seats'));
+                detail.appendChild(el('div', 'font-size:0.8em;opacity:0.8;', (byId[w] || { label: w }).label + ' leads with ' + (cc.shares[w] || 0).toFixed(1) + '% · tap its ring for ' + (select.value === 'votes' ? 'its seats' : 'the seats')));
                 detail.appendChild(bars(cc.shares, 100, false));
                 return;
             }
-            if (path && select.value !== 'seats') {
+            if (path && select.value !== 'seats' && select.value !== 'votes') {
                 var d = R.districts[path.getAttribute('data-district')], nm = WEIMAR_MAP.names[path.getAttribute('data-district')] || ['', ''];
                 if (!d) return;
                 detail.appendChild(el('div', 'font-weight:bold;', nm[0]));
@@ -173,31 +187,51 @@
                 detail.appendChild(bars(d.shares, 100, false));
             }
         }
-        function drawSeats() {
+        // Seats shown in the middle of a ring: the constituency's directly won seats; for the big ring, the pooled seats
+        // (seat view) or the whole Reichstag (vote-share view).
+        function markerSeats(id) {
+            if (id !== 'national') return (R.cons[id] || {}).seats || {};
+            if (select.value !== 'votes') return R.pooled;
+            var all = {};
+            [R.pooled].concat(Object.keys(R.cons).map(function (c) { return R.cons[c].seats || {}; })).forEach(function (s) {
+                Object.keys(s).forEach(function (k) { all[k] = (all[k] || 0) + s[k]; });
+            });
+            return all;
+        }
+        // One ring per constituency. Seat view: a pie of the seats won. Vote-share view: a ring of each party's vote share.
+        function drawMarkers(votes) {
             while (overlay.firstChild) overlay.removeChild(overlay.firstChild);
             WEIMAR_MAP.markers.forEach(function (mk) {
-                var seats = mk.id === 'national' ? R.pooled : (R.cons[mk.id] || {}).seats || {};
+                var seats = markerSeats(mk.id);
                 var n = Object.keys(seats).reduce(function (s, k) { return s + seats[k]; }, 0), x = mk.x, y = mk.y, r = mk.radius;
                 var g = svgEl('g', { 'data-ws-cons': mk.id, style: 'cursor:pointer' }, overlay);
                 svgEl('circle', { cx: x, cy: y, r: r + 28, fill: '#e0e5e9', stroke: '#66727c', 'stroke-width': 13 }, g);
-                var a = -Math.PI / 2;
+                var vals = seats, total = n;
+                if (votes) {
+                    vals = {}; total = 0;
+                    var sh = mk.id === 'national' ? R.national : (R.cons[mk.id] || {}).shares || {};
+                    parties.forEach(function (p) { if (sh[p.id] > 0) { vals[p.id] = sh[p.id]; total += sh[p.id]; } });
+                }
+                var a = -Math.PI / 2, ri = r * 0.6, pt = function (rad, ang) { return (x + rad * Math.cos(ang)) + ',' + (y + rad * Math.sin(ang)); };
                 parties.forEach(function (p) {
-                    var v = seats[p.id]; if (!v) return;
-                    var e = a + 2 * Math.PI * v / n;
-                    if (v === n) svgEl('circle', { cx: x, cy: y, r: r, fill: p.color }, g);
-                    else svgEl('path', { d: 'M' + x + ',' + y + ' L' + (x + r * Math.cos(a)) + ',' + (y + r * Math.sin(a)) + ' A' + r + ',' + r + ' 0 ' + (e - a > Math.PI ? 1 : 0) + ',1 ' + (x + r * Math.cos(e)) + ',' + (y + r * Math.sin(e)) + ' Z', fill: p.color }, g);
+                    var v = vals[p.id]; if (!v || !total) return;
+                    var e = a + 2 * Math.PI * v / total, big = e - a > Math.PI ? 1 : 0;
+                    if (v >= total - 1e-9) svgEl('circle', { cx: x, cy: y, r: r, fill: p.color }, g);
+                    else if (votes) svgEl('path', { d: 'M' + pt(r, a) + ' A' + r + ',' + r + ' 0 ' + big + ',1 ' + pt(r, e) + ' L' + pt(ri, e) + ' A' + ri + ',' + ri + ' 0 ' + big + ',0 ' + pt(ri, a) + ' Z', fill: p.color }, g);
+                    else svgEl('path', { d: 'M' + x + ',' + y + ' L' + pt(r, a) + ' A' + r + ',' + r + ' 0 ' + big + ',1 ' + pt(r, e) + ' Z', fill: p.color }, g);
                     a = e;
                 });
-                svgEl('circle', { cx: x, cy: y, r: r * 0.6, fill: 'white' }, g);
+                svgEl('circle', { cx: x, cy: y, r: ri, fill: 'white' }, g);
                 svgEl('text', { x: x, y: y + r * 0.15, 'text-anchor': 'middle', 'font-family': 'Arial,sans-serif', 'font-size': r * 0.48, 'font-weight': 650, fill: '#25313a', 'pointer-events': 'none' }, g, String(n));
                 mk.labels.forEach(function (lb) {
-                    svgEl('text', { x: lb.x, y: lb.y, 'text-anchor': lb.anchor, 'font-family': 'Arial,sans-serif', 'font-size': mk.id === 'national' ? 205 : 145, 'font-weight': 600, fill: '#28363f', stroke: '#fff', 'stroke-width': 37, 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g, mk.id === 'national' ? 'Pooled seats' : lb.text);
+                    svgEl('text', { x: lb.x, y: lb.y, 'text-anchor': lb.anchor, 'font-family': 'Arial,sans-serif', 'font-size': mk.id === 'national' ? 205 : 145, 'font-weight': 600, fill: '#28363f', stroke: '#fff', 'stroke-width': 37, 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, g, mk.id === 'national' ? (votes ? 'Germany' : 'Pooled seats') : lb.text);
                 });
             });
         }
         function paint() {
-            var mode = select.value, seats = mode === 'seats';
+            var mode = select.value, seats = mode === 'seats' || mode === 'votes';
             overlay.style.display = seats ? 'inline' : 'none';
+            if (seats && overlay.getAttribute('data-mode') !== mode) { drawMarkers(mode === 'votes'); overlay.setAttribute('data-mode', mode); }
             svg.querySelectorAll('[data-district]').forEach(function (p) {
                 p.style.pointerEvents = 'auto';
                 var id = p.getAttribute('data-district'), d = R.districts[id];
@@ -216,7 +250,8 @@
                 else if (mode === 'other') p.style.fill = shade('#808080', (d.shares.other || 0) * 2);
                 else p.style.fill = shade(byId[mode].color, (d.shares[mode] || 0) * (byId[mode].minor ? 4 : 1));
             });
-            caption.textContent = seats ? 'Constituencies are coloured by their leading party, darker for a higher vote share. Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap an area for its votes or a ring for its seats.'
+            caption.textContent = mode === 'votes' ? 'Constituencies are coloured by their leading party, darker for a higher vote share. Each ring shows the parties\' vote shares in that constituency, with the seats won there in the middle; the large ring shows the national vote and all Reichstag seats. Tap an area or a ring for the figures.'
+                : seats ? 'Constituencies are coloured by their leading party, darker for a higher vote share. Each ring shows the seats won directly in that constituency; the large ring shows seats won from pooled leftover votes. Tap an area for its votes or a ring for its seats.'
                 : mode === 'winner' ? 'Darker shades mean a bigger lead. Tap a district for every party\'s share.'
                 : mode === 'other' ? 'Darker shades mean higher support for all minor parties together (full colour at 20%). Tap a district for details.'
                 : (byId[mode] && byId[mode].minor) ? 'Darker shades mean higher support (full colour at 10%). Tap a district for details.'
@@ -224,7 +259,7 @@
             detail.innerHTML = '';
         }
         select.onchange = paint;
-        drawSeats(); apply(); paint();
+        apply(); paint();
     }
 
     function buildConstituencies(panel, Q, R, parties) {
