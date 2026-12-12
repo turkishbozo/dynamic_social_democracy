@@ -169,7 +169,9 @@ if (!Q.hugenberg_dvp && !Q.bourgeois_list && !Q.dvp_dnef) {
     }
 }
 
-// Calculate support for each of the parties
+// Calculate support for each of the parties. With the seat system available, Prussia's votes come from its projection for
+// Prussia's districts (WeimarStates): the Landtag voted like the Reichstag there, so no Prussian factors are applied.
+var ws_prussia = typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'prussia');
 var total_support = 0;
 for (var party of Q.parties) {
     var party_support = 0;
@@ -181,7 +183,7 @@ for (var party of Q.parties) {
         }
     }
     // Apply adjustment factor
-    Q[party + '_support'] = party_support * (adjustment_factors[party] || 1.0);
+    Q[party + '_support'] = ws_prussia ? WeimarStates.vote(Q, 'prussia', party, 1, 1) : party_support * (adjustment_factors[party] || 1.0);
     total_support += Q[party + '_support'];
 }
 
