@@ -107,11 +107,26 @@ var OtherLists = (function () {
         });
         store(Q, a);
     }
+    // Shrink a list by f in every voter group; the voters it loses leave Others for the main parties in that group, in
+    // proportion to each party's support there (so the Others rows go down by the same amount).
+    function drainOut(Q, l, f) {
+        var a = amounts(Q), lost = GROUPS.map(function (g, i) { return a[l][i] * (1 - f); });
+        GROUPS.forEach(function (g, i) { a[l][i] -= lost[i]; });
+        store(Q, a);
+        var parties = (Q.parties || []).filter(function (p) { return p !== 'other'; });
+        GROUPS.forEach(function (g, i) {
+            if (!(lost[i] > 0)) return;
+            var tot = parties.reduce(function (s, p) { return s + Math.max(0, Q[g + '_' + p] || 0); }, 0);
+            if (tot <= 0) return;
+            parties.forEach(function (p) { var x = Math.max(0, Q[g + '_' + p] || 0); if (x > 0) Q[g + '_' + p] = x + lost[i] * x / tot; });
+        });
+    }
     var START_INFLATION = 2.9;      // the game's inflation in May 1928
     var VRP_LOSS_PER_POINT = 0.15;  // VRP voters lost for each point inflation falls to a new low
     var TINY_FLOOR = 0.15;          // splinter lists settle at 15% of their 1928 strength...
     var TINY_DRAIN = 0.045;         // ...losing 4.5% a month of what they have above that
-    // Run once a month.
+    // Run once a month. The voters these two lose leave Others for the main parties (historically the splinters' voters went
+    // to the NSDAP, DNVP, KPD and SPD, not to the other small lists).
     // VRP (savers ruined by the 1923 inflation): loses voters each time inflation falls to a new low; never wins them back.
     // Splinter lists: drain slowly towards a floor, whatever happens.
     function monthly(Q) {
@@ -126,13 +141,13 @@ var OtherLists = (function () {
         var low = Q.vrp_inflation_low === undefined ? START_INFLATION : Q.vrp_inflation_low;
         var infl = Q.inflation || 0;
         if (infl < low) {
-            reshare(Q, 'vrp', Math.pow(1 - VRP_LOSS_PER_POINT, low - infl));
+            drainOut(Q, 'vrp', Math.pow(1 - VRP_LOSS_PER_POINT, low - infl));
             Q.vrp_inflation_low = infl;
         }
         var left = Q.tiny_left === undefined ? 1 : Q.tiny_left;
         if (left > TINY_FLOOR) {
             var next = TINY_FLOOR + (left - TINY_FLOOR) * (1 - TINY_DRAIN);
-            reshare(Q, 'tiny', next / left);
+            drainOut(Q, 'tiny', next / left);
             Q.tiny_left = next;
         }
     }
@@ -147,5 +162,5 @@ var OtherLists = (function () {
         }
         return null;
     }
-    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges, reshare: reshare, monthly: monthly };
+    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges, reshare: reshare, drainOut: drainOut, monthly: monthly };
 })();
