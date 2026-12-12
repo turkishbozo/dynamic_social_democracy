@@ -493,7 +493,21 @@ if (Q.z_bavaria_elections_vote >= 3.3) Q.z_r_bavaria = Q.z_bavaria_elections_vot
 if (Q.dvp_bavaria_elections_vote >= 3.3) Q.dvp_r_bavaria = Q.dvp_bavaria_elections_vote;
 if (Q.dnvp_bavaria_elections_vote >= 3.3) Q.dnvp_r_bavaria = Q.dnvp_bavaria_elections_vote;
 if (Q.nsdap_bavaria_elections_vote >= 3.3) Q.nsdap_r_bavaria = Q.nsdap_bavaria_elections_vote;
-if (Q.other_bavaria_elections_vote >= 3.3) Q.other_r_bavaria = Q.other_bavaria_elections_vote;
+// Others: the farmers' lists (Bavarian Peasants' League...) against the rest, from the projection (old calculation: 80/20).
+// They ran as separate lists, so each must clear 3.3% on its own (1928: WP 3.2%, no seats; 1932: CSVD 1.1%, no seats).
+var farm_share_bavaria = ws_has ? WeimarStates.otherShare(Q, 'bavaria', 'farm', ['farm', 'nonfarm'], 0.8) : 0.8;
+var farm_in_bavaria = Q.other_bavaria_elections_vote*farm_share_bavaria, non_farm_in_bavaria = Q.other_bavaria_elections_vote - farm_in_bavaria;
+if (farm_in_bavaria < 3.3) farm_in_bavaria = 0;
+if (ws_has) {
+    // the non-farm lists (WP, VRP, CSVD) one by one; the splinter lists never reach 3.3%
+    non_farm_in_bavaria = 0;
+    for (const l of ['wp', 'vrp', 'csvd']) {
+        const v = Q.other_bavaria_elections_vote*WeimarStates.otherShare(Q, 'bavaria', l, ['farm', 'nonfarm'], 0);
+        if (v >= 3.3) non_farm_in_bavaria += v;
+    }
+} else if (non_farm_in_bavaria < 3.3) non_farm_in_bavaria = 0;
+Q.other_r_bavaria = farm_in_bavaria + non_farm_in_bavaria;
+var farm_seat_share_bavaria = Q.other_r_bavaria > 0 ? farm_in_bavaria / Q.other_r_bavaria : 0;
 if (Q.kvp_bavaria_elections_vote >= 3.3) Q.kvp_r_bavaria = Q.kvp_bavaria_elections_vote;
 if (Q.dnf_bavaria_elections_vote >= 3.3) Q.dnf_r_bavaria = Q.dnf_bavaria_elections_vote;
 
@@ -632,13 +646,11 @@ Q.other_bavaria_elections_vote = (Q.other_bavaria_elections_vote != undefined ? 
 Q.kvp_bavaria_elections_vote = (Q.kvp_bavaria_elections_vote != undefined ? parseFloat(Q.kvp_bavaria_elections_vote.toFixed(1)) : 0);
 Q.dnf_bavaria_elections_vote = (Q.dnf_bavaria_elections_vote != undefined ? parseFloat(Q.dnf_bavaria_elections_vote.toFixed(1)) : 0);
 
-// Others: the farmers' lists (Bavarian Peasants' League...) against the rest, from the projection (old calculation: 80/20).
-var farm_share_bavaria = ws_has ? WeimarStates.otherShare(Q, 'bavaria', 'farm', ['farm', 'nonfarm'], 0.8) : 0.8;
 Q.farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*farm_share_bavaria
-Q.farm_r_bavaria = Q.other_r_bavaria*farm_share_bavaria
+Q.farm_r_bavaria = Q.other_r_bavaria*farm_seat_share_bavaria
 
 Q.non_farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*(1 - farm_share_bavaria)
-Q.non_farm_r_bavaria = Q.other_r_bavaria*(1 - farm_share_bavaria)
+Q.non_farm_r_bavaria = Q.other_r_bavaria*(1 - farm_seat_share_bavaria)
 
 function allocateSeats(percentages, totalSeats = 128) {
     const exactSeats = {};
