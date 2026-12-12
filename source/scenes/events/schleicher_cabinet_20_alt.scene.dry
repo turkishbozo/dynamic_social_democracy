@@ -28,6 +28,7 @@ Q.parties = Q.parties.filter(party => party !== 'dnef');
 
 if (!Q.kvp_formed && Q.dnvp_ideology == "Radical") {
     Q.kvp_formed = 1;
+    Q.kvp_from_dnvp = [3, 4, 4, 5, 0, 2];   // taken from the DNVP: workers, new middle, old middle, rural, unemployed, Catholics (seat map)
     Q.parties.push('kvp');  
     Q.parties_graph.push('kvp');
 

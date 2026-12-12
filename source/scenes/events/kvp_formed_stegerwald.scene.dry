@@ -1,6 +1,7 @@
 on-arrival: {!
 
 Q.kvp_formed = 1;
+Q.kvp_from_dnvp = [2, 5, 4, 7, 0, 4];   // taken from the DNVP: workers, new middle, old middle, rural, unemployed, Catholics (seat map)
 Q.parties.push('kvp');
 Q.parties_graph.push('kvp');
 

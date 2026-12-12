@@ -51,9 +51,12 @@ function weimarSeatInputs(Q) {
             if (Q.cvp_dvp_formed || (Q.cvp_formed && Q.dnvp_dvp_formed)) zKeys.push('dvp');
             zSplit = { start: [5, 10, 6, 5, 1, 49], keys: zKeys };   // workers, new middle, old middle, rural, unemployed, Catholics
         }
+        // KVP: what it took from the DNVP when it formed keeps the DNVP's map, the rest takes the DVP's map (not once merged
+        // with the DVP into the FKP, which keeps the DVP-DNVP map). Saves from before this was recorded use the main event's numbers.
+        var kvpSplit = (Q.kvp_formed && !Q.dnvp_dvp_formed) ? { start: Q.kvp_from_dnvp || [3, 4, 4, 5, 0, 2] } : null;
         var inputs = {
             nsdapPeak: Q.nsdap_map_peak,
-            zSplit: zSplit,
+            zSplit: zSplit, kvpSplit: kvpSplit,
             national: national, support: support, classWeights: cw, unemployment: Q.unemployed || 0, totalVotes: totalVotes,
             flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other, dbp_north_gone: Q.dbp_north_gone },
             ineligible: ineligible, connections: conn,
@@ -125,6 +128,8 @@ var WeimarStates = (function () {
     // Prussia's districts (seat-map ids without the 'path' prefix): its constituencies plus its parts of the mixed ones
     // (Erfurt, Hohenzollern, Waldeck...), without Anhalt, Oldenburg, Bremen, Brunswick, Lippe, Schaumburg-Lippe and Lübeck.
     var PRUSSIA = '1845,2045,2067,1849,2061,149,2046,1848,2057,1837,2069,1838,2068,1839,1840,2041,2042,1834,1841,1847,12396-7-4,12177-4-9,2115,2098,1833,1835,1846,2062,1832,2064,1836,2138,2101,2054,2058,2059,2055,308-9,320-0,306-8,321-0,305-1,555-9-9,545-9-1,544-4-8,242-5,251-3,261-8,543-8-0,237-0,200,540-4-8,282-4,551-7-1,541-7-1,283-8,270,339,8893,8836,8838,210,9088,217,690,222,228,697,8831,244,258,79,1477,52,153,8833,1464,9177,1476,2202,9049,307,1856,1857,338,46,8864,1468,1475,2200,142,1466,1467,1509,1812,1831,1521,1814,12367-4-9,1853,1535,9707,1444,9283,1445,1473,1483,1478,1870,1485,1480,1482,1484,9712,2118,1486,1488,1490,1481,1449,1450,12195-6-3,12374-2-3,1491,1487,1489,1446,1447,1492,9522,9711,9708,726,9516,731,2,43,1875,1876,1502,1504,1533,1518,1505,1524,1501,1506,1530,1503,1531,1534,1499,1529,1883,1884,1520,1500,1528,1532,1498,12423-4-0,1523,1527,1512,1515,1879,1880,1517,10240,1514,12425-4-6,1496,12422-6-1,9029,1526,1497,1494,1881,1882,1495,1516,161,1511,1525,1513,11903-2-9,11899-5-0,11897-8-6,11891-4-7,11900-8-9,11895-5-0,11894-9-5,11901-7-5,11864-1-0,11893-8-1,11890-2-1,12161-5-4,11892-4-1,12216-5-0,12217-7-4,11902-7-4,12162-6-7,11865-8-4,11898-8-2,166,10432,179,1260,48,9111,87,89,797,155,785,58,119,10419,787,789,10418,106,327,10386,10486,221,241,8899,10514,231,10371,268,319,297,285,636,350,8901,10385,10484,169,162,10478,302,622,10639,2980,587,10697,584,10713,10642,10768,10645,11038,1143,349,346,278,12950,12949,276,17,19,21,416,449,347,585,275,973,13005,279,20,12999,1940,1957,1941,2079,1948,2091,1949,1902,168,2078,1910,128,1900,14,1911,2044,32,27,1682,1251,1188,1557,1656,1796,1148,100,121,1151,1651,1615,101,1795,97,1610,1888,158,1581,41,1578,92,76,72,1725,1738,90,104,73,1737,167,165,123,122,124,138,1404,1352,1365,1362,146,1243,1240,172,1147,1241,198,1418,1348,1426,53,1248,194,156,188,1239,1197,2321,2383,12419-5,2208,191,2324,181,2352,2338,236,2320,160,67,2357-0,2359,2362,2385,235,2396,2458,2397,2410,234,118,2446,113,226,2419,232,1361,257,2480,2466,195,2482,2349,215,2468,254,2469,2474,205,2467,250,2495,2525,2499,29,2481,2507,321,2515,1-4,2526,196,183,2479,2514,2966,2948,495,2849,2626,2844,147,322,2865,2885,537,2842,2884,2840,2954,475,2864,535,548,532,2887,516,2739,2759,2780,145,2758,2550,3064,2698,3768,3770,508,3581,509,3970,299,2717,2247,2219,25,2244,2220,305,130,13,24,2284,2279,306,33,50,2201,57,2223,2227,2234,2987,2983,3057,3391,303,9,11,3036,3221,3,3407,3238,3390,3340,4213,4448,8789,4214,4571,3294,3312,211,4105,85,102,103,329,185,354,2471,77,2160,80,2153,2163,94,96,2165,318,140,95,152,2156,154,91,108,2189,131,2159,2164,137,159,5914,28,2065,2066,2056,2139,2060,534-9-6,538-9-3,219-0,61,8834,12397-5-4,1872,2203,11896-4-7,15,10518,10417,1298,549,141,455,877,1950,1585,1363,1382,1479,1195,243,528,313,2920,2944,517,2278,2224,2157';
+    // Thuringia = Reichstag constituency 12 minus Prussian Erfurt and Schmalkalden.
+    var THURINGIA = '177,11258,659,554,105,10832,282,237,648,134,626,242,246,10831,10641,8167,597,601,11055,143,10937,583,10643,558,10482,260';
     var STATES = {
         // Prussia: the Landtag voted like the Reichstag. On 20 May 1928 (same day) every party's Landtag share was within 1-3%
         // of its Reichstag share in these districts, so no Landtag factors.
@@ -137,9 +142,18 @@ var WeimarStates = (function () {
             cons: [28, 29, 30],
             landtag: { spd: 1.0, sapd: 1.0, srpd: 1.0, kpd: 1.0, ddp: 0.8, tiny: 0.15, lvp: 1.0, z: 1.0, dvp: 1.26, dnvp: 0.88, kvp: 0.88, dnf: 0.88,
                 nsdap: 1.0, dnef: 1.0, wp: 1.25, agr_cnblp: 1.06, agr_slv: 1.06, agr_rlb: 1.06, agr_dbp: 1.06, vrp: 0.81, csvd: 0.87 }
+        },
+        // Thuringia: Landtag factors from 8 Dec 1929 against the Reichstag vote in these districts between May 1928 and Sept 1930
+        // (the game's only Thuringian election; 31 July 1932, same day as the Reichstag, as a check). KPD 0.9: KPD+KPO together
+        // ran behind the Reichstag KPD, and the scene still takes the KPO out afterwards. Landbund and WP ran well ahead of their
+        // Reichstag vote; the Centre ran on its own only in 1929. The ASPD never ran in Thuringia.
+        thuringia: {
+            ids: THURINGIA,
+            landtag: { spd: 1.0, sapd: 1.0, srpd: 1.0, kpd: 0.9, ddp: 0.85, tiny: 0.15, dhp: 0.15, lvp: 1.0, z: 1.0, dvp: 1.05, dnvp: 0.9, kvp: 0.9, dnf: 0.9,
+                nsdap: 1.0, dnef: 1.0, wp: 1.4, agr_cnblp: 1.25, agr_slv: 1.25, agr_rlb: 1.25, agr_dbp: 1.25, vrp: 0.8, csvd: 1.0, aspd: 0 }
         }
     };
-    var OTHER_GROUPS = { farm: ['agr_cnblp', 'agr_slv', 'agr_rlb', 'agr_dbp'], wp: ['wp'], vrp: ['vrp'], csvd: ['csvd'] };
+    var OTHER_GROUPS = { farm: ['agr_cnblp', 'agr_slv', 'agr_rlb', 'agr_dbp'], wp: ['wp'], vrp: ['vrp'], csvd: ['csvd'], rest: ['vrp', 'csvd', 'dhp', 'tiny'] };
     var cache = {};
     function project(Q, state) {
         var key = state + ':' + Q.time + ':' + Q.year + ':' + Q.month;

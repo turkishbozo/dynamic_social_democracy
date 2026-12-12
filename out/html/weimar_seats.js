@@ -32,7 +32,7 @@
             case 'dnvp': return ['dnvp'];
             case 'nsdap': return ['nsdap'];
             case 'lvp': return ['ddp', 'dvp'];
-            case 'kvp': return f.dnvp_dvp_formed ? ['dvp', 'dnvp'] : ['dnvp'];
+            case 'kvp': return f.dnvp_dvp_formed ? ['dvp', 'dnvp'] : ['dnvp'];   // before the FKP, split by origin (inp.kvpSplit)
             case 'dnf': return ['dnvp'];
             case 'sapd': return ['spd', 'kpd'];
             case 'srpd': return ['spd'];
@@ -120,6 +120,22 @@
                     if (wc > 0) lists.push({ id: 'z', share: rest * wc / (wc + wg), keys: ['z'], support: core, region: 'not_bavaria' });
                     if (wg > 0) lists.push({ id: 'z_ext', share: rest * wg / (wc + wg), keys: inp.zSplit.keys || [], support: gain, region: 'not_bavaria' });
                 }
+            } else if (p === 'kvp' && inp.kvpSplit) {
+                // KVP (before any merger with the DVP): support up to what it took from the DNVP when it formed keeps the DNVP's
+                // map; support beyond that (moderate Protestant voters from the Landvolk, the WP and elsewhere) takes the DVP's map.
+                // Checked on the real 1930 KVP: about as strong across Protestant Germany, weak in Catholic areas.
+                var from = inp.kvpSplit.start;
+                var kCore = sup.map(function (s, ci) { return Math.min(s, from[ci] || 0); });
+                var kGain = sup.map(function (s, ci) { return Math.max(0, s - (from[ci] || 0)); });
+                var kc = 0, kg = 0;
+                ids.forEach(function (id) {
+                    var d = districts[id];
+                    CLASSES.forEach(function (c, ci) { var x = d.v * (c === 'unemployed' ? unemp : (d.w[c] || 0)); kc += x * kCore[ci]; kg += x * kGain[ci]; });
+                });
+                if (kc + kg > 0) {
+                    if (kc > 0) lists.push({ id: 'kvp', share: share * kc / (kc + kg), keys: ['dnvp'], support: kCore });
+                    if (kg > 0) lists.push({ id: 'kvp_ext', share: share * kg / (kc + kg), keys: ['dvp'], support: kGain });
+                }
             } else {
                 var keys = geoKeys(p, inp.flags || {});
                 lists.push({ id: p, share: share, keys: keys, support: sup });
@@ -168,7 +184,7 @@
         if (inp.wantDistricts) {   // district vote shares (%) for the results map
             inp.districtShares = {};
             ids.forEach(function (id, di) {
-                var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) { var to = (l.id === 'z_ext' || l.id === 'z_bav') ? 'z' : ((inp.merge || {})[l.id] || l.id); o[to] = (o[to] || 0) + shares[di][k] * 100; } });
+                var o = {}; lists.forEach(function (l, k) { if (shares[di][k] > 0) { var own = l.id === 'kvp_ext' ? 'kvp' : l.id, to = (l.id === 'z_ext' || l.id === 'z_bav') ? 'z' : ((inp.merge || {})[own] || own); o[to] = (o[to] || 0) + shares[di][k] * 100; } });
                 inp.districtShares[id] = o;
             });
         }
@@ -278,6 +294,7 @@
     function allocate(data, inp) {
         var cons = project(data, inp);
         if (!data.lists) splitOthers(data, cons, inp.flags || {});
+        mergeLists(cons, { kvp_ext: 'kvp' });   // the KVP's parts are one list (before any joint-list merge of the KVP)
         mergeLists(cons, inp.merge);
         mergeLists(cons, { z_ext: 'z', z_bav: 'z' });   // the CVP's parts are one list
         splitCatholic(cons);

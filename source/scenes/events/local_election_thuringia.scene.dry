@@ -41,6 +41,12 @@ var thuringia_adjustment_factors = {
     kvp: 1.3,
     dnf: 0.3
 };
+// Votes come from the seat system's projection for Thuringia's districts (WeimarStates); the factors above then only add
+// the scene's event tweaks, relative to these starting values. Falls back to the old national-vote calculation.
+var thuringia_base = Object.assign({}, thuringia_adjustment_factors);
+var ws_has = typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'thuringia');
+var ws_vote = function (p) { return ws_has ? WeimarStates.vote(Q, 'thuringia', p, thuringia_adjustment_factors[p], thuringia_base[p]) : (Q[p + '_votes'] || 0) * thuringia_adjustment_factors[p]; };
+var ws_share = function (g, fallback) { return ws_has ? WeimarStates.otherShare(Q, 'thuringia', g, ['farm', 'wp', 'rest'], fallback) : fallback; };
 
 Q.spd_r_thuringia = 0;
 Q.sapd_r_thuringia = 0;
@@ -75,31 +81,31 @@ if (Q.new_middle_spd_normalized + Q.old_middle_spd_normalized >= 30) thuringia_a
 if (Q.rural_spd_normalized >= 20) thuringia_adjustment_factors.spd += 0.1;
 if (Q.new_middle_spd_normalized + Q.old_middle_spd_normalized < 30) thuringia_adjustment_factors.srpd += 0.1;
 if (Q.rural_spd_normalized < 20) thuringia_adjustment_factors.srpd += 0.1;
-Q.spd_thuringia_elections_vote = Q.spd_votes*thuringia_adjustment_factors.spd;
-Q.sapd_thuringia_elections_vote = Q.sapd_votes*thuringia_adjustment_factors.sapd;
-Q.srpd_thuringia_elections_vote = Q.srpd_votes*thuringia_adjustment_factors.srpd;
-Q.kpd_thuringia_elections_vote = Q.kpd_votes*thuringia_adjustment_factors.kpd;
+Q.spd_thuringia_elections_vote = ws_vote('spd');
+Q.sapd_thuringia_elections_vote = ws_vote('sapd');
+Q.srpd_thuringia_elections_vote = ws_vote('srpd');
+Q.kpd_thuringia_elections_vote = ws_vote('kpd');
 if (Q.stolper_program_adopted) thuringia_adjustment_factors.ddp += 0.6;
-Q.ddp_thuringia_elections_vote = Q.ddp_votes*thuringia_adjustment_factors.ddp;
-Q.lvp_thuringia_elections_vote = Q.lvp_votes*thuringia_adjustment_factors.lvp;
-if (!Q.stegerwald_path) Q.z_thuringia_elections_vote = Q.z_votes*thuringia_adjustment_factors.z;
-if (Q.stegerwald_path) Q.z_thuringia_elections_vote = Q.z_votes * 0.8;
+Q.ddp_thuringia_elections_vote = ws_vote('ddp');
+Q.lvp_thuringia_elections_vote = ws_vote('lvp');
+if (!Q.stegerwald_path) Q.z_thuringia_elections_vote = ws_vote('z');
+if (Q.stegerwald_path) Q.z_thuringia_elections_vote = ws_has ? WeimarStates.vote(Q, 'thuringia', 'z', 1, 1) : Q.z_votes * 0.8;
 if (Q.dvp_leader != "Scholz") thuringia_adjustment_factors.dvp += 0.1;
-Q.dvp_thuringia_elections_vote = Q.dvp_votes*thuringia_adjustment_factors.dvp;
+Q.dvp_thuringia_elections_vote = ws_vote('dvp');
 if (Q.dnvp_ideology == "Moderate") thuringia_adjustment_factors.dnvp += 1.0;
-Q.dnvp_thuringia_elections_vote = Q.dnvp_votes*thuringia_adjustment_factors.dnvp;
-Q.nsdap_thuringia_elections_vote = Q.nsdap_votes*thuringia_adjustment_factors.nsdap;
+Q.dnvp_thuringia_elections_vote = ws_vote('dnvp');
+Q.nsdap_thuringia_elections_vote = ws_vote('nsdap');
 if (Q.dvp_leader != "Scholz") thuringia_adjustment_factors.other -= 0.1;
 if (Q.stolper_program_adopted) thuringia_adjustment_factors.other -= 0.1;
-Q.other_thuringia_elections_vote = Q.other_votes*thuringia_adjustment_factors.other;
+Q.other_thuringia_elections_vote = ws_vote('other');
 if (Q.dnvp_dvp_formed) {
     // FKP: blend this state's DVP multiplier with its conservative partner's (KVP, or a Moderate DNVP).
     let dvp_share = (Q.fkp_dvp_share != undefined) ? Q.fkp_dvp_share : 0.4;
     let partner_factor = Q.fkp_from_kvp ? thuringia_adjustment_factors.kvp : thuringia_adjustment_factors.dnvp;
     thuringia_adjustment_factors.kvp = dvp_share*thuringia_adjustment_factors.dvp + (1 - dvp_share)*partner_factor;
 }
-Q.kvp_thuringia_elections_vote = Q.kvp_votes*thuringia_adjustment_factors.kvp;
-Q.dnf_thuringia_elections_vote = Q.dnf_votes*thuringia_adjustment_factors.dnf;
+Q.kvp_thuringia_elections_vote = ws_vote('kvp');
+Q.dnf_thuringia_elections_vote = ws_vote('dnf');
 
 Q.total_votes_thuringia = Q.spd_thuringia_elections_vote + Q.sapd_thuringia_elections_vote + Q.srpd_thuringia_elections_vote + Q.kpd_thuringia_elections_vote + Q.ddp_thuringia_elections_vote + Q.lvp_thuringia_elections_vote + Q.z_thuringia_elections_vote + Q.dvp_thuringia_elections_vote + Q.dnvp_thuringia_elections_vote + Q.nsdap_thuringia_elections_vote + Q.other_thuringia_elections_vote + Q.kvp_thuringia_elections_vote + Q.dnf_thuringia_elections_vote;
 
@@ -118,7 +124,7 @@ if (Q.total_votes_thuringia > 0) {
     Q.kvp_thuringia_elections_vote = (Q.kvp_thuringia_elections_vote / Q.total_votes_thuringia) * 100;
     Q.dnf_thuringia_elections_vote = (Q.dnf_thuringia_elections_vote / Q.total_votes_thuringia) * 100;
     let target = 32;
-    Q.spd_thuringia_elections_vote = Math.round((Q.spd_thuringia_elections_vote + (target - Q.spd_thuringia_elections_vote) * 0.35) * 10) / 10;
+    Q.spd_thuringia_elections_vote = Math.round((Q.spd_thuringia_elections_vote + (target - Q.spd_thuringia_elections_vote) * (ws_has ? 0 : 0.35)) * 10) / 10;
     Q.total_votes_thuringia = Q.spd_thuringia_elections_vote + Q.sapd_thuringia_elections_vote + Q.srpd_thuringia_elections_vote + Q.kpd_thuringia_elections_vote + Q.ddp_thuringia_elections_vote + Q.lvp_thuringia_elections_vote + Q.z_thuringia_elections_vote + Q.dvp_thuringia_elections_vote + Q.dnvp_thuringia_elections_vote + Q.nsdap_thuringia_elections_vote + Q.other_thuringia_elections_vote + Q.kvp_thuringia_elections_vote + Q.dnf_thuringia_elections_vote;
     Q.spd_thuringia_elections_vote = (Q.spd_thuringia_elections_vote / Q.total_votes_thuringia) * 100;
     Q.sapd_thuringia_elections_vote = (Q.sapd_thuringia_elections_vote / Q.total_votes_thuringia) * 100;
@@ -228,12 +234,12 @@ if (Q.total_r_thuringia > 0) {
     Q.dnf_r_thuringia = (Q.dnf_r_thuringia / Q.total_r_thuringia) * 100;
 }
 
-let farm_share = 0.6;
+let farm_share = ws_share('farm', 0.6);
 if (Q.dnvp_ideology == "Moderate") farm_share -= 0.3;
-let wp_share = 0.35;
+let wp_share = ws_share('wp', 0.35);
 if (Q.stolper_program_adopted) wp_share -= 0.1;
 if (Q.dvp_leader != "Scholz") wp_share -= 0.1;
-let other_share = 0.05;
+let other_share = ws_share('rest', 0.05);
 
 let total_share = wp_share + farm_share + other_share;
 
