@@ -169,17 +169,19 @@ if (Q.other_thuringia_elections_vote >= 1.6) Q.other_r_thuringia = Q.other_thuri
 if (Q.kvp_thuringia_elections_vote >= 1.6) Q.kvp_r_thuringia = Q.kvp_thuringia_elections_vote;
 if (Q.dnf_thuringia_elections_vote >= 1.6) Q.dnf_r_thuringia = Q.dnf_thuringia_elections_vote;
 
+// Seat step. NSDAP and KPD at 1.0: in 1929 both got seats in line with their votes (NSDAP 11.3% -> 6 of 53, KPD 10.7% -> 6;
+// the KPO got none, handled below), and Thuringia's Nazi strength now comes through the projected vote.
 var thuringia_adjustment_r_factors = {
     spd: 1.0,
     sapd: 1.0,
     srpd: 1.0,
-    kpd: 0.92,
+    kpd: 1.0,
     ddp: 0.5,
     lvp: 1.0,
     z: 0.0,
     dvp: 1.0,
     dnvp: 0.95,
-    nsdap: 1.1,
+    nsdap: 1.0,
     other: 1.0,
     kvp: 1.0,
     dnf: 0.3
