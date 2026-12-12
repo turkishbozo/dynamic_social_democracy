@@ -143,6 +143,10 @@ var WeimarStates = (function () {
             landtag: { spd: 1.0, sapd: 1.0, srpd: 1.0, kpd: 1.0, ddp: 0.8, tiny: 0.15, lvp: 1.0, z: 1.0, dvp: 1.26, dnvp: 0.88, kvp: 0.88, dnf: 0.88,
                 nsdap: 1.0, dnef: 1.0, wp: 1.25, agr_cnblp: 1.06, agr_slv: 1.06, agr_rlb: 1.06, agr_dbp: 1.06, vrp: 0.81, csvd: 0.87 }
         },
+        // Bavaria = Reichstag constituencies 24-27 (with the Palatinate and Coburg). The Landtag voted like the Reichstag: on
+        // 20 May 1928 (same day) every party was within a few percent, and in April 1932 the BVP and NSDAP matched July's
+        // Reichstag vote to 0.1 points. So no factors, except the splinter lists (1928: 1.0% against 1.7%) and the ASPD (never ran).
+        bavaria: { cons: [24, 25, 26, 27], landtag: { tiny: 0.6, aspd: 0 } },
         // Thuringia: Landtag factors from 8 Dec 1929 against the Reichstag vote in these districts between May 1928 and Sept 1930
         // (the game's only Thuringian election; 31 July 1932, same day as the Reichstag, as a check). KPD 0.9: KPD+KPO together
         // ran behind the Reichstag KPD, and the scene still takes the KPO out afterwards. Landbund and WP ran well ahead of their
@@ -153,16 +157,17 @@ var WeimarStates = (function () {
                 nsdap: 1.0, dnef: 1.0, wp: 1.4, agr_cnblp: 1.25, agr_slv: 1.25, agr_rlb: 1.25, agr_dbp: 1.25, vrp: 0.8, csvd: 1.0, aspd: 0 }
         }
     };
-    var OTHER_GROUPS = { farm: ['agr_cnblp', 'agr_slv', 'agr_rlb', 'agr_dbp'], wp: ['wp'], vrp: ['vrp'], csvd: ['csvd'], rest: ['vrp', 'csvd', 'dhp', 'tiny'] };
+    var OTHER_GROUPS = { farm: ['agr_cnblp', 'agr_slv', 'agr_rlb', 'agr_dbp'], wp: ['wp'], vrp: ['vrp'], csvd: ['csvd'], rest: ['vrp', 'csvd', 'dhp', 'tiny'], nonfarm: ['wp', 'vrp', 'csvd', 'dhp', 'tiny'] };
     var cache = {};
     function project(Q, state) {
-        var key = state + ':' + Q.time + ':' + Q.year + ':' + Q.month;
-        if (cache.key === key) return cache.value;
-        var out = null;
+        var out = null, key = null;
         try {
             if (typeof WeimarSeats !== 'undefined' && typeof WEIMAR_SEATS_DATA !== 'undefined' && STATES[state]) {
-                var inputs = weimarSeatInputs(Q).inputs;
-                inputs = JSON.parse(JSON.stringify(inputs)); inputs.wantDistricts = true;
+                // cached by the actual inputs, so a reloaded save of the same month never gets another game's result
+                var json = JSON.stringify(weimarSeatInputs(Q).inputs);
+                key = state + ':' + json;
+                if (cache.key === key) return cache.value;
+                var inputs = JSON.parse(json); inputs.wantDistricts = true;
                 var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inputs), inState = {}, v = {}, tot = 0;
                 var byId = {};
                 if (STATES[state].ids) STATES[state].ids.split(',').forEach(function (x) { byId['path' + x] = 1; });
@@ -174,7 +179,7 @@ var WeimarStates = (function () {
                 if (tot > 0) { out = {}; Object.keys(v).forEach(function (l) { out[l] = v[l] / tot * 100; }); }
             }
         } catch (e) { if (typeof console !== 'undefined') console.log('State projection failed, using the old calculation:', e); out = null; }
-        cache = { key: key, value: out };
+        if (key) cache = { key: key, value: out };
         return out;
     }
     function lt(state, l) { var f = STATES[state].landtag[l]; return f === undefined ? 1 : f; }

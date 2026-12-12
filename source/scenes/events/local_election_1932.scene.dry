@@ -367,11 +367,18 @@ var bavaria_adjustment_factors = {
     dnf: 0.2
 };
 
-if (!Q.dvp_exist) {
+// Votes come from the seat system's projection for Bavaria's districts (WeimarStates), with no Landtag factors: the Landtag
+// voted like the Reichstag. The projection already places the parties by their voter groups (Catholic, rural...) and decides
+// the BVP (no CVP in Bavaria), so the tweaks below that stood in for that only apply in the old calculation. Parties that
+// don't run in Bavaria still get nothing. Falls back to the old national-vote calculation.
+var ws_has = typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'bavaria');
+var ws_vote = function (p, runs) { return runs ? WeimarStates.vote(Q, 'bavaria', p, 1, 1) : 0; };
+
+if (!Q.dvp_exist && !ws_has) {
     bavaria_adjustment_factors.dnvp += 0.4;
 }
 
-if (Q.dvp_in_cvp) {
+if (Q.dvp_in_cvp && !ws_has) {
     bavaria_adjustment_factors.z += 0.4;
 }
 
@@ -404,13 +411,26 @@ Q.other_bavaria_elections_vote = 0;
 Q.kvp_bavaria_elections_vote = 0;
 Q.dnf_bavaria_elections_vote = 0;
 
-if (Q.catholics_spd_normalized >= 30) bavaria_adjustment_factors.spd += 0.2;
-if (Q.rural_spd_normalized >= 30) bavaria_adjustment_factors.spd += 0.2;
+if (Q.catholics_spd_normalized >= 30 && !ws_has) bavaria_adjustment_factors.spd += 0.2;
+if (Q.rural_spd_normalized >= 30 && !ws_has) bavaria_adjustment_factors.spd += 0.2;
+if (Q.ddp_votes >= 3) bavaria_adjustment_factors.ddp = 0.4;
+if (ws_has) {
+    Q.spd_bavaria_elections_vote = ws_vote('spd', true);
+    Q.sapd_bavaria_elections_vote = ws_vote('sapd', !!Q.conciliators_purged);   // only the post-purge SAPD runs in Bavaria
+    Q.srpd_bavaria_elections_vote = ws_vote('srpd', true);
+    Q.kpd_bavaria_elections_vote = ws_vote('kpd', true);
+    Q.ddp_bavaria_elections_vote = ws_vote('ddp', Q.ddp_votes >= 3);         // the DDP only runs in Bavaria at 3% nationally
+    Q.lvp_bavaria_elections_vote = ws_vote('lvp', true);
+    Q.z_bavaria_elections_vote = ws_vote('z', true);
+    Q.dvp_bavaria_elections_vote = ws_vote('dvp', true);
+    Q.dnvp_bavaria_elections_vote = ws_vote('dnvp', true);
+    Q.nsdap_bavaria_elections_vote = ws_vote('nsdap', true);
+    Q.other_bavaria_elections_vote = ws_vote('other', true);
+} else {
 Q.spd_bavaria_elections_vote = Q.spd_local_elections_vote*bavaria_adjustment_factors.spd;
 Q.sapd_bavaria_elections_vote = Q.sapd_local_elections_vote*(Q.conciliators_purged ? bavaria_adjustment_factors.kpd : bavaria_adjustment_factors.sapd);
 Q.srpd_bavaria_elections_vote = Q.srpd_local_elections_vote*bavaria_adjustment_factors.srpd;
 Q.kpd_bavaria_elections_vote = Q.kpd_local_elections_vote*bavaria_adjustment_factors.kpd;
-if (Q.ddp_votes >= 3) bavaria_adjustment_factors.ddp = 0.4;
 Q.ddp_bavaria_elections_vote = Q.ddp_local_elections_vote*bavaria_adjustment_factors.ddp;
 Q.lvp_bavaria_elections_vote = Q.lvp_local_elections_vote*bavaria_adjustment_factors.lvp;
 if (!Q.stegerwald_path) Q.z_bavaria_elections_vote = Q.z_local_elections_vote*bavaria_adjustment_factors.z;
@@ -420,15 +440,16 @@ Q.dvp_bavaria_elections_vote = Q.dvp_local_elections_vote*bavaria_adjustment_fac
 Q.dnvp_bavaria_elections_vote = Q.dnvp_local_elections_vote*bavaria_adjustment_factors.dnvp;
 Q.nsdap_bavaria_elections_vote = Q.nsdap_local_elections_vote*bavaria_adjustment_factors.nsdap;
 Q.other_bavaria_elections_vote = Q.other_local_elections_vote*bavaria_adjustment_factors.other;
+}
 if (Q.dnvp_dvp_formed) {
     // FKP: blend this state's DVP multiplier with its conservative partner's (KVP, or a Moderate DNVP).
     let dvp_share = (Q.fkp_dvp_share != undefined) ? Q.fkp_dvp_share : 0.4;
     let partner_factor = Q.fkp_from_kvp ? bavaria_adjustment_factors.kvp : bavaria_adjustment_factors.dnvp;
     bavaria_adjustment_factors.kvp = dvp_share*bavaria_adjustment_factors.dvp + (1 - dvp_share)*partner_factor;
 }
-Q.kvp_bavaria_elections_vote = Q.kvp_local_elections_vote*bavaria_adjustment_factors.kvp;
-if (Q.cvp_formed) bavaria_adjustment_factors.dnf += 0.6;
-Q.dnf_bavaria_elections_vote = Q.dnf_local_elections_vote*bavaria_adjustment_factors.dnf;
+Q.kvp_bavaria_elections_vote = ws_has ? ws_vote('kvp', true) : Q.kvp_local_elections_vote*bavaria_adjustment_factors.kvp;
+if (Q.cvp_formed && !ws_has) bavaria_adjustment_factors.dnf += 0.6;
+Q.dnf_bavaria_elections_vote = ws_has ? ws_vote('dnf', true) : Q.dnf_local_elections_vote*bavaria_adjustment_factors.dnf;
 
 Q.total_votes_bavaria = Q.spd_bavaria_elections_vote + Q.sapd_bavaria_elections_vote + Q.srpd_bavaria_elections_vote + Q.kpd_bavaria_elections_vote + Q.ddp_bavaria_elections_vote + Q.lvp_bavaria_elections_vote + Q.z_bavaria_elections_vote + Q.dvp_bavaria_elections_vote + Q.dnvp_bavaria_elections_vote + Q.nsdap_bavaria_elections_vote + Q.other_bavaria_elections_vote + Q.kvp_bavaria_elections_vote + Q.dnf_bavaria_elections_vote;
 
@@ -611,11 +632,13 @@ Q.other_bavaria_elections_vote = (Q.other_bavaria_elections_vote != undefined ? 
 Q.kvp_bavaria_elections_vote = (Q.kvp_bavaria_elections_vote != undefined ? parseFloat(Q.kvp_bavaria_elections_vote.toFixed(1)) : 0);
 Q.dnf_bavaria_elections_vote = (Q.dnf_bavaria_elections_vote != undefined ? parseFloat(Q.dnf_bavaria_elections_vote.toFixed(1)) : 0);
 
-Q.farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*0.8
-Q.farm_r_bavaria = Q.other_r_bavaria*0.8
+// Others: the farmers' lists (Bavarian Peasants' League...) against the rest, from the projection (old calculation: 80/20).
+var farm_share_bavaria = ws_has ? WeimarStates.otherShare(Q, 'bavaria', 'farm', ['farm', 'nonfarm'], 0.8) : 0.8;
+Q.farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*farm_share_bavaria
+Q.farm_r_bavaria = Q.other_r_bavaria*farm_share_bavaria
 
-Q.non_farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*0.2
-Q.non_farm_r_bavaria = Q.other_r_bavaria*0.2
+Q.non_farm_bavaria_elections_vote = Q.other_bavaria_elections_vote*(1 - farm_share_bavaria)
+Q.non_farm_r_bavaria = Q.other_r_bavaria*(1 - farm_share_bavaria)
 
 function allocateSeats(percentages, totalSeats = 128) {
     const exactSeats = {};
