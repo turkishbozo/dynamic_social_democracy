@@ -61,6 +61,12 @@
     }
     function eraWeight(nsdapShare) { return piecewise([[3, 0], [8, 0.5], [18, 0.75], [22, 1]], nsdapShare || 0); }
     function headStartWeight(nsdapShare) { return piecewise([[3, 0], [8, 0.5], [18, 1]], nsdapShare || 0); }
+    // ...and, for the NSDAP's own map only, by the date: its organisation spread across the country in 1929-31 whatever its
+    // vote, so by the end of 1931 its map is the mass-party one even if it stayed small. Never ahead of the size-based switch
+    // at the real election dates (Sept 1930: 0.75 / 1; July 1932: 1 / 1), so the history check is unchanged. Catching up:
+    // 60% by the Prussian local elections of November 1929; the head start fades more slowly (Saxony lagged).
+    function eraTimeWeight(t) { return t ? piecewise([[1928.33, 0], [1929.83, 0.6], [1930.67, 0.75], [1931.92, 1]], t) : 0; }
+    function headStartTimeWeight(t) { return t ? piecewise([[1928.33, 0], [1930.67, 0.5], [1931.92, 1]], t) : 0; }
     // Average NSDAP change between the two maps (vote-weighted), so "catching up" and "head start" are measured against the country
     var meanShiftCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
     function meanNsdapShift(data, ni) {
@@ -145,6 +151,7 @@
         lists.forEach(function (l) { l.share = l.share / ts * 100; });
         var nsdapLevel = Math.max(inp.national.nsdap || 0, inp.nsdapPeak || 0);
         var w = eraWeight(nsdapLevel), wHead = headStartWeight(nsdapLevel), slot = {};
+        var wN = Math.max(w, eraTimeWeight(inp.date)), wHeadN = Math.max(wHead, headStartTimeWeight(inp.date));   // NSDAP's own map
         (data.parties || []).forEach(function (p, i) { slot[p] = i; });
         var ni = slot.nsdap, meanShift = ni === undefined ? 0 : meanNsdapShift(data, ni);
         var base = ids.map(function (id) {
@@ -155,7 +162,7 @@
                 var a = Math.log(Math.max(x, 1e-9)), b = Math.log(Math.max(d.pullPost[i], 1e-9));
                 if (i !== ni) return Math.exp((1 - w) * a + w * b);
                 var shift = b - a - meanShift;   // > 0: catching up; < 0: losing its 1928 head start
-                return Math.exp(a + w * meanShift + (shift > 0 ? w : wHead) * shift);
+                return Math.exp(a + wN * meanShift + (shift > 0 ? wN : wHeadN) * shift);
             });
             return lists.map(function (l) {
                 var pts = 0; for (var c = 0; c < 6; c++) pts += cw[c] * l.support[c] / 100;

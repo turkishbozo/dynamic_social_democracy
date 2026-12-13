@@ -56,6 +56,7 @@ function weimarSeatInputs(Q) {
         var kvpSplit = (Q.kvp_formed && !Q.dnvp_dvp_formed) ? { start: Q.kvp_from_dnvp || [3, 4, 4, 5, 0, 2] } : null;
         var inputs = {
             nsdapPeak: Q.nsdap_map_peak,
+            date: (Q.year || 1928) + ((Q.month || 1) - 1) / 12,   // the NSDAP map's time driver
             zSplit: zSplit, kvpSplit: kvpSplit,
             national: national, support: support, classWeights: cw, unemployment: Q.unemployed || 0, totalVotes: totalVotes,
             flags: { year: Q.year, cvp_formed: Q.cvp_formed, dnvp_dvp_formed: Q.dnvp_dvp_formed, csvd_formed: Q.csvd_formed, aspd_other: Q.aspd_other, dbp_north_gone: Q.dbp_north_gone },
