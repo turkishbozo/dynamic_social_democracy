@@ -700,6 +700,12 @@ if (Q.nsdap_split) {
         Q.nvf_votes = parseFloat((Q.nvf_votes * factor).toFixed(1));
         Q.nsdap_hitler_votes = parseFloat((Q.nsdap_hitler_votes * factor).toFixed(1));
     }
+    // Seat system: each faction ran as its own list, so its seats come from there (they add up to the NSDAP's).
+    if (Q.weimar_seats_used && Q.ws_nazi_r) {
+        if (Q.dsu_exist) Q.dsu_r = Q.ws_nazi_r.dsu || 0;
+        if (Q.nvf_exist) Q.nvf_r = Q.ws_nazi_r.nvf || 0;
+        Q.nsdap_hitler_r = Q.ws_nazi_r.nsdap_hitler || 0;
+    }
     if ((Q.dsu_r + Q.nvf_r + Q.nsdap_hitler_r) !== Q.nsdap_r) {
         let total = Q.dsu_r + Q.nvf_r + Q.nsdap_hitler_r;
         let factor = Q.nsdap_r / total;

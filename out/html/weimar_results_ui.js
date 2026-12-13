@@ -5,6 +5,7 @@
     // Map colours follow the game's; the BVP is a shade darker than its table colour so it stays visible when shaded.
     var COLORS = { spd: '#E3000F', kpd: '#700000', ddp: '#D3C24D', z: '#000000', bvp: '#4AA8CC', dvp: '#D5AC27', dnvp: '#3E88B3', nsdap: '#7A3C00',
         other: '#a0a0a0', sapd: '#9B2233', srpd: '#F4A460', dnf: '#003755', kvp: '#0087DC', lvp: '#FFCC00', dnef: '#BFC8CC' };
+    var NAZI_COLORS = { nsdap_hitler: '#7A3C00', dsu: '#6A1E1E', nvf: '#142e20' };   // after a split: NSDAP/NSVP, DSU/DAP, NVF/DNRK
     // Minor parties inside Others (list id, label, map colour). Landvolk, WP and ASPD follow the game's colours
     // (a shade deeper for the map); the CSVD uses the game's Christian-Social purple so it isn't confused with the BVP.
     var MINOR = [['agr_cnblp', 'CNBLP', '#3FAE85'], ['wp', 'WP', '#9C7B4C'], ['csvd', 'CSVD', '#6D5298'],
@@ -21,6 +22,12 @@
         var out = [];
         Q.parties.forEach(function (p) {
             if (p === 'other') return;
+            var split = p === 'nsdap' && Q.ws_last_inputs && Q.ws_last_inputs.nsdapSplit;
+            if (split) {   // the Nazi factions ran as their own lists
+                var fnames = { nsdap_hitler: Q.nsdap_name || 'NSDAP', dsu: Q.dsu_name || 'DSU', nvf: Q.nvf_name || 'NVF' };
+                split.factions.forEach(function (f) { if (f.share > 0) out.push({ id: f.id, label: fnames[f.id], color: NAZI_COLORS[f.id] }); });
+                return;
+            }
             out.push({ id: p, label: names[p] || p.toUpperCase(), color: p === 'sapd' ? (Q.sapd_color || COLORS.sapd) : (COLORS[p] || '#777777') });
             if (p === 'z') out.push({ id: 'bvp', label: 'BVP', color: COLORS.bvp });
         });

@@ -25,6 +25,68 @@ function weimarTurnout(Q) {
     return { electorate: electorate * 1e6, rate: rate, fatigue: fatigue, votes: Math.round(electorate * 1e6 * rate / 100) };
 }
 function weimarValidVotes(Q) { return weimarTurnout(Q).votes; }
+// Nazi split: each faction runs as its own list on the NSDAP's map. Within the Nazi vote of each district, a faction's part
+// follows the voter groups the game gives it (the same rules as the monthly calculation in election_algorithm), and on the
+// deportation paths a regional tilt for local networks:
+//  - NSVP (Frick, Hitler in Austria; the Southern and Bavarian wings): Bavaria with the Palatinate, Wurttemberg, Baden,
+//    and Thuringia (Frick's government record);
+//  - DAP (Strasser): the north-west working group's Gaue and Berlin - Berlin and Brandenburg, Schleswig-Holstein, Hamburg,
+//    Weser-Ems, both Hanovers, both Westphalias, Dusseldorf East and West;
+//  - DNRK (Rohm: the SA and the Northern Gauleiters): Berlin and Brandenburg, Frankfurt/Oder, Hamburg, Schleswig-Holstein,
+//    Mecklenburg, Pomerania, Breslau and Liegnitz (the SA's eastern revolt of 1930-31).
+var WEIMAR_NAZI_TILT = 3;
+var WEIMAR_NAZI_REGIONS = {
+    nsvp: [24, 25, 26, 27, 31, 32, 12],
+    dap: [2, 3, 4, 13, 34, 14, 15, 16, 17, 18, 22, 23],
+    dnrk: [2, 3, 4, 5, 34, 13, 35, 6, 7, 8]
+};
+function weimarNsdapSplit(Q, national, ineligible, conn) {
+    if (!Q.nsdap_split || !(Q.dsu_exist || Q.nvf_exist) || !(national.nsdap > 0)) return null;
+    var C = WeimarSeats.CLASSES;
+    var norm = function (c) { return Math.max(0, Q[c + '_nsdap_normalized'] || 0); };
+    var raw = function (c) { return Math.max(0, Q[c + '_nsdap'] || 0); };
+    var region = function (key) { var o = {}; WEIMAR_NAZI_REGIONS[key].forEach(function (c) { o[c] = WEIMAR_NAZI_TILT; }); return o; };
+    var fac = [];
+    if (Q.nazi_dep_split) {
+        // Deportation: the DAP or DNRK takes these shares of each group's Nazi voters, the NSVP the rest.
+        var sh = Q.nvf_exist ? { workers: 1, unemployed: 1, old_middle: 0, new_middle: 0.45, rural: 0.45, catholics: 0.45 }
+            : { workers: 0.95, unemployed: 0.85, old_middle: 0, new_middle: 0.55, rural: 0.5, catholics: 0.4 };
+        fac.push({ id: 'nsdap_hitler', support: C.map(function (c) { return (1 - (sh[c] || 0)) * norm(c); }), region: region('nsvp') });
+        fac.push({ id: Q.nvf_exist ? 'nvf' : 'dsu', support: C.map(function (c) { return (sh[c] || 0) * norm(c); }), region: region(Q.nvf_exist ? 'dnrk' : 'dap') });
+    } else {
+        // Hitler dead / triumvirate: the NSDAP keeps the rural, old middle class and Catholic Nazis; the DSU and NVF
+        // split the workers, unemployed and new middle class by the SA's strength.
+        var sa = Q.sa_force || 0, eff = Q.unemployed > 0 ? Math.max(0, Q.effective_unemployed || 0) / Q.unemployed : 1;
+        fac.push({ id: 'nsdap_hitler', support: C.map(function (c) { return (c === 'rural' || c === 'old_middle' || c === 'catholics') ? norm(c) : 0; }) });
+        if (Q.dsu_exist) fac.push({ id: 'dsu', support: C.map(function (c) {
+            if (c === 'workers') return Math.max(0, raw(c) * (120 - sa) / 100);
+            if (c === 'unemployed') return Math.max(0, raw(c) * eff * (80 - sa) / 100);
+            return c === 'new_middle' ? raw(c) : 0;
+        }) });
+        if (Q.nvf_exist) fac.push({ id: 'nvf', support: C.map(function (c) {
+            if (c === 'unemployed') return Math.max(0, raw(c) * eff * (120 - sa) / 100);
+            if (c === 'workers') return Math.max(0, raw(c) * (sa - 80) / 100);
+            return (c === 'new_middle' && !Q.dsu_exist) ? raw(c) : 0;
+        }) });
+    }
+    // National shares: the game's own faction votes (an NVF boycott means no NVF list); from the voter groups if not yet set.
+    var votes = { nsdap_hitler: Q.nsdap_hitler_votes, dsu: Q.dsu_exist ? Q.dsu_votes : 0, nvf: Q.nvf_exist ? Q.nvf_votes : 0 };
+    if (Q.nvf_exist && Q.election_boycott && !Q.nvf_dnef) votes.nvf = 0;
+    var have = fac.reduce(function (s, f) { return s + Math.max(0, +votes[f.id] || 0); }, 0);
+    fac.forEach(function (f) {
+        f.share = have > 0 ? Math.max(0, +votes[f.id] || 0)
+            : C.reduce(function (s, c, ci) { return s + (c === 'unemployed' ? (Q.unemployed || 0) : (Q[c] || 0)) * f.support[ci]; }, 0);
+    });
+    var tot = fac.reduce(function (s, f) { return s + f.share; }, 0);
+    if (!(tot > 0)) return null;
+    fac.forEach(function (f) {
+        f.share = national.nsdap * f.share / tot;
+        // banned or below the threshold: no seats (the NSDAP's rules apply to all its factions, plus each faction's own share)
+        if (ineligible.nsdap || (Q.constitutional_reform > 0 && f.share < Q.electoral_threshold)) ineligible[f.id] = 1;
+    });
+    if (Q.nvf_exist && Q.nvf_dnef && Q.dnef_formed) conn.nvf = 'dnef';
+    return { factions: fac };
+}
 // The seat system's inputs from the game state (national votes, support by voter group, joint lists, map switches).
 function weimarSeatInputs(Q) {
         var OTHER_LISTS = WEIMAR_OTHER_LISTS;
@@ -76,7 +138,9 @@ function weimarSeatInputs(Q) {
         // KVP: what it took from the DNVP when it formed keeps the DNVP's map, the rest takes the DVP's map (not once merged
         // with the DVP into the FKP, which keeps the DVP-DNVP map). Saves from before this was recorded use the main event's numbers.
         var kvpSplit = (Q.kvp_formed && !Q.dnvp_dvp_formed) ? { start: Q.kvp_from_dnvp || [3, 4, 4, 5, 0, 2] } : null;
+        var nsdapSplit = weimarNsdapSplit(Q, national, ineligible, conn);
         var inputs = {
+            nsdapSplit: nsdapSplit,
             nsdapPeak: Q.nsdap_map_peak,
             date: (Q.year || 1928) + ((Q.month || 1) - 1) / 12,   // the NSDAP map's time driver
             zSplit: zSplit, kvpSplit: kvpSplit,
@@ -112,6 +176,16 @@ function weimarGameSeats(Q) {
         Q.ws_aspd_r = pct(['aspd']);
         Q.ws_bvp_r = pct(['bvp']);
         Q.ws_total_seats = r.total;
+        // Nazi split: each faction's seat %, adding up to the NSDAP's (the election scene uses these instead of its vote split)
+        Q.ws_nazi_r = null;
+        if (inputs.nsdapSplit) {
+            Q.ws_nazi_r = {}; var nb = null, ns = 0;
+            ['nsdap_hitler', 'dsu', 'nvf'].forEach(function (l) {
+                Q.ws_nazi_r[l] = pct([l]); ns += Q.ws_nazi_r[l];
+                if (nb === null || Q.ws_nazi_r[l] > Q.ws_nazi_r[nb]) nb = l;
+            });
+            if (ns > 0) Q.ws_nazi_r[nb] = Math.max(0, Math.round((Q.ws_nazi_r[nb] + Q.nsdap_r - ns) * 10) / 10);
+        }
         // Minor parties inside Others: national vote % and seat %, kept with the previous election's for the % change
         var minorVotes = {}, allVotes = 0;
         Object.keys(r.cons).forEach(function (c) {
@@ -201,6 +275,7 @@ var WeimarStates = (function () {
                 key = state + ':' + json;
                 if (cache.key === key) return cache.value;
                 var inputs = JSON.parse(json); inputs.wantDistricts = true;
+                inputs.nsdapSplit = null;   // state elections keep one Nazi column (the scenes divide it themselves)
                 var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inputs), inState = {}, v = {}, tot = 0;
                 var byId = {};
                 if (STATES[state].ids) STATES[state].ids.split(',').forEach(function (x) { byId['path' + x] = 1; });

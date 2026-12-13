@@ -14,6 +14,7 @@
     var QUOTA = 60000;
     var BAV_CONS = { 24: 1, 25: 1, 26: 1 }, PFALZ = 27, PFALZ_BVP = 0.55, BAVARIA = { 24: 1, 25: 1, 26: 1, 27: 1 };
     var LIST_KEYS = { aspd: ['spd'] };   // lists with no map of their own borrow a main party's
+    var NAZI_FACTIONS = { nsdap_hitler: 1, dsu: 1, nvf: 1 };   // the NSDAP's lists after a split (their seats add up to the game's NSDAP)
     var OTHER_PARTS = [
         { id: 'R', classes: ['rural'] },
         { id: 'M', classes: ['new_middle', 'old_middle'] },
@@ -188,6 +189,40 @@
             for (var k = 0; k < lists.length; k++) { err = Math.max(err, Math.abs(totv[k] - lists[k].share)); if (totv[k] > 0) F[k] *= lists[k].share / totv[k]; }
             if (err < 1e-6) break;
         }
+        // Nazi split (inp.nsdapSplit): the NSDAP's district votes, exactly as above, are divided among its factions by each
+        // faction's voter groups, times a regional tilt (deportation paths), fitted so each faction's national share comes out
+        // as the game's. The total Nazi vote in every district stays the same; each faction then runs as its own list.
+        var kN = -1; lists.forEach(function (l, k) { if (l.id === 'nsdap') kN = k; });
+        var fac = inp.nsdapSplit && kN >= 0 ? inp.nsdapSplit.factions.filter(function (f) { return f.share > 0; }) : [];
+        if (fac.length) {
+            var fTot = fac.reduce(function (s, f) { return s + f.share; }, 0), nShare = lists[kN].share;
+            var target = fac.map(function (f) { return nShare * f.share / fTot; });
+            var Wf = ids.map(function (id) {
+                var d = districts[id], c = d.p[0][0];
+                var cw = CLASSES.map(function (cl) { return cl === 'unemployed' ? unemp : (d.w[cl] || 0); });
+                return fac.map(function (f) {
+                    var pts = 0; for (var ci = 0; ci < 6; ci++) pts += cw[ci] * (f.support[ci] || 0) / 100;
+                    return pts * ((f.region || {})[c] || 1);
+                });
+            });
+            var G = fac.map(function () { return 1; }), X = [];
+            for (var it2 = 0; it2 < 400; it2++) {
+                var ft = fac.map(function () { return 0; });
+                X = ids.map(function (id, di) {
+                    var nd = shares[di][kN], s = 0, j;
+                    for (j = 0; j < fac.length; j++) s += Wf[di][j] * G[j];
+                    var row = fac.map(function (f, j2) { return s > 0 ? nd * Wf[di][j2] * G[j2] / s : 0; });
+                    for (j = 0; j < fac.length; j++) ft[j] += row[j] * districts[id].v / V * 100;
+                    return row;
+                });
+                var err2 = 0;
+                for (var j3 = 0; j3 < fac.length; j3++) { err2 = Math.max(err2, Math.abs(ft[j3] - target[j3])); if (ft[j3] > 0) G[j3] *= target[j3] / ft[j3]; }
+                if (err2 < 1e-6) break;
+            }
+            shares = shares.map(function (row, di) { var r = row.slice(); r.splice(kN, 1); return r.concat(X[di]); });
+            lists.splice(kN, 1);
+            fac.forEach(function (f, j) { lists.push({ id: f.id, share: target[j], keys: ['nsdap'], support: f.support }); });
+        }
         if (inp.wantDistricts) {   // district vote shares (%) for the results map
             inp.districtShares = {};
             ids.forEach(function (id, di) {
@@ -309,7 +344,7 @@
         var r = weimar(cons, data.assoc, inel, inp.connections);
         var party = {}, OTHERS = ['wp', 'vrp', 'dhp', 'csvd', 'aspd'];
         Object.keys(r.seats).forEach(function (l) {
-            var p = l === 'bvp' ? 'z' : (l.indexOf('agr_') === 0 || OTHERS.indexOf(l) >= 0 ? 'other' : l);
+            var p = l === 'bvp' ? 'z' : (l.indexOf('agr_') === 0 || OTHERS.indexOf(l) >= 0 ? 'other' : (NAZI_FACTIONS[l] ? 'nsdap' : l));
             party[p] = (party[p] || 0) + r.seats[l];
         });
         var pct = {}; Object.keys(party).forEach(function (p) { pct[p] = r.total ? party[p] / r.total * 100 : 0; });
