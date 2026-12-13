@@ -2,6 +2,29 @@
 // Sets Q[party + '_r'] (seat %) for every party in Q.parties and the small-party/BVP breakdown.
 // Returns false (and changes nothing) if the seat system isn't available, so the old calculation runs instead.
 var WEIMAR_OTHER_LISTS = ['agr_cnblp', 'agr_dbp', 'agr_rlb', 'agr_slv', 'wp', 'vrp', 'dhp', 'csvd', 'aspd'];
+// Turnout model for the Reichstag: valid votes = electorate x valid-vote rate.
+//  - Electorate follows the date through the real figures (1928, 1930, July and November 1932, March 1933),
+//    growing by about 0.75 million a year outside them.
+//  - The valid-vote rate rises with unemployment, quickly at first and then levelling off: 74.6% at 1928's 8.6,
+//    about 81.4% at the game's usual September 1930 level (about 19.5; real 81.3%), about 83.5% at the game's
+//    1932 crisis level (about 34; real 83.4%), never above 83.9%. Below 8.6 it stays at 74.6%.
+//  - Election fatigue: 4 points off within 3 months of the previous Reichstag election, fading to nothing at 9 months
+//    (November 1932 was 3.5 points below July).
+function weimarTurnout(Q) {
+    var t = (Q.year || 1928) + ((Q.month || 1) - 1) / 12;
+    var E = [[1928 + 4 / 12, 41.224], [1930 + 8 / 12, 42.982], [1932.5, 44.211], [1932 + 10 / 12, 44.374], [1933 + 2 / 12, 44.665]];
+    var electorate;
+    if (t <= E[0][0]) electorate = E[0][1] - 0.75 * (E[0][0] - t);
+    else if (t >= E[E.length - 1][0]) electorate = E[E.length - 1][1] + 0.75 * (t - E[E.length - 1][0]);
+    else for (var i = 1; i < E.length; i++) if (t <= E[i][0]) { electorate = E[i - 1][1] + (E[i][1] - E[i - 1][1]) * (t - E[i - 1][0]) / (E[i][0] - E[i - 1][0]); break; }
+    var u = Math.max(0, (Q.unemployed || 8.6) - 8.6);
+    var rate = 74.6 + 9.3 * (1 - Math.exp(-u / 8.2));
+    var since = Q.last_election_time > 0 ? (Q.time || 0) - Q.last_election_time : 99;   // months since the last Reichstag election
+    var fatigue = 4 * Math.min(1, Math.max(0, (9 - since) / 6));
+    rate -= fatigue;
+    return { electorate: electorate * 1e6, rate: rate, fatigue: fatigue, votes: Math.round(electorate * 1e6 * rate / 100) };
+}
+function weimarValidVotes(Q) { return weimarTurnout(Q).votes; }
 // The seat system's inputs from the game state (national votes, support by voter group, joint lists, map switches).
 function weimarSeatInputs(Q) {
         var OTHER_LISTS = WEIMAR_OTHER_LISTS;
@@ -36,9 +59,8 @@ function weimarSeatInputs(Q) {
             if (Q.dnvp_dnef) dnef.push('dnvp');
             join(dnef, 'dnef');
         }
-        // Valid votes cast, by year (sets how far 60,000 votes go)
-        var VOTES = { 1928: 30753247, 1929: 32800000, 1930: 34956471, 1931: 36000000, 1932: 36882964 };
-        var totalVotes = VOTES[Q.year] || (Q.year < 1928 ? VOTES[1928] : 39343331);
+        // Valid votes cast = electorate x turnout (sets how far 60,000 votes go, so the size of the Reichstag)
+        var totalVotes = weimarValidVotes(Q);
         var cw = {}; WeimarSeats.CLASSES.forEach(function (c) { cw[c] = Q[c] || 0; });
         // the NSDAP's regional switch follows its highest share so far (monthly polls and elections), so it never moves back
         Q.nsdap_map_peak = Math.max(Q.nsdap_map_peak || 0, national.nsdap || 0);
