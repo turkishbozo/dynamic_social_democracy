@@ -326,6 +326,14 @@ var WeimarStates = (function () {
             if (faction === 'nsdap_hitler') return 1 - (Q.nazi_main_frac || 0);
             return Q.nazi_dep_split && (faction === (Q.nvf_exist ? 'nvf' : 'dsu')) ? (Q.nazi_main_frac || 0) : 0;
         },
+        // Deportation paths: the NSVP and the DAP or DNRK run as separate lists, so each must clear the state's threshold on its
+        // own. vote: the state's Nazi vote (%). Returns the Nazi vote that wins seats and the DAP/DNRK's part of those seats.
+        naziLists: function (Q, state, vote, threshold) {
+            var f = WeimarStates.naziShare(Q, state, Q.nvf_exist ? 'nvf' : 'dsu');
+            var vm = Math.round((vote || 0) * f * 10) / 10, vn = Math.round(((vote || 0) - vm) * 10) / 10;   // as shown on screen
+            var sm = vm >= threshold ? vm : 0, sn = vn >= threshold ? vn : 0;
+            return { seats: sm + sn, mainSeatShare: sm + sn > 0 ? sm / (sm + sn) : 0 };
+        },
         // How the state's Others split between the groups the scene shows (farmers, WP, VRP, CSVD), from the projection.
         otherShare: function (Q, state, group, groups, fallback) {
             var p = project(Q, state); if (!p) return fallback;

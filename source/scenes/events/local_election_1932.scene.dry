@@ -492,7 +492,13 @@ if (Q.lvp_bavaria_elections_vote >= 3.3) Q.lvp_r_bavaria = Q.lvp_bavaria_electio
 if (Q.z_bavaria_elections_vote >= 3.3) Q.z_r_bavaria = Q.z_bavaria_elections_vote;
 if (Q.dvp_bavaria_elections_vote >= 3.3) Q.dvp_r_bavaria = Q.dvp_bavaria_elections_vote;
 if (Q.dnvp_bavaria_elections_vote >= 3.3) Q.dnvp_r_bavaria = Q.dnvp_bavaria_elections_vote;
-if (Q.nsdap_bavaria_elections_vote >= 3.3) Q.nsdap_r_bavaria = Q.nsdap_bavaria_elections_vote;
+// After Hitler's deportation the NSVP and the DAP or DNRK ran as separate lists: each must clear 3.3% on its own.
+Q.nazi_seat_share_bavaria = null;
+if (Q.nazi_dep_split && typeof WeimarStates !== 'undefined') {
+    const nl = WeimarStates.naziLists(Q, 'bavaria', Q.nsdap_bavaria_elections_vote, 3.3);
+    Q.nsdap_r_bavaria = nl.seats;
+    Q.nazi_seat_share_bavaria = nl.mainSeatShare;
+} else if (Q.nsdap_bavaria_elections_vote >= 3.3) Q.nsdap_r_bavaria = Q.nsdap_bavaria_elections_vote;
 // Others: the farmers' lists (Bavarian Peasants' League...) against the rest, from the projection (old calculation: 80/20).
 // They ran as separate lists, so each must clear 3.3% on its own (1928: WP 3.2%, no seats; 1932: CSVD 1.1%, no seats).
 var farm_share_bavaria = ws_has ? WeimarStates.otherShare(Q, 'bavaria', 'farm', ['farm', 'nonfarm'], 0.8) : 0.8;
@@ -727,7 +733,7 @@ Q.non_farm_bavaria_elections_vote = (Q.non_farm_bavaria_elections_vote != undefi
     const f = Q.nazi_dep_split ? (typeof WeimarStates !== 'undefined' ? WeimarStates.naziShare(Q, 'bavaria', Q.nvf_exist ? 'nvf' : 'dsu') : (Q.nazi_main_frac || 0)) : 0;
     Q.nsdap_bavaria_elections_vote_main = r1((Q.nsdap_bavaria_elections_vote || 0) * f);
     Q.nsdap_bavaria_elections_vote_nsvp = r1((Q.nsdap_bavaria_elections_vote || 0) - Q.nsdap_bavaria_elections_vote_main);
-    Q.nsdap_r_bavaria_main = r1((Q.nsdap_r_bavaria || 0) * f);
+    Q.nsdap_r_bavaria_main = r1((Q.nsdap_r_bavaria || 0) * (Q.nazi_seat_share_bavaria != null ? Q.nazi_seat_share_bavaria : f));   // seats: only the lists that cleared the threshold
     Q.nsdap_r_bavaria_nsvp = r1((Q.nsdap_r_bavaria || 0) - Q.nsdap_r_bavaria_main);
     Q.nsdap_gov_nsdap_r_bavaria = (Q.nazi_dep_split && Q.nvf_exist) ? Q.nsdap_r_bavaria_nsvp : (Q.nsdap_r_bavaria || 0);
     Q.nazi_big_nsdap_r_bavaria = Q.nazi_dep_split ? Math.max(Q.nsdap_r_bavaria_nsvp, Q.nsdap_r_bavaria_main) : (Q.nsdap_r_bavaria || 0);
@@ -1227,7 +1233,13 @@ if (Q.lvp_wurttemberg_elections_vote >= 3.3) Q.lvp_r_wurttemberg = Q.lvp_wurttem
 if (Q.z_wurttemberg_elections_vote >= 3.3) Q.z_r_wurttemberg = Q.z_wurttemberg_elections_vote;
 if (Q.dvp_wurttemberg_elections_vote >= 3.3) Q.dvp_r_wurttemberg = Q.dvp_wurttemberg_elections_vote;
 if (Q.dnvp_wurttemberg_elections_vote >= 3.3) Q.dnvp_r_wurttemberg = Q.dnvp_wurttemberg_elections_vote;
-if (Q.nsdap_wurttemberg_elections_vote >= 3.3) Q.nsdap_r_wurttemberg = Q.nsdap_wurttemberg_elections_vote;
+// After Hitler's deportation the NSVP and the DAP or DNRK ran as separate lists: each must clear 3.3% on its own.
+Q.nazi_seat_share_wurttemberg = null;
+if (Q.nazi_dep_split && typeof WeimarStates !== 'undefined') {
+    const nl = WeimarStates.naziLists(Q, 'wurttemberg', Q.nsdap_wurttemberg_elections_vote, 3.3);
+    Q.nsdap_r_wurttemberg = nl.seats;
+    Q.nazi_seat_share_wurttemberg = nl.mainSeatShare;
+} else if (Q.nsdap_wurttemberg_elections_vote >= 3.3) Q.nsdap_r_wurttemberg = Q.nsdap_wurttemberg_elections_vote;
 // Others: the farmers' lists (Peasants' and Winegrowers' League...) against the rest, from the projection (old calculation:
 // 66/34). They ran as separate lists, so the farmers must clear 3.3% as a group and the CSVD, VRP and WP each on their own.
 var farm_share_wurttemberg = ws_has_w ? WeimarStates.otherShare(Q, 'wurttemberg', 'farm', ['farm', 'nonfarm'], 0.66) : 0.66;
@@ -1457,7 +1469,7 @@ Q.non_farm_wurttemberg_elections_vote = (Q.non_farm_wurttemberg_elections_vote !
     const f = Q.nazi_dep_split ? (typeof WeimarStates !== 'undefined' ? WeimarStates.naziShare(Q, 'wurttemberg', Q.nvf_exist ? 'nvf' : 'dsu') : (Q.nazi_main_frac || 0)) : 0;
     Q.nsdap_wurttemberg_elections_vote_main = r1((Q.nsdap_wurttemberg_elections_vote || 0) * f);
     Q.nsdap_wurttemberg_elections_vote_nsvp = r1((Q.nsdap_wurttemberg_elections_vote || 0) - Q.nsdap_wurttemberg_elections_vote_main);
-    Q.nsdap_r_wurttemberg_main = r1((Q.nsdap_r_wurttemberg || 0) * f);
+    Q.nsdap_r_wurttemberg_main = r1((Q.nsdap_r_wurttemberg || 0) * (Q.nazi_seat_share_wurttemberg != null ? Q.nazi_seat_share_wurttemberg : f));   // seats: only the lists that cleared the threshold
     Q.nsdap_r_wurttemberg_nsvp = r1((Q.nsdap_r_wurttemberg || 0) - Q.nsdap_r_wurttemberg_main);
     Q.nsdap_gov_nsdap_r_wurttemberg = (Q.nazi_dep_split && Q.nvf_exist) ? Q.nsdap_r_wurttemberg_nsvp : (Q.nsdap_r_wurttemberg || 0);
     Q.nazi_big_nsdap_r_wurttemberg = Q.nazi_dep_split ? Math.max(Q.nsdap_r_wurttemberg_nsvp, Q.nsdap_r_wurttemberg_main) : (Q.nsdap_r_wurttemberg || 0);
