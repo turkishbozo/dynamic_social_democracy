@@ -789,7 +789,7 @@ if (Q.hindenburg_run) {
     if (Q.rlb_nazi) {
         Q.rlb_hindenburg = 0;
         Q.rural_nsdap += Q.rural_other * 0.1;
-        OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (0.9) });
+        OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp'], { rural: (0.9) });   // the Wurttemberg League did not follow the Reichslandbund
         Q.rural_dnvp *= 0.9;
     } else if (!Q.rlb_nazi) {
         Q.rlb_hindenburg = 1;

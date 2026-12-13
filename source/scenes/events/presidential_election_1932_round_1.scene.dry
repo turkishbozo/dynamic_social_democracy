@@ -1070,7 +1070,7 @@ on-arrival: {!
 Q.organizational_endorsements_seen = 1;
 if (Q.rlb_nazi) {
     Q.rlb_hindenburg = 0;
-    OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (0.9) });
+    OtherLists.cut(Q, ['agr_dbp', 'agr_cnblp'], { rural: (0.9) });   // the Wurttemberg League did not follow the Reichslandbund
 } else if (!Q.rlb_nazi) {
     Q.rlb_hindenburg = 1;
     OtherLists.add(Q, ['agr_dbp', 'agr_cnblp', 'agr_rlb'], { rural: (4) });

@@ -3471,7 +3471,9 @@ if (Q.cnblp_defect_pt2_time == Q.time && Q.cnblp_defect == 1) {
 
 if (Q.total_bruning_time >= 7 && !Q.in_center_right_coalition && !(Q.srpd_in_government && !Q.spd_in_government) && !Q.in_right_coalition && !Q.bourgeois_parliament && !Q.bourgeois_parliament_no_liberals && !Q.spd_toleration_right && Q.year >= 1930 && !Q.kvp_cnblp_sister && Q.dnvp_ideology == "Radical" && Q.chancellor == "Brüning") {
     Q.rlb_nazi = 1;
-    OtherLists.cut(Q, ['agr_cnblp', 'agr_rlb'], { rural: (0.85) });
+    // The Wurttemberg Peasants' and Winegrowers' League did not follow the Reichslandbund to the Nazis (10.7% in its
+    // Landtag in April 1932), so the cut falls on the Landvolk list (CNBLP, Thuringian and northern Landbund voters).
+    OtherLists.cut(Q, ['agr_cnblp'], { rural: (0.85) });
 }
 
 if (Q.year >= 1930 && Q.ddp_factionless) {
