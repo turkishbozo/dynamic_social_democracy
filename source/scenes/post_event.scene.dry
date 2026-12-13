@@ -1068,6 +1068,16 @@ if ((Q.month_actions >= 1 && !Q.rubicon) || (Q.month_actions >= 4 && Q.rubicon))
                              'unemployment': Q.unemployed});
     // small lists inside Others: the VRP loses voters as inflation falls, the splinter lists drain towards a floor
     if (typeof OtherLists !== 'undefined') OtherLists.monthly(Q);
+    // NSDAP gains from the crash (Black Thursday) and the Young Plan referendum arrive month by month, not at once: the
+    // events fill these pools and each month releases an equal part of what is left (crash over 6 months, referendum 3).
+    for (const pool of ['nsdap_crash', 'nsdap_ypr']) {
+        if (!(Q[pool + '_left'] > 0)) continue;
+        for (const g of ['workers', 'new_middle', 'old_middle', 'rural', 'unemployed', 'catholics']) {
+            const x = (Q[pool + '_' + g] || 0) / Q[pool + '_left'];
+            if (x) { Q[g + '_nsdap'] = (Q[g + '_nsdap'] || 0) + x; Q[pool + '_' + g] -= x; }
+        }
+        Q[pool + '_left'] -= 1;
+    }
     // change economic stats...
     // we're basically implicity drawing a Philips curve
     // budget deficits lead to some inflation
