@@ -328,6 +328,27 @@
         });
     }
 
+    // Results table: a Seats column (number of seats) after the seat share, and the total with the majority under the table.
+    function addSeatCounts(panel, Q) {
+        var n = Q.ws_total_seats;
+        if (!(n > 0)) return;
+        var table = null;
+        Array.prototype.forEach.call(panel.querySelectorAll('table'), function (t) { if (!table && /Reichstag Seats/.test(t.textContent)) table = t; });
+        if (!table) return;
+        Array.prototype.forEach.call(table.querySelectorAll('tr'), function (tr) {
+            var tds = tr.querySelectorAll('td');
+            if (tds.length === 1 && tds[0].colSpan > 1) { tds[0].colSpan = tds[0].colSpan + 1; return; }   // separator rows
+            if (tds.length < 4) return;
+            var cell = document.createElement('td'), txt = tds[3].textContent;
+            if (/Reichstag Seats/.test(txt)) cell.textContent = 'Seats';
+            else { var pct = parseFloat(txt.replace(/[^0-9.\-]/g, '')); if (!isNaN(pct)) cell.textContent = Math.round(pct * n / 100); }
+            if (tds[3].querySelector('b, strong')) cell.style.fontWeight = 'bold';
+            tr.insertBefore(cell, tds[3].nextSibling);
+        });
+        var line = el('div', 'margin:0.5em 0;', 'Total: ' + n + ' seats · ' + (Math.floor(n / 2) + 1) + ' needed for a majority');
+        table.parentNode.insertBefore(line, table.nextSibling);
+    }
+
     function weimarResultsTabs(Q) {
         if (!Q || !Q.weimar_seats_used || !Q.ws_last_inputs || typeof WeimarSeats === 'undefined') return;
         var content = document.getElementById('content'), chart = document.getElementById('reichstag');
@@ -345,6 +366,7 @@
         bar.parentNode.insertBefore(mapPanel, bar.nextSibling);
         bar.parentNode.insertBefore(results, bar.nextSibling);
         try { addOthersBreakdown(results, Q); } catch (e) { if (root.console) console.log(e); }
+        try { addSeatCounts(results, Q); } catch (e) { if (root.console) console.log(e); }
         var parties = partyList(Q), R = null, built = {};
         var panels = { results: results, map: mapPanel, cons: consPanel }, buttons = {};
         function show(which) {

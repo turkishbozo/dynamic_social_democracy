@@ -159,16 +159,13 @@ function weimarGameSeats(Q) {
         var inputs = weimarSeatInputs(Q).inputs;
         var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, JSON.parse(JSON.stringify(inputs)));
         if (!r.total) return false;
-        // Seat shares, rounded to one decimal and summing to 100
-        var best = null;
+        // Seat shares, rounded to one decimal. Not forced to add up to exactly 100: each share then gives back the party's
+        // exact number of seats (share x total / 100, rounded), which the results table and the parliament chart show.
         Q.parties.forEach(function (party) {
             Q['old_' + party + '_r'] = Q[party + '_r'];
             Q['original_' + party + '_r'] = Math.round((Q[party + '_votes'] || 0) * 10) / 10;
             Q[party + '_r'] = Math.round((r.pct[party] || 0) * 10) / 10;
-            if (best === null || Q[party + '_r'] > Q[best + '_r']) best = party;
         });
-        var sum = Q.parties.reduce(function (s, party) { return s + Q[party + '_r']; }, 0);
-        if (best && sum > 0) Q[best + '_r'] = Math.round((Q[best + '_r'] + 100 - sum) * 10) / 10;
         var pct = function (lists) { return Math.round(lists.reduce(function (s, l) { return s + (r.lists[l] || 0); }, 0) / r.total * 1000) / 10; };
         Q.ws_cnblp_r = pct(['agr_cnblp', 'agr_dbp', 'agr_rlb', 'agr_slv']);
         Q.ws_wp_r = pct(['wp']);
@@ -176,15 +173,12 @@ function weimarGameSeats(Q) {
         Q.ws_aspd_r = pct(['aspd']);
         Q.ws_bvp_r = pct(['bvp']);
         Q.ws_total_seats = r.total;
-        // Nazi split: each faction's seat %, adding up to the NSDAP's (the election scene uses these instead of its vote split)
+        // Nazi split: each faction's seat % (the election scene uses these instead of its vote split). Like the parties', each
+        // share gives back the faction's exact number of seats, so together they make up the NSDAP's seats.
         Q.ws_nazi_r = null;
         if (inputs.nsdapSplit) {
-            Q.ws_nazi_r = {}; var nb = null, ns = 0;
-            ['nsdap_hitler', 'dsu', 'nvf'].forEach(function (l) {
-                Q.ws_nazi_r[l] = pct([l]); ns += Q.ws_nazi_r[l];
-                if (nb === null || Q.ws_nazi_r[l] > Q.ws_nazi_r[nb]) nb = l;
-            });
-            if (ns > 0) Q.ws_nazi_r[nb] = Math.max(0, Math.round((Q.ws_nazi_r[nb] + Q.nsdap_r - ns) * 10) / 10);
+            Q.ws_nazi_r = {};
+            ['nsdap_hitler', 'dsu', 'nvf'].forEach(function (l) { Q.ws_nazi_r[l] = pct([l]); });
         }
         // Minor parties inside Others: national vote % and seat %, kept with the previous election's for the % change
         var minorVotes = {}, allVotes = 0;
