@@ -1099,11 +1099,18 @@ var wurttemberg_adjustment_factors = {
     dnf: 0.4
 };
 
-if (!Q.dvp_exist) {
+// Votes come from the seat system's projection for Wurttemberg's districts (WeimarStates), times its Landtag factors. The
+// projection already places the parties by their voter groups and decides the Centre/CVP, so the tweaks below that stood in
+// for that only apply in the old calculation; the DDP's cut when it is big nationally still applies. Parties that don't run
+// in Wurttemberg still get nothing. Falls back to the old national-vote calculation.
+var ws_has_w = typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'wurttemberg');
+var ws_vote_w = function (p, rel) { return rel ? WeimarStates.vote(Q, 'wurttemberg', p, rel, 1) : 0; };
+
+if (!Q.dvp_exist && !ws_has_w) {
     wurttemberg_adjustment_factors.dnvp += 0.6;
 }
 
-if (!Q.dvp_exist && Q.dvp_in_cvp) {
+if (!Q.dvp_exist && Q.dvp_in_cvp && !ws_has_w) {
     wurttemberg_adjustment_factors.z += 0.4;
 }
 
@@ -1136,8 +1143,23 @@ Q.other_wurttemberg_elections_vote = 0;
 Q.kvp_wurttemberg_elections_vote = 0;
 Q.dnf_wurttemberg_elections_vote = 0;
 
-if (Q.catholics_spd_normalized >= 30) wurttemberg_adjustment_factors.spd += 0.1;
-if (Q.rural_spd_normalized >= 30) wurttemberg_adjustment_factors.spd += 0.1;
+if (Q.catholics_spd_normalized >= 30 && !ws_has_w) wurttemberg_adjustment_factors.spd += 0.1;
+if (Q.rural_spd_normalized >= 30 && !ws_has_w) wurttemberg_adjustment_factors.spd += 0.1;
+if (ws_has_w) {
+    Q.spd_wurttemberg_elections_vote = ws_vote_w('spd', 1);
+    Q.sapd_wurttemberg_elections_vote = ws_vote_w('sapd', Q.conciliators_purged ? 1 : 0);   // only the post-purge SAPD runs in Wurttemberg
+    Q.srpd_wurttemberg_elections_vote = ws_vote_w('srpd', 1);
+    Q.kpd_wurttemberg_elections_vote = ws_vote_w('kpd', 1);
+    Q.ddp_wurttemberg_elections_vote = ws_vote_w('ddp', Q.ddp_votes >= 4 ? 2.5 / 3.0 : 1);   // a big national DDP gains less here
+    Q.lvp_wurttemberg_elections_vote = ws_vote_w('lvp', 1);
+    Q.z_wurttemberg_elections_vote = ws_vote_w('z', 1);
+    Q.dvp_wurttemberg_elections_vote = ws_vote_w('dvp', 1);
+    Q.dnvp_wurttemberg_elections_vote = ws_vote_w('dnvp', 1);
+    Q.nsdap_wurttemberg_elections_vote = ws_vote_w('nsdap', 1);
+    Q.other_wurttemberg_elections_vote = ws_vote_w('other', 1);
+    Q.kvp_wurttemberg_elections_vote = ws_vote_w('kvp', 1);
+    Q.dnf_wurttemberg_elections_vote = ws_vote_w('dnf', 1);
+} else {
 Q.spd_wurttemberg_elections_vote = Q.spd_local_elections_vote*wurttemberg_adjustment_factors.spd;
 Q.sapd_wurttemberg_elections_vote = Q.sapd_local_elections_vote*(Q.conciliators_purged ? wurttemberg_adjustment_factors.kpd : wurttemberg_adjustment_factors.sapd);
 Q.srpd_wurttemberg_elections_vote = Q.srpd_local_elections_vote*wurttemberg_adjustment_factors.srpd;
@@ -1161,6 +1183,7 @@ if (Q.dnvp_dvp_formed) {
 }
 Q.kvp_wurttemberg_elections_vote = Q.kvp_local_elections_vote*wurttemberg_adjustment_factors.kvp;
 Q.dnf_wurttemberg_elections_vote = Q.dnf_local_elections_vote*wurttemberg_adjustment_factors.dnf;
+}
 
 Q.total_votes_wurttemberg = Q.spd_wurttemberg_elections_vote + Q.sapd_wurttemberg_elections_vote + Q.srpd_wurttemberg_elections_vote + Q.kpd_wurttemberg_elections_vote + Q.ddp_wurttemberg_elections_vote + Q.lvp_wurttemberg_elections_vote + Q.z_wurttemberg_elections_vote + Q.dvp_wurttemberg_elections_vote + Q.dnvp_wurttemberg_elections_vote + Q.nsdap_wurttemberg_elections_vote + Q.other_wurttemberg_elections_vote + Q.kvp_wurttemberg_elections_vote + Q.dnf_wurttemberg_elections_vote;
 
@@ -1204,7 +1227,20 @@ if (Q.z_wurttemberg_elections_vote >= 3.3) Q.z_r_wurttemberg = Q.z_wurttemberg_e
 if (Q.dvp_wurttemberg_elections_vote >= 3.3) Q.dvp_r_wurttemberg = Q.dvp_wurttemberg_elections_vote;
 if (Q.dnvp_wurttemberg_elections_vote >= 3.3) Q.dnvp_r_wurttemberg = Q.dnvp_wurttemberg_elections_vote;
 if (Q.nsdap_wurttemberg_elections_vote >= 3.3) Q.nsdap_r_wurttemberg = Q.nsdap_wurttemberg_elections_vote;
-if (Q.other_wurttemberg_elections_vote >= 3.3) Q.other_r_wurttemberg = Q.other_wurttemberg_elections_vote;
+// Others: the farmers' lists (Peasants' and Winegrowers' League...) against the rest, from the projection (old calculation:
+// 66/34). They ran as separate lists, so the farmers must clear 3.3% as a group and the CSVD, VRP and WP each on their own.
+var farm_share_wurttemberg = ws_has_w ? WeimarStates.otherShare(Q, 'wurttemberg', 'farm', ['farm', 'nonfarm'], 0.66) : 0.66;
+var farm_in_wurttemberg = Q.other_wurttemberg_elections_vote*farm_share_wurttemberg, non_farm_in_wurttemberg = Q.other_wurttemberg_elections_vote - farm_in_wurttemberg;
+if (farm_in_wurttemberg < 3.3) farm_in_wurttemberg = 0;
+if (ws_has_w) {
+    non_farm_in_wurttemberg = 0;
+    for (const l of ['csvd', 'vrp', 'wp']) {
+        const v = Q.other_wurttemberg_elections_vote*WeimarStates.otherShare(Q, 'wurttemberg', l, ['farm', 'nonfarm'], 0);
+        if (v >= 3.3) non_farm_in_wurttemberg += v;
+    }
+} else if (non_farm_in_wurttemberg < 3.3) non_farm_in_wurttemberg = 0;
+Q.other_r_wurttemberg = farm_in_wurttemberg + non_farm_in_wurttemberg;
+var farm_seat_share_wurttemberg = Q.other_r_wurttemberg > 0 ? farm_in_wurttemberg / Q.other_r_wurttemberg : 0;
 if (Q.kvp_wurttemberg_elections_vote >= 3.3) Q.kvp_r_wurttemberg = Q.kvp_wurttemberg_elections_vote;
 if (Q.dnf_wurttemberg_elections_vote >= 3.3) Q.dnf_r_wurttemberg = Q.dnf_wurttemberg_elections_vote;
 
@@ -1338,11 +1374,11 @@ Q.other_wurttemberg_elections_vote = (Q.other_wurttemberg_elections_vote != unde
 Q.kvp_wurttemberg_elections_vote = (Q.kvp_wurttemberg_elections_vote != undefined ? parseFloat(Q.kvp_wurttemberg_elections_vote.toFixed(1)) : 0);
 Q.dnf_wurttemberg_elections_vote = (Q.dnf_wurttemberg_elections_vote != undefined ? parseFloat(Q.dnf_wurttemberg_elections_vote.toFixed(1)) : 0);
 
-Q.farm_wurttemberg_elections_vote = Q.other_wurttemberg_elections_vote*0.66
-Q.farm_r_wurttemberg = Q.other_r_wurttemberg*0.66
+Q.farm_wurttemberg_elections_vote = Q.other_wurttemberg_elections_vote*farm_share_wurttemberg
+Q.farm_r_wurttemberg = Q.other_r_wurttemberg*farm_seat_share_wurttemberg
 
-Q.non_farm_wurttemberg_elections_vote = Q.other_wurttemberg_elections_vote*0.34
-Q.non_farm_r_wurttemberg = Q.other_r_wurttemberg*0.34
+Q.non_farm_wurttemberg_elections_vote = Q.other_wurttemberg_elections_vote*(1 - farm_share_wurttemberg)
+Q.non_farm_r_wurttemberg = Q.other_r_wurttemberg*(1 - farm_seat_share_wurttemberg)
 
 function allocateSeats(percentages, totalSeats = 80) {
     const exactSeats = {};
