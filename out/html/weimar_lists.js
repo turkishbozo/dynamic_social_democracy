@@ -7,8 +7,47 @@ var OtherLists = (function () {
     var GROUPS = ['workers', 'new_middle', 'old_middle', 'rural', 'unemployed', 'catholics'];
     var LISTS = ['agr_cnblp', 'agr_rlb', 'agr_slv', 'agr_dbp', 'dhp', 'wp', 'vrp', 'csvd', 'aspd', 'tiny'];
     var DBP_OUTSIDE_BAVARIA = 0.21;   // share of the Farmers' Party's 1928 vote cast outside Bavaria (incl. the Pfalz)
+    // Staying power: when Others' share of a voter group changes by a factor f through ordinary drift (not events aimed at
+    // named lists), a list's slice changes by f^K, then the slices are scaled back to Others' total, which stays as the game
+    // sets it. Only the Wurttemberg Peasants' and Winegrowers' League (the Landbund list) has one: from 1928 to July 1932 it
+    // kept about 45% of its vote while Others as a whole kept 22% (K = ln 0.45 / ln 0.22), and no event scripts its decline.
+    // Every other list moves with Others (K = 1). If an event is ever added that scripts the League's decline, set it to 1.
+    var STAYING = { agr_rlb: 0.53 };
 
     function list(x) { return typeof x === 'string' ? [x] : x; }
+    // Others' share of a voter group's support (the game's own measure of how big Others are there).
+    function othersShare(Q, i) {
+        var g = GROUPS[i], tot = 0;
+        (Q.parties || []).forEach(function (p) { tot += Math.max(0, Q[g + '_' + p] || 0); });
+        return tot > 0 ? Math.max(0, Q[g + '_other'] || 0) / tot : 0;
+    }
+    // Changes made by events (to named lists) are not drift: the reference the monthly staying-power step compares against
+    // moves with them, so they are not counted twice.
+    var depth = 0;
+    function event(Q, fn) {
+        var before = depth === 0 ? GROUPS.map(function (g, i) { return othersShare(Q, i); }) : null;
+        depth++;
+        try { fn(); } finally { depth--; }
+        if (before && Q.other_seen) GROUPS.forEach(function (g, i) {
+            var after = othersShare(Q, i);
+            if (before[i] > 0 && Q.other_seen[i] > 0) Q.other_seen[i] *= after / before[i];
+            else if (after > 0 && !(Q.other_seen[i] > 0)) Q.other_seen[i] = after;
+        });
+    }
+    // Monthly: reshape each voter group's mix by staying power, for the change in Others' share since last month.
+    function staying(Q) {
+        var m = mix(Q);
+        if (!Q.other_seen) { Q.other_seen = GROUPS.map(function (g, i) { return othersShare(Q, i); }); return; }
+        GROUPS.forEach(function (g, i) {
+            var now = othersShare(Q, i), was = Q.other_seen[i];
+            if (now > 0 && was > 0 && Math.abs(now / was - 1) > 1e-9) {
+                var f = now / was, tot = 0;
+                LISTS.forEach(function (l) { var k = STAYING[l] === undefined ? 1 : STAYING[l]; m[l][i] = (m[l][i] || 0) * Math.pow(f, k); tot += m[l][i]; });
+                if (tot > 0) LISTS.forEach(function (l) { m[l][i] /= tot; });
+            }
+            Q.other_seen[i] = now;
+        });
+    }
     // Whether a list is running at the moment (the CSVD and ASPD have to be founded; the Landvolk can merge away).
     function exists(Q, l) {
         if (l === 'csvd') return !!Q.csvd_formed && !Q.stegerwald_path;
@@ -52,6 +91,9 @@ var OtherLists = (function () {
     // Several lists share a change in proportion to what each holds in that group. A list cannot lose more than it has.
     // If none of the named lists is running, the change is spread over all of Others as before.
     function add(Q, lists, deltas) {
+        return event(Q, function () { return add_(Q, lists, deltas); });
+    }
+    function add_(Q, lists, deltas) {
         lists = list(lists).filter(function (l) { return exists(Q, l); });
         if (!lists.length) lists = LISTS;
         var a = amounts(Q), touched = [];
@@ -75,12 +117,18 @@ var OtherLists = (function () {
     }
     // Multiply a list's own support by f in the given groups (all groups if none given).
     function scale(Q, l, f, groups) {
+        return event(Q, function () { return scale_(Q, l, f, groups); });
+    }
+    function scale_(Q, l, f, groups) {
         var a = amounts(Q), touched = groups || GROUPS;
         touched.forEach(function (g) { a[l][GROUPS.indexOf(g)] *= f; });
         store(Q, a, touched);
     }
     // A list (or part of it) joins a main party: its voters move over.
     function moveTo(Q, l, party, frac, groups) {
+        return event(Q, function () { return moveTo_(Q, l, party, frac, groups); });
+    }
+    function moveTo_(Q, l, party, frac, groups) {
         if (frac === undefined) frac = 1;
         var a = amounts(Q), touched = groups || GROUPS;
         touched.forEach(function (g) { var i = GROUPS.indexOf(g), x = a[l][i] * frac; Q[g + '_' + party] = (Q[g + '_' + party] || 0) + x; a[l][i] -= x; });
@@ -96,6 +144,9 @@ var OtherLists = (function () {
     // Multiply a list's slice of Others by f in every voter group. The difference goes to (or comes from) the other running
     // lists in that group, in proportion to what each holds, so the Others rows and the main parties do not change.
     function reshare(Q, l, f) {
+        return event(Q, function () { return reshare_(Q, l, f); });
+    }
+    function reshare_(Q, l, f) {
         var a = amounts(Q);
         GROUPS.forEach(function (g, i) {
             var rest = LISTS.filter(function (k) { return k !== l && exists(Q, k) && a[k][i] > 0; });
@@ -110,6 +161,9 @@ var OtherLists = (function () {
     // Shrink a list by f in every voter group; the voters it loses leave Others for the main parties in that group, in
     // proportion to each party's support there (so the Others rows go down by the same amount).
     function drainOut(Q, l, f) {
+        return event(Q, function () { return drainOut_(Q, l, f); });
+    }
+    function drainOut_(Q, l, f) {
         var a = amounts(Q), lost = GROUPS.map(function (g, i) { return a[l][i] * (1 - f); });
         GROUPS.forEach(function (g, i) { a[l][i] -= lost[i]; });
         store(Q, a);
@@ -131,6 +185,7 @@ var OtherLists = (function () {
     // Splinter lists: drain slowly towards a floor, whatever happens.
     function monthly(Q) {
         mix(Q);
+        staying(Q);
         // From 1930 the Saxon Landvolk runs on the Landvolk (CNBLP) list: its voters join it for good.
         if ((Q.year || 0) >= 1930 && !Q.slv_folded) {
             var f = amounts(Q);
@@ -162,5 +217,5 @@ var OtherLists = (function () {
         }
         return null;
     }
-    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges, reshare: reshare, drainOut: drainOut, monthly: monthly };
+    return { GROUPS: GROUPS, LISTS: LISTS, exists: exists, mix: mix, amounts: amounts, add: add, cut: cut, scale: scale, moveTo: moveTo, dbpCollapse: dbpCollapse, merges: merges, reshare: reshare, drainOut: drainOut, monthly: monthly, staying: staying, STAYING: STAYING };
 })();
