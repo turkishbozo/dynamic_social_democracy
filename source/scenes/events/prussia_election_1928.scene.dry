@@ -371,6 +371,15 @@ if (Q.nsdap_split) {
         Q.nsdap_hitler_r_prussia = parseFloat(Q.nsdap_hitler_votes.toFixed(1));
         Q.nsdap_hitler_votes_prussia = parseFloat(Q.nsdap_hitler_votes.toFixed(1));
     }
+    // Prussia's own split of its Nazi vote (voter groups and regional networks, as on the Reichstag map)
+    if (typeof WeimarStates !== 'undefined' && WeimarStates.has(Q, 'prussia')) {
+        for (const l of ['dsu', 'nvf', 'nsdap_hitler']) {
+            if ((l === 'dsu' && !Q.dsu_exist) || (l === 'nvf' && !Q.nvf_exist)) continue;
+            const s = WeimarStates.naziShare(Q, 'prussia', l);
+            Q[l + '_votes_prussia'] = Math.round((Q.nsdap_votes_prussia || 0) * s * 10) / 10;
+            Q[l + '_r_prussia'] = Math.round((Q.nsdap_r_prussia || 0) * s * 10) / 10;
+        }
+    }
     if ((Q.dsu_votes_prussia + Q.nvf_votes_prussia + Q.nsdap_hitler_votes_prussia) !== Q.nsdap_votes_prussia) {
         let total = Q.dsu_votes_prussia + Q.nvf_votes_prussia + Q.nsdap_hitler_votes_prussia;
         let factor = Q.nsdap_votes_prussia / total;

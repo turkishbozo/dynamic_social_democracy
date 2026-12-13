@@ -275,7 +275,6 @@ var WeimarStates = (function () {
                 key = state + ':' + json;
                 if (cache.key === key) return cache.value;
                 var inputs = JSON.parse(json); inputs.wantDistricts = true;
-                inputs.nsdapSplit = null;   // state elections keep one Nazi column (the scenes divide it themselves)
                 var r = WeimarSeats.allocate(WEIMAR_SEATS_DATA, inputs), inState = {}, v = {}, tot = 0;
                 var byId = {};
                 if (STATES[state].ids) STATES[state].ids.split(',').forEach(function (x) { byId['path' + x] = 1; });
@@ -284,7 +283,16 @@ var WeimarStates = (function () {
                     var d = WEIMAR_SEATS_DATA.districts[id]; if (!d || !(STATES[state].ids ? byId[id] : inState[d.p[0][0]])) return;
                     Object.keys(r.districts[id]).forEach(function (l) { var x = r.districts[id][l] * d.v; v[l] = (v[l] || 0) + x; tot += x; });
                 });
-                if (tot > 0) { out = {}; Object.keys(v).forEach(function (l) { out[l] = v[l] / tot * 100; }); }
+                if (tot > 0) {
+                    out = {}; Object.keys(v).forEach(function (l) { out[l] = v[l] / tot * 100; });
+                    // Nazi split: the factions add up to the NSDAP column; naziFrac keeps each one's share of it in this state
+                    var fids = ['nsdap_hitler', 'dsu', 'nvf'].filter(function (l) { return out[l] > 0; });
+                    if (fids.length) {
+                        var nz = fids.reduce(function (s, l) { return s + out[l]; }, 0);
+                        out.naziFrac = {}; fids.forEach(function (l) { out.naziFrac[l] = out[l] / nz; delete out[l]; });
+                        out.nsdap = nz;
+                    }
+                }
             }
         } catch (e) { if (typeof console !== 'undefined') console.log('State projection failed, using the old calculation:', e); out = null; }
         if (key) cache = { key: key, value: out };
@@ -309,6 +317,14 @@ var WeimarStates = (function () {
                 l = dvpShare * lt(state, 'dvp') + (1 - dvpShare) * lt(state, Q.fkp_from_kvp ? 'kvp' : 'dnvp'); rel = 1;
             }
             return (p[party] || 0) * l * rel;
+        },
+        // Nazi split: a faction's share of the Nazi vote in the state (the same split and regional tilt as the Reichstag map);
+        // the national share if the projection isn't available.
+        naziShare: function (Q, state, faction) {
+            var p = project(Q, state);
+            if (p && p.naziFrac) return p.naziFrac[faction] || 0;
+            if (faction === 'nsdap_hitler') return 1 - (Q.nazi_main_frac || 0);
+            return Q.nazi_dep_split && (faction === (Q.nvf_exist ? 'nvf' : 'dsu')) ? (Q.nazi_main_frac || 0) : 0;
         },
         // How the state's Others split between the groups the scene shows (farmers, WP, VRP, CSVD), from the projection.
         otherShare: function (Q, state, group, groups, fallback) {
