@@ -1024,6 +1024,10 @@ if (Q.ddp_in_popular_front && !Q.in_popular_front) Q.ddp_in_popular_front = 0;
 
 // 1. update dates
 if ((Q.month_actions >= 1 && !Q.rubicon) || (Q.month_actions >= 4 && Q.rubicon)) {
+    // Kaas's retirement: months in a row (from May 1931) that its conditions held through; he resigns once they have
+    // held for a full month and still hold (center_party_conference_kaas), so June 1931 at the earliest.
+    if (Q.z_leader == "Kaas" && (Q.year > 1931 || (Q.year == 1931 && Q.month >= 5)) && Q.pro_republic >= 60 && (Q.in_weimar_coalition || Q.in_grand_coalition)) Q.kaas_retire_months = (Q.kaas_retire_months || 0) + 1;
+    else Q.kaas_retire_months = 0;
     Q.time += 1;
     Q.month_actions = 0;
     Q.month += 1;
