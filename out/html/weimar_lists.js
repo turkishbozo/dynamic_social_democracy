@@ -34,13 +34,38 @@ var OtherLists = (function () {
             else if (after > 0 && !(Q.other_seen[i] > 0)) Q.other_seen[i] = after;
         });
     }
-    // Monthly: reshape each voter group's mix by staying power, for the change in Others' share since last month.
+    // Ordinary growth of Others (not events) is new voters drifting from the big parties all over the country. A regional list
+    // gets the part that falls in its state: the state's share of the voter group times the list's 1928 share of that group's
+    // Others there (from the map data). Order: workers, new middle class, old middle class, rural, unemployed, Catholics.
+    var REGIONAL_GROWTH = {
+        agr_dbp: [0.007, 0.001, 0.008, 0.106, 0.004, 0.122],   // Bavaria
+        agr_rlb: [0.006, 0.002, 0.008, 0.048, 0.004, 0.008],   // Wurttemberg
+        agr_slv: [0.007, 0.001, 0.004, 0.021, 0.005, 0.001],   // Saxony
+        dhp: [0.023, 0.019, 0.021, 0.042, 0.014, 0.003]        // Hanover
+    };
+    // The rest goes to the national lists, in proportion to what each holds in that group (so a list that collapsed stays
+    // small). The VRP and the splinter lists get none: their decline is scripted.
+    var NATIONAL_GROWTH = ['agr_cnblp', 'wp', 'csvd'];
+    // Monthly: reshape each voter group's mix for the change in Others' share since last month. Growth is shared as above;
+    // losses fall on every list in proportion, by staying power.
     function staying(Q) {
         var m = mix(Q);
         if (!Q.other_seen) { Q.other_seen = GROUPS.map(function (g, i) { return othersShare(Q, i); }); return; }
         GROUPS.forEach(function (g, i) {
             var now = othersShare(Q, i), was = Q.other_seen[i];
-            if (now > 0 && was > 0 && Math.abs(now / was - 1) > 1e-9) {
+            if (now > was && was > 0 && now / was - 1 > 1e-9) {
+                var grow = now - was, rest = grow, add = {};
+                Object.keys(REGIONAL_GROWTH).forEach(function (l) {
+                    if (exists(Q, l)) { add[l] = grow * REGIONAL_GROWTH[l][i]; rest -= add[l]; }
+                });
+                var nat = NATIONAL_GROWTH.filter(function (l) { return exists(Q, l); }), ns = 0;
+                nat.forEach(function (l) { ns += m[l][i] || 0; });
+                if (ns > 0) nat.forEach(function (l) { add[l] = (add[l] || 0) + rest * (m[l][i] || 0) / ns; });
+                else LISTS.forEach(function (l) { add[l] = (add[l] || 0) + rest * (m[l][i] || 0); });   // none of them here: as before
+                var tot = 0;
+                LISTS.forEach(function (l) { m[l][i] = (m[l][i] || 0) * was + (add[l] || 0); tot += m[l][i]; });
+                if (tot > 0) LISTS.forEach(function (l) { m[l][i] /= tot; });
+            } else if (now > 0 && was > 0 && Math.abs(now / was - 1) > 1e-9) {
                 var f = now / was, tot = 0;
                 LISTS.forEach(function (l) { var k = STAYING[l] === undefined ? 1 : STAYING[l]; m[l][i] = (m[l][i] || 0) * Math.pow(f, k); tot += m[l][i]; });
                 if (tot > 0) LISTS.forEach(function (l) { m[l][i] /= tot; });
@@ -88,7 +113,8 @@ var OtherLists = (function () {
     }
 
     // Add (or remove) support points in some voter groups, all of it going to the named list(s).
-    // Several lists share a change in proportion to what each holds in that group. A list cannot lose more than it has.
+    // Several lists share a change in proportion to what each holds in that group. A list cannot lose more than it has;
+    // any loss beyond what the named lists hold comes from the rest of Others in proportion.
     // If none of the named lists is running, the change is spread over all of Others as before.
     function add(Q, lists, deltas) {
         return event(Q, function () { return add_(Q, lists, deltas); });
@@ -105,6 +131,14 @@ var OtherLists = (function () {
             } else {
                 var take = Math.min(-d, held);
                 lists.forEach(function (l) { if (held > 0) a[l][i] -= take * a[l][i] / held; });
+                // What the named lists cannot cover comes from the rest of Others in proportion, so Others lose exactly
+                // what the game takes from them (the voters leave Others as a whole, not only those lists).
+                var rest = -d - take;
+                if (rest > 1e-9) {
+                    var others = LISTS.filter(function (l) { return lists.indexOf(l) < 0 && a[l][i] > 0; });
+                    var oh = others.reduce(function (s, l) { return s + a[l][i]; }, 0), t2 = Math.min(rest, oh);
+                    others.forEach(function (l) { a[l][i] -= t2 * a[l][i] / oh; });
+                }
             }
         });
         store(Q, a, touched);
