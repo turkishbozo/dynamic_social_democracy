@@ -329,6 +329,16 @@ var WeimarStates = (function () {
             return { seats: sm + sn, mainSeatShare: sm + sn > 0 ? sm / (sm + sn) : 0 };
         },
         // How the state's Others split between the groups the scene shows (farmers, WP, VRP, CSVD), from the projection.
+        // National: the part of Others (0-1) that a group of lists ('farm', 'wp', ...) holds, weighting each voter group by size.
+        nationalOtherShare: function (Q, group) {
+            if (typeof OtherLists === 'undefined') return 0;
+            var a = OtherLists.amounts(Q), lists = OTHER_GROUPS[group] || [], part = 0, all = 0;
+            OtherLists.GROUPS.forEach(function (g, i) {
+                var w = g === 'unemployed' ? (Q.unemployed || 0) : (Q[g] || 0);
+                Object.keys(a).forEach(function (l) { var x = w * (a[l][i] || 0); all += x; if (lists.indexOf(l) >= 0) part += x; });
+            });
+            return all > 0 ? part / all : 0;
+        },
         otherShare: function (Q, state, group, groups, fallback) {
             var p = project(Q, state); if (!p) return fallback;
             var amt = function (g) { return (OTHER_GROUPS[g] || []).reduce(function (s, l) { return s + (p[l] || 0) * lt(state, l); }, 0); };

@@ -92,8 +92,19 @@ if (!Q.stegerwald_path) Q.z_thuringia_elections_vote = ws_vote('z');
 if (Q.stegerwald_path) Q.z_thuringia_elections_vote = ws_has ? WeimarStates.vote(Q, 'thuringia', 'z', 1, 1) : Q.z_votes * 0.8;
 if (Q.dvp_leader != "Scholz") thuringia_adjustment_factors.dvp += 0.1;
 Q.dvp_thuringia_elections_vote = ws_vote('dvp');
-if (Q.dnvp_ideology == "Moderate") thuringia_adjustment_factors.dnvp += 1.0;
+// A Moderate DNVP (no split) still holds the agrarian voters who would otherwise vote for the farmers' lists, but its map
+// puts few of them in Thuringia, where the Landbund ran its own list. So in Thuringia the DNVP and the farmers' list
+// together make up the same bloc as in May 1928 (1.08 times the national DNVP plus farmers' lists), and the DNVP gets
+// what the projected farmers' list (shown under Others) doesn't already hold - instead of a flat bonus on top of it.
+var dnvp_bloc = null;
+if (Q.dnvp_ideology == "Moderate") {
+    if (ws_has) {
+        dnvp_bloc = 1.08 * ((Q.dnvp_votes || 0) + (Q.other_votes || 0) * WeimarStates.nationalOtherShare(Q, 'farm'))
+            - WeimarStates.vote(Q, 'thuringia', 'other', 1, 1) * ws_share('farm', 0.6);
+    } else thuringia_adjustment_factors.dnvp += 1.0;
+}
 Q.dnvp_thuringia_elections_vote = ws_vote('dnvp');
+if (dnvp_bloc != null) Q.dnvp_thuringia_elections_vote = Math.max(Q.dnvp_thuringia_elections_vote, dnvp_bloc);
 Q.nsdap_thuringia_elections_vote = ws_vote('nsdap');
 if (Q.dvp_leader != "Scholz") thuringia_adjustment_factors.other -= 0.1;
 if (Q.stolper_program_adopted) thuringia_adjustment_factors.other -= 0.1;
